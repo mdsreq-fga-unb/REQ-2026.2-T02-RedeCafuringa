@@ -88,7 +88,7 @@ async function send(
             if (error.status === 404)
                 throw new BookingCancelError(
                     "nao-encontrada",
-                    "Pré-reserva não encontrada.",
+                    "Pré-reserva não encontrada",
                 );
             if (error.status === 409 || error.status === 403)
                 throw new BookingCancelError(
@@ -110,10 +110,7 @@ async function cancelInDemo(id: string): Promise<CancelledBooking> {
     if (result.reason === "aceita")
         return cancelAcceptedInDemo(id, "consumidora");
     throw result.reason === "nao-encontrada"
-        ? new BookingCancelError(
-              "nao-encontrada",
-              "Pré-reserva não encontrada.",
-          )
+        ? new BookingCancelError("nao-encontrada", "Pré-reserva não encontrada")
         : new BookingCancelError("nao-cancelavel", result.message);
 }
 
@@ -129,7 +126,7 @@ async function cancelAcceptedInDemo(
         throw result.reason === "nao-encontrada"
             ? new BookingCancelError(
                   "nao-encontrada",
-                  "Pré-reserva não encontrada.",
+                  "Pré-reserva não encontrada",
               )
             : new BookingCancelError("nao-cancelavel", result.message);
     return withDeposit(result.booking);

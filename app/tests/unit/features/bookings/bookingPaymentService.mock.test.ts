@@ -80,7 +80,7 @@ describe("sinal por Pix na demonstração", () => {
 
         await expect(reportDepositSent(id)).rejects.toEqual(
             new BookingPaymentError(
-                "Você já avisou que pagou o sinal. A produtora vai conferir.",
+                "Você já avisou que pagou o sinal. A produtora vai conferir",
             ),
         );
 
@@ -88,7 +88,7 @@ describe("sinal por Pix na demonstração", () => {
         await confirmDeposit(id);
         await expect(reportDepositNotFound(id)).rejects.toEqual(
             new BookingPaymentError(
-                "O sinal desta pré-reserva já foi confirmado.",
+                "O sinal desta pré-reserva já foi confirmado",
             ),
         );
     });
@@ -98,7 +98,7 @@ describe("sinal por Pix na demonstração", () => {
         signInAs("consumer", "9");
 
         await expect(reportDepositSent(id)).rejects.toEqual(
-            new BookingPaymentError("Pré-reserva não encontrada."),
+            new BookingPaymentError("Pré-reserva não encontrada"),
         );
     });
 });

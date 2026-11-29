@@ -97,7 +97,7 @@ function ConsumerName({
         if (saving || draft === null || !onSave) return;
         const nextName = draft.trim();
         if (!nextName) {
-            setMessage({ text: "Informe seu nome.", error: true });
+            setMessage({ text: "Informe seu nome", error: true });
             return;
         }
 
@@ -106,10 +106,10 @@ function ConsumerName({
         try {
             await onSave(nextName);
             setDraft(null);
-            setMessage({ text: "Nome atualizado.", error: false });
+            setMessage({ text: "Nome atualizado", error: false });
         } catch {
             setMessage({
-                text: "Não foi possível atualizar o nome. Tente novamente.",
+                text: "Não foi possível atualizar o nome. Tente novamente",
                 error: true,
             });
         } finally {
@@ -267,14 +267,14 @@ export function AccountPage(props: AccountPageProps) {
                             </h2>
                             <p>
                                 Receba perguntas sobre seus produtos e
-                                experiências pelo WhatsApp.
+                                experiências pelo WhatsApp
                             </p>
                         </div>
                         {!demoContact && (
                             <div className="public-contact-actions">
                                 <p>
                                     Cadastre o número e autorize a divulgação em
-                                    Minha trajetória.
+                                    Minha trajetória
                                 </p>
                                 <ActionButton
                                     variant="outline"
@@ -336,7 +336,7 @@ export function AccountPage(props: AccountPageProps) {
                                     />
                                     <span>
                                         Autorizo a divulgação deste número para
-                                        contato pelo WhatsApp.
+                                        contato pelo WhatsApp
                                     </span>
                                 </label>
                                 <ActionButton variant="orange" type="submit">
@@ -345,7 +345,7 @@ export function AccountPage(props: AccountPageProps) {
                                 {saved && (
                                     <p className="save-status" role="status">
                                         {contactReady
-                                            ? "Contato autorizado e disponível no perfil e nas ofertas."
+                                            ? "Contato autorizado e disponível no perfil e nas ofertas"
                                             : "Contato salvo. O botão ficará oculto até que haja um número válido e autorização de divulgação."}
                                     </p>
                                 )}

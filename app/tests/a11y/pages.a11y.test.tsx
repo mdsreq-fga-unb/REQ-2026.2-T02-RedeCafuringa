@@ -24,6 +24,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const ROUTES = [
     "/perfil",
+    "/termos",
     "/catalogo",
     "/entrar",
     "/cadastro",
@@ -131,7 +132,7 @@ describe("acessibilidade (axe, WCAG 2.1 A/AA)", () => {
             .setup()
             .click(await screen.findByRole("button", { name: "Continuar" }));
 
-        expect(await screen.findByText("Informe o nome.")).toBeTruthy();
+        expect(await screen.findByText("Informe o nome")).toBeTruthy();
         expect(
             screen
                 .getByLabelText("Nome da iniciativa")
@@ -175,7 +176,7 @@ describe("acessibilidade (axe, WCAG 2.1 A/AA)", () => {
             }),
         );
 
-        expect(await screen.findByText("Informe o e-mail.")).toBeTruthy();
+        expect(await screen.findByText("Informe o e-mail")).toBeTruthy();
         expect(
             screen.getByLabelText("E-mail").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -220,7 +221,7 @@ describe("acessibilidade (axe, WCAG 2.1 A/AA)", () => {
                 await screen.findByRole("button", { name: "Salvar e entrar" }),
             );
 
-        expect(await screen.findByText("Informe a nova senha.")).toBeTruthy();
+        expect(await screen.findByText("Informe a nova senha")).toBeTruthy();
         expect(
             screen.getByLabelText("Nova senha").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -281,9 +282,7 @@ describe("acessibilidade da pré-reserva (HU44, RNF04)", () => {
             .setup()
             .click(screen.getByRole("button", { name: "Enviar pré-reserva" }));
 
-        expect(
-            await screen.findByText("Informe a data desejada."),
-        ).toBeTruthy();
+        expect(await screen.findByText("Informe a data desejada")).toBeTruthy();
         expect(
             screen.getByLabelText("Data desejada").getAttribute("aria-invalid"),
         ).toBe("true");

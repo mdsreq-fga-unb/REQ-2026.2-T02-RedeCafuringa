@@ -112,7 +112,7 @@ it("CA04: sem experiências disponíveis, informa o catálogo vazio", async () =
     openCatalog();
 
     expect(
-        await screen.findByText("Não há experiências disponíveis no momento."),
+        await screen.findByText("Não há experiências disponíveis no momento"),
     ).toBeTruthy();
 });
 

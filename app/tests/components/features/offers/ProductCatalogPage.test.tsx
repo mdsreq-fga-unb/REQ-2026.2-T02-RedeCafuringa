@@ -171,7 +171,7 @@ describe("ProductCatalogPage", () => {
         renderPage({ products: [] });
 
         expect(
-            screen.getByText("Não há ofertas disponíveis no momento."),
+            screen.getByText("Não há ofertas disponíveis no momento"),
         ).toBeDefined();
         expect(screen.queryByRole("list")).toBeNull();
     });
@@ -180,7 +180,7 @@ describe("ProductCatalogPage", () => {
         renderPage({ status: "error", products: [] });
 
         expect(screen.getByRole("alert").textContent).toContain(
-            "Não foi possível carregar os produtos.",
+            "Não foi possível carregar os produtos",
         );
         expect(screen.queryByRole("list")).toBeNull();
     });
@@ -225,7 +225,7 @@ describe("ProductCatalogPage", () => {
             { target: { value: "queijo" } },
         );
 
-        expect(screen.getByText("Nenhum produto encontrado.")).toBeDefined();
+        expect(screen.getByText("Nenhum produto encontrado")).toBeDefined();
         expect(screen.queryByRole("list")).toBeNull();
     });
 

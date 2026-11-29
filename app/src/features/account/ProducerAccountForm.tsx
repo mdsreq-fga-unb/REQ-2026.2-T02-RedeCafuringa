@@ -58,7 +58,7 @@ export function ProducerAccountForm({ userId }: Props) {
             })
             .catch(() => {
                 if (!controller.signal.aborted)
-                    setError("Não foi possível carregar os dados da conta.");
+                    setError("Não foi possível carregar os dados da conta");
             });
         return () => controller.abort();
     }, [userId, loadingAttempt]);
@@ -106,7 +106,7 @@ export function ProducerAccountForm({ userId }: Props) {
         };
         if (!data.nomeIniciativa || !data.formasPagamento.length) {
             setError(
-                "Informe o nome da iniciativa e selecione ao menos uma forma de pagamento.",
+                "Informe o nome da iniciativa e selecione ao menos uma forma de pagamento",
             );
             return;
         }
@@ -123,7 +123,7 @@ export function ProducerAccountForm({ userId }: Props) {
             setSaved(true);
         } catch {
             setError(
-                "Não foi possível salvar os dados da conta. Tente novamente.",
+                "Não foi possível salvar os dados da conta. Tente novamente",
             );
         } finally {
             setSaving(false);
@@ -288,7 +288,7 @@ export function ProducerAccountForm({ userId }: Props) {
             )}
             {saved && (
                 <p className="save-status" role="status">
-                    Alterações salvas.
+                    Alterações salvas
                 </p>
             )}
         </section>

@@ -6,11 +6,11 @@ import { buildPixCode, type PixCodeInput } from "./pixCode";
 import "./payments.css";
 
 const UNAVAILABLE =
-    "O Pix desta produtora não está disponível. Fale com ela para combinar o pagamento.";
+    "O Pix desta produtora não está disponível. Fale com ela para combinar o pagamento";
 const COPIED =
-    "Código copiado. Cole no app do seu banco, na opção Pix copia e cola.";
+    "Código copiado. Cole no app do seu banco, na opção Pix copia e cola";
 const COPY_FAILED =
-    "Não foi possível copiar. O código está selecionado: copie e cole no app do banco.";
+    "Não foi possível copiar. O código está selecionado: copie e cole no app do banco";
 
 /** QR Code gerado no aparelho: a chave nunca vai a um serviço externo. */
 function qrDataUrl(code: string): string {

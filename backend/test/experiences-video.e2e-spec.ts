@@ -17,6 +17,11 @@ const valid = {
   valorPorPessoa: '45',
   local: 'Sítio Boa Vista',
   duracao: '2 horas',
+  agenda: JSON.stringify({
+    dias: [0, 1, 2, 3, 4, 5, 6],
+    inicio: '08:00',
+    fim: '18:00',
+  }),
 };
 
 describe('Experiência — vídeo do YouTube (e2e)', () => {

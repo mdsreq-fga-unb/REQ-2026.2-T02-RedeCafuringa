@@ -1,3 +1,9 @@
+import { ExperienceScheduleFields } from "./ExperienceScheduleFields";
+import {
+    EMPTY_EXPERIENCE_SCHEDULE,
+    experienceSessions,
+    type ExperienceSchedule,
+} from "./experienceSchedule";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { BackButton } from "@/components/navigation/BackButton";
@@ -21,6 +27,7 @@ import {
 type OfferDraft = ProductDraft & {
     local: string;
     duracao: string;
+    agenda: ExperienceSchedule;
     duracaoUnidade: "minutos" | "horas";
     exigeSinal: boolean;
     formasPagamentoNoDia: PaymentMethod[];
@@ -35,6 +42,7 @@ const initialDraft: OfferDraft = {
     gramas: "",
     local: "",
     duracao: "",
+    agenda: EMPTY_EXPERIENCE_SCHEDULE,
     duracaoUnidade: "horas",
     exigeSinal: true,
     formasPagamentoNoDia: [],
@@ -42,18 +50,32 @@ const initialDraft: OfferDraft = {
     videoUrl: "",
 };
 
+function durationOf(draft: OfferDraft) {
+    const unit =
+        Number(draft.duracao) === 1
+            ? draft.duracaoUnidade === "horas"
+                ? "hora"
+                : "minuto"
+            : draft.duracaoUnidade;
+    return `${Number(draft.duracao)} ${unit}`;
+}
+
+function hasSchedule(agenda: ExperienceSchedule) {
+    return Boolean(agenda.dias.length || agenda.inicio || agenda.fim);
+}
+
 function validate(draft: OfferDraft): Errors {
     const errors: Errors = {};
     const experience = draft.categoria === "Experiência";
     if (!draft.nome.trim() || draft.nome.length > 120)
         errors.nome = experience
-            ? "Informe o título da experiência (até 120 caracteres)."
-            : "Informe o nome do produto (até 120 caracteres).";
+            ? "Informe o título da experiência (até 120 caracteres)"
+            : "Informe o nome do produto (até 120 caracteres)";
     if (!["Produtos", "Experiência"].includes(draft.categoria))
-        errors.categoria = "Selecione uma categoria válida.";
+        errors.categoria = "Selecione uma categoria válida";
     if (!draft.descricao.trim() || draft.descricao.length > 2000)
         errors.descricao =
-            "Informe a descrição da oferta (até 2000 caracteres).";
+            "Informe a descrição da oferta (até 2000 caracteres)";
     if (
         !draft.preco.trim() ||
         !/^\d+(?:[.,]\d{1,2})?$/.test(draft.preco) ||
@@ -61,7 +83,7 @@ function validate(draft: OfferDraft): Errors {
         Number(draft.preco.replace(",", ".")) < 0 ||
         Number(draft.preco.replace(",", ".")) > 100000
     )
-        errors.preco = "Informe um preço válido, maior ou igual a zero.";
+        errors.preco = "Informe um preço válido, maior ou igual a zero";
     if (
         !experience &&
         (!draft.gramas.trim() ||
@@ -69,9 +91,9 @@ function validate(draft: OfferDraft): Errors {
             Number(draft.gramas) <= 0)
     )
         errors.gramas =
-            "Informe as gramas por unidade, com peso maior que zero.";
+            "Informe as gramas por unidade, com peso maior que zero";
     if (experience && (!draft.local.trim() || draft.local.length > 300))
-        errors.local = "Informe o local da experiência (até 300 caracteres).";
+        errors.local = "Informe o local da experiência (até 300 caracteres)";
     if (
         experience &&
         (!/^\d+$/.test(draft.duracao) ||
@@ -79,20 +101,29 @@ function validate(draft: OfferDraft): Errors {
             Number(draft.duracao) <= 0)
     )
         errors.duracao =
-            "Informe a duração com um número inteiro maior que zero.";
+            "Informe a duração com um número inteiro maior que zero";
+    if (experience && !hasSchedule(draft.agenda))
+        errors.agenda = "Informe os dias e o período de atendimento";
+    else if (
+        experience &&
+        !errors.duracao &&
+        !experienceSessions(draft.agenda, durationOf(draft)).length
+    )
+        errors.agenda =
+            "Informe os dias e um período que comporte a duração da experiência";
     if (experience && !["minutos", "horas"].includes(draft.duracaoUnidade))
-        errors.duracaoUnidade = "Selecione minutos ou horas.";
+        errors.duracaoUnidade = "Selecione minutos ou horas";
     if (!draft.fotos.length)
-        errors.fotos = "Adicione ao menos uma foto da oferta.";
+        errors.fotos = "Adicione ao menos uma foto da oferta";
     else if (
         draft.fotos.some(
             (file) =>
                 !["image/png", "image/jpeg", "image/webp"].includes(file.type),
         )
     )
-        errors.fotos = "Selecione fotos PNG, JPEG ou WebP.";
+        errors.fotos = "Selecione fotos PNG, JPEG ou WebP";
     else if (draft.fotos.length > PRODUCT_PHOTOS_MAX)
-        errors.fotos = `Adicione no máximo ${PRODUCT_PHOTOS_MAX} fotos.`;
+        errors.fotos = `Adicione no máximo ${PRODUCT_PHOTOS_MAX} fotos`;
     const video = validateVideoUrl(draft.videoUrl);
     if (video) errors.videoUrl = video;
     // O tamanho não é conferido aqui: o envio reduz cada foto no aparelho
@@ -107,7 +138,7 @@ function newIdempotencyKey() {
 
 /** Mensagem para a falha da API, mantendo a orientação do servidor (RNF03). */
 function failureMessage(error: unknown, experience: boolean): string {
-    const kept = "Os dados preenchidos foram preservados.";
+    const kept = "Os dados preenchidos foram preservados";
     if (!(error instanceof ApiHttpError))
         return "Não foi possível concluir o cadastro. Verifique sua conexão e tente novamente. Os dados e fotos foram preservados.";
     switch (error.status) {
@@ -123,7 +154,7 @@ function failureMessage(error: unknown, experience: boolean): string {
             const detail = error.details.length
                 ? error.details.join(" ")
                 : error.message;
-            return `Cadastro não concluído. ${detail || "Confira os dados da oferta e tente novamente."} ${kept}`;
+            return `Cadastro não concluído. ${detail || "Confira os dados da oferta e tente novamente"} ${kept}`;
         }
         default:
             return "Não foi possível concluir o cadastro. Verifique sua conexão e tente novamente. Os dados e fotos foram preservados.";
@@ -213,9 +244,8 @@ export function ProductRegistrationPage({
                     {
                         ...draft,
                         preco: draft.preco.replace(",", "."),
-                        duracao: experience
-                            ? `${Number(draft.duracao)} ${Number(draft.duracao) === 1 ? (draft.duracaoUnidade === "horas" ? "hora" : "minuto") : draft.duracaoUnidade}`
-                            : draft.duracao,
+                        duracao: durationOf(draft),
+                        ...(experience ? { agenda: draft.agenda } : {}),
                     },
                     {
                         idempotencyKey: idempotencyKey.current,
@@ -271,8 +301,8 @@ export function ProductRegistrationPage({
             </h1>
             <p className="product-intro">
                 {experience
-                    ? "Convide as pessoas a conhecer sua iniciativa."
-                    : "Dados essenciais para aparecer no catálogo."}
+                    ? "Convide as pessoas a conhecer sua iniciativa"
+                    : "Dados essenciais para aparecer no catálogo"}
             </p>
             <form ref={formRef} onSubmit={save} noValidate aria-busy={pending}>
                 <fieldset disabled={pending}>
@@ -318,8 +348,8 @@ export function ProductRegistrationPage({
                             }
                             placeholder={
                                 experience
-                                    ? "Caminhe pelo sítio, conheça a produção familiar e prove sabores da estação. Use calçado fechado e leve água."
-                                    : "Conte o que você oferece, como é produzido e o que está incluído. Ex.: cesta com hortaliças frescas cultivadas sem agrotóxicos."
+                                    ? "Caminhe pelo sítio, conheça a produção familiar e prove sabores da estação. Use calçado fechado e leve água"
+                                    : "Conte o que você oferece, como é produzido e o que está incluído. Ex.: cesta com hortaliças frescas cultivadas sem agrotóxicos"
                             }
                             maxLength={2000}
                             rows={3}
@@ -389,6 +419,13 @@ export function ProductRegistrationPage({
                                 </div>
                                 {errorFor("duracao")}
                                 {errorFor("duracaoUnidade")}
+                                <ExperienceScheduleFields
+                                    value={draft.agenda}
+                                    onChange={(agenda) =>
+                                        update("agenda", agenda)
+                                    }
+                                />
+                                {errorFor("agenda")}
                             </div>
                         </>
                     )}
@@ -464,7 +501,7 @@ export function ProductRegistrationPage({
                                 ) {
                                     setErrors((previous) => ({
                                         ...previous,
-                                        fotos: "Selecione apenas arquivos de imagem para as fotos.",
+                                        fotos: "Selecione apenas arquivos de imagem para as fotos",
                                     }));
                                     return;
                                 }
@@ -507,7 +544,7 @@ export function ProductRegistrationPage({
                             id="product-photo-help"
                         >
                             Você pode selecionar várias imagens. Mostre os
-                            detalhes da sua oferta.
+                            detalhes da sua oferta
                         </p>
                         {errorFor("fotos")}
                         {draft.fotos.length > 0 && (
@@ -545,8 +582,8 @@ export function ProductRegistrationPage({
                             id="product-videoUrl"
                             description={
                                 experience
-                                    ? "Mostre como é a experiência: o lugar, as atividades e o que a pessoa vai viver. O vídeo aparece na página da experiência."
-                                    : "Mostre seu produto em vídeo: como é feito, a colheita ou o preparo. O vídeo aparece na página do produto."
+                                    ? "Mostre como é a experiência: o lugar, as atividades e o que a pessoa vai viver. O vídeo aparece na página da experiência"
+                                    : "Mostre seu produto em vídeo: como é feito, a colheita ou o preparo. O vídeo aparece na página do produto"
                             }
                             value={draft.videoUrl}
                             error={errors.videoUrl}

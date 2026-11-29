@@ -1,3 +1,4 @@
+import { experienceSessions } from "./experienceSchedule";
 import { ApiHttpError, apiResourceUrl, getApiClient } from "@/shared/api";
 import { isMockAuthEnabled } from "@/features/auth/authMode";
 import type { Product } from "./productTypes";
@@ -31,6 +32,8 @@ export function registeredToCatalogItem(offer: RegisteredOffer): Product {
             ? {
                   local: offer.local,
                   duracao: offer.duracao,
+                  agenda: offer.agenda,
+                  sessoes: offer.sessoes,
                   photos: offer.fotos.map(resolve),
                   requiresDeposit: offer.exigeSinal ?? true,
                   ...(offer.formasPagamentoNoDia?.length
@@ -66,6 +69,16 @@ export async function getExperienceDetails(
     }
 }
 
+const demoAgenda = {
+    dias: [0, 1, 2, 3, 4, 5, 6],
+    inicio: "09:00",
+    fim: "17:00",
+};
+const demoExperienceSchedule = {
+    agenda: demoAgenda,
+    sessoes: experienceSessions(demoAgenda, "2 horas"),
+};
+
 export async function listExperiences(): Promise<Product[]> {
     if (isMockAuthEnabled) {
         const created = readDemoOffers()
@@ -89,6 +102,7 @@ export async function listExperiences(): Promise<Product[]> {
                     image: item.image,
                     local: "Cafuringa, DF",
                     duracao: "2 horas",
+                    ...demoExperienceSchedule,
                 })),
         ];
     }

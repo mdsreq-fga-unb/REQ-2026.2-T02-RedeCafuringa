@@ -44,6 +44,11 @@ describe('Notificações do sinal por Pix (e2e)', () => {
       valorPorPessoa: '45.5',
       local: 'Sítio',
       duracao: '2 horas',
+      agenda: JSON.stringify({
+        dias: [0, 1, 2, 3, 4, 5, 6],
+        inicio: '09:00',
+        fim: '23:00',
+      }),
     }))
       req = req.field(name, value);
     const experience = await req.attach('fotos', photo, 'foto.jpg').expect(201);

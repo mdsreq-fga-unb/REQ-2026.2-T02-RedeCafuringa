@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Post,
@@ -22,6 +23,7 @@ import {
 } from '../../common/dto/error.response.js';
 import { UserResponse } from '../users/dto/user.response.js';
 import { AuthService } from './auth.service.js';
+import { AllowWithoutTerms } from './decorators/allow-without-terms.decorator.js';
 import { AuthThrottle } from './decorators/auth-throttle.decorator.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
 import { Public } from './decorators/public.decorator.js';
@@ -65,7 +67,9 @@ export class AuthController {
     return this.auth.login(dto.email, dto.senha);
   }
 
+  @AllowWithoutTerms()
   @Get('me')
+  @Header('Cache-Control', 'no-store')
   @ApiBearerAuth('bearer')
   @ApiOperation({
     summary: 'Dados do usuário autenticado',

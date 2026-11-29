@@ -124,7 +124,10 @@ export function photo() {
     return new File([bytes], "visita.png", { type: "image/png" });
 }
 
-export async function fillExperience(user: ReturnType<typeof userEvent.setup>) {
+export async function fillExperience(
+    user: ReturnType<typeof userEvent.setup>,
+    { agenda = true }: { agenda?: boolean } = {},
+) {
     const f = fields();
     fireEvent.change(f.nome, { target: { value: experience.nome } });
     await user.selectOptions(f.categoria, "Experiência");
@@ -133,6 +136,18 @@ export async function fillExperience(user: ReturnType<typeof userEvent.setup>) {
     fireEvent.change(f.local, { target: { value: experience.local } });
     fireEvent.change(f.duracao, { target: { value: "2" } });
     await user.upload(f.fotos, photo());
+    if (agenda) {
+        // Segunda-feira, das 08:00 às 12:00: duas sessões de 2 horas.
+        await user.click(
+            screen.getByRole("checkbox", { name: "Segunda-feira" }),
+        );
+        fireEvent.change(screen.getByLabelText("Início do atendimento"), {
+            target: { value: "0800" },
+        });
+        fireEvent.change(screen.getByLabelText("Fim do atendimento"), {
+            target: { value: "1200" },
+        });
+    }
     return f;
 }
 

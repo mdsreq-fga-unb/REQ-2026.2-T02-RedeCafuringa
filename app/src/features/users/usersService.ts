@@ -23,7 +23,7 @@ function sessionHeaders() {
     if (!token)
         throw new ApiHttpError({
             status: 401,
-            message: "Entre com uma conta administrativa.",
+            message: "Entre com uma conta administrativa",
         });
     return { Authorization: `Bearer ${token}` };
 }
@@ -100,11 +100,11 @@ export const deletionReasons: Record<
 > = {
     INATIVIDADE: {
         label: "Inatividade",
-        hint: "A pessoa poderá se cadastrar de novo com os mesmos dados.",
+        hint: "A pessoa poderá se cadastrar de novo com os mesmos dados",
     },
     DESCUMPRIMENTO_REGRAS: {
         label: "Banimento por descumprimento das regras",
-        hint: "A pessoa não poderá se cadastrar de novo com o mesmo CPF, CNPJ ou e-mail.",
+        hint: "A pessoa não poderá se cadastrar de novo com o mesmo CPF, CNPJ ou e-mail",
     },
 };
 

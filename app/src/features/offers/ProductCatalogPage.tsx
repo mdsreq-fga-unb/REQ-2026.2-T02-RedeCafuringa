@@ -53,8 +53,8 @@ export function ProductCatalogPage({
                     <div role="alert">
                         <p>
                             {experiences
-                                ? "Não foi possível carregar as experiências. A consulta pode estar indisponível no servidor."
-                                : "Não foi possível carregar os produtos."}
+                                ? "Não foi possível carregar as experiências. A consulta pode estar indisponível no servidor"
+                                : "Não foi possível carregar os produtos"}
                         </p>
                         {onRetry && (
                             <ActionButton variant="orange" onClick={onRetry}>
@@ -66,8 +66,8 @@ export function ProductCatalogPage({
                 {status === "ready" && products.length === 0 && (
                     <p role="status">
                         {experiences
-                            ? "Não há experiências disponíveis no momento."
-                            : "Não há ofertas disponíveis no momento."}
+                            ? "Não há experiências disponíveis no momento"
+                            : "Não há ofertas disponíveis no momento"}
                     </p>
                 )}
                 {status === "ready" && products.length > 0 && (
@@ -102,8 +102,8 @@ export function ProductCatalogPage({
                         {visibleProducts.length === 0 ? (
                             <p role="status">
                                 {experiences
-                                    ? "Nenhuma experiência encontrada."
-                                    : "Nenhum produto encontrado."}
+                                    ? "Nenhuma experiência encontrada"
+                                    : "Nenhum produto encontrado"}
                             </p>
                         ) : (
                             <>

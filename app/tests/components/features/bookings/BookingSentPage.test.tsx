@@ -32,7 +32,7 @@ describe("BookingSentPage (HU44 CA06)", () => {
         renderPage();
         expect(
             screen.getByText(
-                "Agora o produtor vai conferir a disponibilidade para receber você.",
+                "Agora o produtor vai conferir a disponibilidade para receber você",
             ),
         ).toBeTruthy();
     });

@@ -159,7 +159,7 @@ describe("vídeo do YouTube — descrição do motivo no cadastro", () => {
 
         expect(
             screen.getByText(
-                "Mostre seu produto em vídeo: como é feito, a colheita ou o preparo. O vídeo aparece na página do produto.",
+                "Mostre seu produto em vídeo: como é feito, a colheita ou o preparo. O vídeo aparece na página do produto",
             ),
         ).toBeTruthy();
     });
@@ -171,7 +171,7 @@ describe("vídeo do YouTube — descrição do motivo no cadastro", () => {
 
         expect(
             screen.getByText(
-                "Mostre como é a experiência: o lugar, as atividades e o que a pessoa vai viver. O vídeo aparece na página da experiência.",
+                "Mostre como é a experiência: o lugar, as atividades e o que a pessoa vai viver. O vídeo aparece na página da experiência",
             ),
         ).toBeTruthy();
     });

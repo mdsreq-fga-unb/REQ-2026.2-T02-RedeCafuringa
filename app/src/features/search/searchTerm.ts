@@ -9,11 +9,11 @@ export type ValidatedSearchTerm =
     | { ok: false; reason: SearchTermFailure; message: string };
 
 const MESSAGES: Record<SearchTermFailure, string> = {
-    VAZIO: "Informe o que você quer buscar.",
-    CURTO: `Digite pelo menos ${MIN_SEARCH_TERM_LENGTH} caracteres para buscar.`,
-    LONGO: `A busca deve ter no máximo ${MAX_SEARCH_TERM_LENGTH} caracteres.`,
+    VAZIO: "Informe o que você quer buscar",
+    CURTO: `Digite pelo menos ${MIN_SEARCH_TERM_LENGTH} caracteres para buscar`,
+    LONGO: `A busca deve ter no máximo ${MAX_SEARCH_TERM_LENGTH} caracteres`,
     CARACTERES:
-        "Use apenas letras, números e pontuação simples. Remova símbolos especiais e tente de novo.",
+        "Use apenas letras, números e pontuação simples. Remova símbolos especiais e tente de novo",
 };
 
 const CONTROL_CHARS = /\p{Cc}/u;

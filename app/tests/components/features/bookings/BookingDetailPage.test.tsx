@@ -153,7 +153,7 @@ describe("HU45 — detalhe da pré-reserva", () => {
 
             expect(
                 await screen.findByText(
-                    "Esta experiência não está mais disponível.",
+                    "Esta experiência não está mais disponível",
                 ),
             ).toBeTruthy();
         });
@@ -220,7 +220,7 @@ describe("HU45 — detalhe da pré-reserva", () => {
             ).toBeTruthy();
             expect(
                 screen.getByText(
-                    "Ela não existe ou não está vinculada à sua conta.",
+                    "Ela não existe ou não está vinculada à sua conta",
                 ),
             ).toBeTruthy();
             expect(screen.queryByText(/Sabores e caminhos/)).toBeNull();

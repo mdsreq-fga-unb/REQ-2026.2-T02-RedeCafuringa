@@ -1,10 +1,7 @@
+import { bookingToday } from "./bookingValidation";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { useRef, useState, type ReactNode } from "react";
-import {
-    HOUR_OPTIONS,
-    PARTICIPANT_OPTIONS,
-    type SelectOption,
-} from "./bookingOptions";
+import { PARTICIPANT_OPTIONS, type SelectOption } from "./bookingOptions";
 import { BOOKING_MESSAGE_MAX, MAX_PARTICIPANTS } from "./bookingTypes";
 
 type FieldProps = {
@@ -67,10 +64,7 @@ export function BookingDateField({
         parsed.toISOString().slice(0, 10) === value
             ? parsed
             : null;
-    const today = new Date();
-    const minDate = new Date(
-        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()),
-    );
+    const minDate = new Date(bookingToday() + "T00:00:00Z");
 
     return (
         <Field id={id} label={label} required={required} error={error}>
@@ -126,12 +120,14 @@ export function BookingTimeField({
     value,
     error,
     onChange,
-}: ControlProps) {
+    options,
+    dateSelected,
+}: ControlProps & { options: SelectOption[]; dateSelected: boolean }) {
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
     const panelId = `${id}-options`;
     const valueId = `${id}-value`;
-    const selected = HOUR_OPTIONS.find((option) => option.value === value);
+    const selected = options.find((option) => option.value === value);
 
     function close() {
         setOpen(false);
@@ -155,59 +151,55 @@ export function BookingTimeField({
                     type="button"
                     className="booking-time-trigger"
                     value={value}
-                    aria-expanded={open}
-                    aria-controls={open ? panelId : undefined}
+                    aria-disabled={!options.length}
+                    aria-expanded={open && !!options.length}
+                    aria-controls={open && options.length ? panelId : undefined}
                     aria-invalid={Boolean(error)}
                     aria-describedby={
                         error ? `${valueId} ${id}-error` : valueId
                     }
-                    onClick={() => setOpen(!open)}
+                    onClick={() => {
+                        if (options.length) setOpen(!open);
+                    }}
                 >
-                    <span id={valueId} data-selected={Boolean(selected)}>
-                        {selected?.label ?? "Escolher horário"}
+                    <span
+                        id={valueId}
+                        data-selected={Boolean(selected)}
+                        aria-live="polite"
+                    >
+                        {selected?.label ??
+                            (options.length
+                                ? "Escolher horário"
+                                : dateSelected
+                                  ? "Nenhum horário disponível para esta data"
+                                  : "Selecione uma data para ver os horários")}
                     </span>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="m6 9 6 6 6-6" />
                     </svg>
                 </button>
-                {open && (
+                {open && options.length > 0 && (
                     <div
                         className="booking-time-panel"
                         id={panelId}
                         role="group"
                         aria-label="Horários disponíveis"
                     >
-                        {["Madrugada", "Manhã", "Tarde", "Noite"].map(
-                            (period, index) => (
-                                <div
-                                    key={period}
-                                    role="group"
-                                    aria-label={period}
+                        <div className="booking-time-grid">
+                            {options.map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    aria-pressed={value === option.value}
+                                    onClick={() => {
+                                        onChange(option.value);
+                                        close();
+                                    }}
                                 >
-                                    <p>{period}</p>
-                                    <div className="booking-time-grid">
-                                        {HOUR_OPTIONS.slice(
-                                            index * 6,
-                                            index * 6 + 6,
-                                        ).map((option) => (
-                                            <button
-                                                key={option.value}
-                                                type="button"
-                                                aria-pressed={
-                                                    value === option.value
-                                                }
-                                                onClick={() => {
-                                                    onChange(option.value);
-                                                    close();
-                                                }}
-                                            >
-                                                {option.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            ),
-                        )}
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 )}
             </div>

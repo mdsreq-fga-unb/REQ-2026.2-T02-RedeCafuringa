@@ -99,6 +99,51 @@ describe("HU09 — fluxo de autenticação no app", () => {
         },
     );
 
+    it.each(["consumer", "producer"])(
+        "abre Explorar com sessão existente de %s na raiz ou no login",
+        async (role) => {
+            localStorage.setItem("cafuringa-role", role);
+            localStorage.setItem("cafuringa-token", "sessao-restaurada");
+
+            for (const path of ["#/", "#/login/" + role]) {
+                window.history.replaceState(null, "", path);
+                const historyLength = window.history.length;
+                const app = render(<App />);
+                await waitFor(() =>
+                    expect(window.location.hash).toBe("#/explorar"),
+                );
+                expect(
+                    await screen.findByRole("heading", {
+                        name: "Conheça nossas produtoras",
+                    }),
+                ).toBeTruthy();
+                expect(window.history.length).toBe(historyLength);
+                app.unmount();
+            }
+            expect(login).not.toHaveBeenCalled();
+        },
+    );
+
+    it("mantém a confirmação de recuperação na tela de login com uma sessão anterior", () => {
+        localStorage.setItem("cafuringa-role", "consumer");
+        localStorage.setItem("cafuringa-token", "sessao-anterior");
+        window.location.hash = "#/entrar?recuperacao=ok";
+        render(<App />);
+
+        expect(screen.getByText(/Senha redefinida/)).toBeTruthy();
+        expect(window.location.hash).toBe("#/entrar?recuperacao=ok");
+    });
+
+    it("preserva o retorno legado ao perfil quando solicitado no login", async () => {
+        vi.mocked(login).mockResolvedValue(consumerAuth);
+        window.location.hash = "#/login/consumer?contato=perfil";
+        render(<App />);
+
+        await submitLogin(userEvent.setup());
+
+        await waitFor(() => expect(window.location.hash).toBe("#/perfil"));
+    });
+
     it("a Conta continua mostrando os dados do consumidor autenticado", async () => {
         vi.mocked(login).mockResolvedValue(consumerAuth);
         window.location.hash = "#/entrar";

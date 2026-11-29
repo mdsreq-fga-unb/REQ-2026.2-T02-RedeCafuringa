@@ -120,7 +120,7 @@ export async function registerMockAdmin(data: {
 }
 
 export async function registerMockConsumer(
-    data: ConsumerSignupData,
+    data: Omit<ConsumerSignupData, "versaoTermos">,
 ): Promise<void> {
     const cpf = data.cpf.replace(/\D/g, "");
     const email = data.email.trim().toLowerCase();
@@ -219,7 +219,7 @@ export function updateMockConsumerName(id: string | null, name: string) {
     const example = mockUsers.find(
         (item) => String(item.user.id) === id && item.user.role === "consumer",
     );
-    if (!example) throw new Error("Conta não encontrada.");
+    if (!example) throw new Error("Conta não encontrada");
     example.user.name = name;
 }
 
@@ -243,7 +243,7 @@ export function updateMockProducerAccount(
             String(item.user.id) === String(id) &&
             item.user.role === "producer",
     );
-    if (!account) throw new Error("Produtora não encontrada.");
+    if (!account) throw new Error("Produtora não encontrada");
     account.producerDetails = { ...account.producerDetails, ...details };
 }
 

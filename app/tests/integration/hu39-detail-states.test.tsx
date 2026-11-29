@@ -75,7 +75,7 @@ describe("detalhe da oferta", () => {
             screen.queryByRole("link", { name: /Conversar pelo WhatsApp/ }),
         ).toBeNull();
         expect(
-            screen.queryByText("WhatsApp indisponível para esta oferta."),
+            screen.queryByText("WhatsApp indisponível para esta oferta"),
         ).toBeNull();
     });
 
@@ -95,7 +95,7 @@ describe("detalhe da oferta", () => {
             }),
         ).toBeTruthy();
         expect(screen.getByRole("alert").textContent).toBe(
-            "Experiência não encontrada ou indisponível para consulta.",
+            "Experiência não encontrada ou indisponível para consulta",
         );
         expect(screen.queryByText(/Produto/)).toBeNull();
     });
@@ -128,7 +128,7 @@ describe("perfil público do produtor", () => {
         render(<PublicTrajectoryPage id="inexistente" onNavigate={vi.fn()} />);
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Perfil indisponível ou não encontrado.",
+            "Perfil indisponível ou não encontrado",
         );
         expect(
             screen.queryByRole("button", { name: "Tentar novamente" }),

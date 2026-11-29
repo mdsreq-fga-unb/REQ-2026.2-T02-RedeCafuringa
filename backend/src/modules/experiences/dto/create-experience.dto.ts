@@ -33,6 +33,8 @@ import {
   VALOR_MAX,
 } from '../domain/experience.js';
 
+const AGENDA_REQUIRED =
+  'Informe os dias e o período de atendimento da experiência';
 const normalize = ({ value }: { value: unknown }) => normalizeFreeText(value);
 const METHODS = Object.values(PaymentMethod);
 const PAYMENT_METHODS = METHODS.join(', ');
@@ -146,6 +148,16 @@ export class CreateExperienceDto {
   @Transform(duracao)
   @IsDuracao()
   duracao: string;
+
+  @ApiProperty({
+    example: '{"dias":[1,2],"inicio":"08:00","fim":"12:00"}',
+    description:
+      'Agenda em JSON (multipart): dias da semana (0 = domingo a 6 = sábado) e período de atendimento. Deve comportar ao menos uma sessão da duração informada.',
+  })
+  @IsString({ message: AGENDA_REQUIRED })
+  @IsNotEmpty({ message: AGENDA_REQUIRED })
+  @MaxLength(300)
+  agenda: string;
 
   @ApiPropertyOptional({
     example: true,

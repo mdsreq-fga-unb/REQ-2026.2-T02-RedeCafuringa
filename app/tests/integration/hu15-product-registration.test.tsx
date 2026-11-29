@@ -63,7 +63,7 @@ describe("HU15 — acesso e formulário do protótipo", () => {
         mockProductApi();
         await openProduct();
         expect(
-            screen.getByText("Dados essenciais para aparecer no catálogo."),
+            screen.getByText("Dados essenciais para aparecer no catálogo"),
         ).toBeTruthy();
         expect(screen.getByRole("button", { name: /^Voltar$/i })).toBeTruthy();
         const f = fields();
@@ -265,7 +265,7 @@ describe("HU15 — cadastro, vínculo e recuperação", () => {
             }),
         ).toBeTruthy();
         expect(screen.getByRole("status").textContent).toBe(
-            "O cadastro foi concluído e sua oferta está disponível para consulta.",
+            "O cadastro foi concluído e sua oferta está disponível para consulta",
         );
         expect(
             screen.queryByRole("navigation", { name: /navegação principal/i }),

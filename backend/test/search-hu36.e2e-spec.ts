@@ -52,6 +52,10 @@ describe('HU36/RF36 — Buscar ofertas (e2e)', () => {
       .field('valorPorPessoa', '45.5')
       .field('local', 'Sítio Boa Vista')
       .field('duracao', '2 horas')
+      .field(
+        'agenda',
+        JSON.stringify({ dias: [1], inicio: '08:00', fim: '18:00' }),
+      )
       .attach('fotos', photo, 'foto.jpg')
       .expect(201);
     return res.body as { id: string };

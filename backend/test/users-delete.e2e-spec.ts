@@ -71,6 +71,10 @@ describe('Exclusão administrativa de contas (e2e)', () => {
       .field('valorPorPessoa', '30')
       .field('local', 'Cafuringa, DF')
       .field('duracao', '2 horas')
+      .field(
+        'agenda',
+        JSON.stringify({ dias: [1], inicio: '08:00', fim: '18:00' }),
+      )
       .attach('fotos', photo, 'foto.jpg')
       .expect(201);
     await t

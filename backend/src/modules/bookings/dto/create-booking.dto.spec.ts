@@ -71,11 +71,11 @@ describe('HU44/CA04 — validação da pré-reserva', () => {
     },
   );
 
-  it.each(['9:00', '09:30', '24:00', 'manhã'])(
+  it.each(['9:00', '09:60', '24:00', 'manhã'])(
     'recusa o horário "%s"',
     async (horario) => {
       const { messages } = await check({ ...valid, horario });
-      expect(messages).toContain('Escolha um horário da lista');
+      expect(messages).toContain('Escolha um horário válido');
     },
   );
 

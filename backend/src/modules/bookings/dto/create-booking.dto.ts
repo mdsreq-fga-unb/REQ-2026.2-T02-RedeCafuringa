@@ -1,8 +1,9 @@
+import { CLOCK_PATTERN } from '../../experiences/domain/schedule.js';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsEnum,
-  IsIn,
+  Matches,
   IsInt,
   IsMongoId,
   IsNotEmpty,
@@ -15,7 +16,6 @@ import {
 } from 'class-validator';
 import { normalizeFreeText } from '../../producer-profile/domain/trajectory.js';
 import {
-  BOOKING_HOURS,
   isValidBookingDate,
   MENSAGEM_MAX,
   PARTICIPANTES_MAX,
@@ -67,12 +67,11 @@ export class CreateBookingDto {
 
   @ApiProperty({
     example: '09:00',
-    enum: BOOKING_HOURS,
     description:
-      'Horário de início, de hora em hora (00:00 a 23:00). Não pode ter começado.',
+      'Início de uma sessão da experiência, em HH:MM no horário de Brasília.',
   })
   @IsNotEmpty({ message: 'Escolha o horário' })
-  @IsIn(BOOKING_HOURS, { message: 'Escolha um horário da lista' })
+  @Matches(CLOCK_PATTERN, { message: 'Escolha um horário válido' })
   horario: string;
 
   @ApiProperty({

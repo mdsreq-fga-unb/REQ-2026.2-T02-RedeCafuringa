@@ -91,14 +91,14 @@ describe("validateRegisterForm: campos obrigatórios", () => {
         };
 
         expect(validateRegisterForm(empty)).toEqual({
-            name: "Informe o nome.",
-            document: "Informe o CPF.",
-            phone: "Informe o telefone.",
-            email: "Informe o e-mail.",
-            address: "Informe o endereço.",
-            password: "Informe a senha.",
-            confirmPassword: "Confirme a senha.",
-            birthDate: "Informe a data de nascimento.",
+            name: "Informe o nome",
+            document: "Informe o CPF",
+            phone: "Informe o telefone",
+            email: "Informe o e-mail",
+            address: "Informe o endereço",
+            password: "Informe a senha",
+            confirmPassword: "Confirme a senha",
+            birthDate: "Informe a data de nascimento",
         });
     });
 
@@ -106,11 +106,11 @@ describe("validateRegisterForm: campos obrigatórios", () => {
         expect(
             validateRegisterForm({ ...validForm, birthDate: "31-02-1990" })
                 .birthDate,
-        ).toBe("Informe uma data válida no formato DD-MM-AAAA.");
+        ).toBe("Informe uma data válida no formato DD-MM-AAAA");
         expect(
             validateRegisterForm({ ...validForm, birthDate: "04-11-2010" })
                 .birthDate,
-        ).toBe("É necessário ter 18 anos ou mais para se cadastrar.");
+        ).toBe("É necessário ter 18 anos ou mais para se cadastrar");
     });
 
     it("rejeita senha sem letra ou sem número", () => {
@@ -125,8 +125,8 @@ describe("validateRegisterForm: campos obrigatórios", () => {
             confirmPassword: "somenteletras",
         });
 
-        expect(onlyNumbers.password).toBe("A senha deve ter letras e números.");
-        expect(onlyLetters.password).toBe("A senha deve ter letras e números.");
+        expect(onlyNumbers.password).toBe("A senha deve ter letras e números");
+        expect(onlyLetters.password).toBe("A senha deve ter letras e números");
     });
 
     it("rejeita senha com mais de 128 caracteres", () => {
@@ -138,7 +138,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
         });
 
         expect(errors.password).toBe(
-            "A senha deve ter no máximo 128 caracteres.",
+            "A senha deve ter no máximo 128 caracteres",
         );
     });
 
@@ -148,12 +148,12 @@ describe("validateRegisterForm: campos obrigatórios", () => {
             documentType: "cnpj",
             cnpj: "",
         });
-        expect(errors.cnpj).toBe("Informe o CNPJ.");
+        expect(errors.cnpj).toBe("Informe o CNPJ");
     });
 
     it("exige o responsável (CA01/RN09)", () => {
         const errors = validateRegisterForm({ ...validForm, responsible: " " });
-        expect(errors.responsible).toBe("Informe o responsável.");
+        expect(errors.responsible).toBe("Informe o responsável");
     });
 
     it("trata campos só com espaços como vazios", () => {
@@ -163,8 +163,8 @@ describe("validateRegisterForm: campos obrigatórios", () => {
             address: "  ",
         });
         expect(errors).toMatchObject({
-            name: "Informe o nome.",
-            address: "Informe o endereço.",
+            name: "Informe o nome",
+            address: "Informe o endereço",
         });
     });
 
@@ -174,7 +174,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
                 ...validForm,
                 document: "529.982.247-24",
             });
-            expect(errors.document).toBe("CPF inválido.");
+            expect(errors.document).toBe("CPF inválido");
         });
 
         it("valida o CNPJ do MEI e continua exigindo o CPF (CA05)", () => {
@@ -189,14 +189,14 @@ describe("validateRegisterForm: campos obrigatórios", () => {
             expect(
                 validateRegisterForm({ ...mei, cnpj: "11.222.333/0001-82" })
                     .cnpj,
-            ).toBe("CNPJ inválido.");
+            ).toBe("CNPJ inválido");
             expect(
                 validateRegisterForm({
                     ...mei,
                     cnpj: "11.222.333/0001-81",
                     document: "529.982.247-24",
                 }).document,
-            ).toBe("CPF inválido.");
+            ).toBe("CPF inválido");
         });
 
         it("rejeita telefone fora do padrão", () => {
@@ -205,7 +205,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
                 phone: "(61) 3333-444",
             });
             expect(errors.phone).toBe(
-                "Telefone inválido. Informe o DDD e o número.",
+                "Telefone inválido. Informe o DDD e o número",
             );
         });
 
@@ -214,7 +214,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
                 ...validForm,
                 email: "maria@exemplo",
             });
-            expect(errors.email).toBe("E-mail inválido.");
+            expect(errors.email).toBe("E-mail inválido");
         });
 
         it("ignora espaços nas pontas do e-mail", () => {
@@ -232,7 +232,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
                 confirmPassword: "curta12",
             });
             expect(errors.password).toBe(
-                "A senha deve ter no mínimo 8 caracteres.",
+                "A senha deve ter no mínimo 8 caracteres",
             );
             expect(errors.confirmPassword).toBeUndefined();
         });
@@ -242,7 +242,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
                 ...validForm,
                 confirmPassword: "senha-segura-2",
             });
-            expect(errors.confirmPassword).toBe("As senhas não conferem.");
+            expect(errors.confirmPassword).toBe("As senhas não conferem");
         });
     });
 
@@ -250,7 +250,7 @@ describe("validateRegisterForm: campos obrigatórios", () => {
         expect(
             validateRegisterForm({ ...validForm, paymentMethods: [] })
                 .paymentMethods,
-        ).toBe("Selecione ao menos uma forma de pagamento.");
+        ).toBe("Selecione ao menos uma forma de pagamento");
         expect(validateRegisterForm(validForm).paymentMethods).toBeUndefined();
     });
 

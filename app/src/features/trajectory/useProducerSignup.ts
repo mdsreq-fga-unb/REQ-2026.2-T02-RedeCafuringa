@@ -27,6 +27,7 @@ export function useProducerSignup(
     const [duplicate, setDuplicate] = useState<Duplicate>();
     const [created, setCreated] = useState(false);
     const auth = useRef<AuthResult | null>(null);
+    const termsVersion = useRef<string | null>(null);
     const busy = useRef(false);
     const active = useRef(true);
     const generation = useRef(0);
@@ -46,8 +47,10 @@ export function useProducerSignup(
         setCreated(false);
         setDuplicate(undefined);
         auth.current = null;
+        termsVersion.current = null;
     }, []);
-    const start = (values: RegisterFormValues) => {
+    const start = (values: RegisterFormValues, version: string) => {
+        termsVersion.current = version;
         if (!details)
             setDraft((current) => ({ ...current, phone: values.phone }));
         generation.current += 1;
@@ -57,7 +60,7 @@ export function useProducerSignup(
         setError("");
     };
     const submit = async () => {
-        if (!details || busy.current) return;
+        if (!details || !termsVersion.current || busy.current) return;
         busy.current = true;
         setError("");
         const currentGeneration = generation.current;
@@ -68,6 +71,10 @@ export function useProducerSignup(
             if (!created) {
                 const result = await registerProducer(
                     buildRegisterPayload(details),
+                    {
+                        version: termsVersion.current,
+                        birthDate: details.birthDate,
+                    },
                 );
                 if (!isCurrent()) return;
                 if (!result.ok) {
@@ -83,11 +90,11 @@ export function useProducerSignup(
                     if (result.reason === "rate_limit")
                         throw new Error(
                             result.retryAfterSeconds
-                                ? `Muitas tentativas. Aguarde ${result.retryAfterSeconds} segundos.`
-                                : "Muitas tentativas. Aguarde e tente novamente.",
+                                ? `Muitas tentativas. Aguarde ${result.retryAfterSeconds} segundos`
+                                : "Muitas tentativas. Aguarde e tente novamente",
                         );
                     throw new Error(
-                        "Não foi possível concluir o cadastro. Verifique a conexão e tente novamente.",
+                        "Não foi possível concluir o cadastro. Verifique a conexão e tente novamente",
                     );
                 }
                 setCreated(true);
@@ -120,7 +127,7 @@ export function useProducerSignup(
                     auth.current = null;
                 setError(
                     phase === "login"
-                        ? "Sua conta foi criada, mas não foi possível entrar para registrar a trajetória. Verifique a conexão e tente novamente."
+                        ? "Sua conta foi criada, mas não foi possível entrar para registrar a trajetória. Verifique a conexão e tente novamente"
                         : phase === "photo"
                           ? `Sua conta foi criada e a trajetória foi salva, mas ${photoError(cause)}`
                           : cause instanceof Error &&

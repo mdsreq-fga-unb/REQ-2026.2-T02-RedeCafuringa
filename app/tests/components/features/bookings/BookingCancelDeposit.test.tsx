@@ -66,7 +66,7 @@ describe("consumidora — cancelar a pré-reserva aceita com sinal", () => {
 
         expect(
             await screen.findByText(
-                "A produtora vai devolver o sinal de R$ 91,00 por Pix.",
+                "A produtora vai devolver o sinal de R$ 91,00 por Pix",
             ),
         ).toBeTruthy();
     });
@@ -77,7 +77,7 @@ describe("consumidora — cancelar a pré-reserva aceita com sinal", () => {
 
         expect(
             await screen.findByText(
-                "Faltam menos de 72 horas: o sinal de R$ 91,00 não será devolvido.",
+                "Faltam menos de 72 horas: o sinal de R$ 91,00 não será devolvido",
             ),
         ).toBeTruthy();
     });
@@ -98,7 +98,7 @@ describe("consumidora — cancelar a pré-reserva aceita com sinal", () => {
 
         expect(
             await screen.findByText(
-                "A produtora vai devolver o sinal de R$ 91,00 por Pix.",
+                "A produtora vai devolver o sinal de R$ 91,00 por Pix",
             ),
         ).toBeTruthy();
         expect(cancel).toHaveBeenCalledWith("b1");
@@ -152,7 +152,7 @@ describe("detalhe — cancelamento e devolução do sinal", () => {
         );
         expect(
             screen.getByText(
-                "A consumidora verá a pré-reserva como cancelada, e você devolve o sinal de R$ 91,00 por Pix.",
+                "A consumidora verá a pré-reserva como cancelada, e você devolve o sinal de R$ 91,00 por Pix",
             ),
         ).toBeTruthy();
         expect(cancel).not.toHaveBeenCalled();
@@ -215,7 +215,7 @@ describe("detalhe — cancelamento e devolução do sinal", () => {
 
         expect(
             await screen.findByText(
-                "Devolva o sinal de R$ 91,00 por Pix para a consumidora.",
+                "Devolva o sinal de R$ 91,00 por Pix para a consumidora",
             ),
         ).toBeTruthy();
         fireEvent.click(
@@ -224,16 +224,16 @@ describe("detalhe — cancelamento e devolução do sinal", () => {
 
         expect(
             await screen.findByText(
-                "Devolução do sinal de R$ 91,00 registrada.",
+                "Devolução do sinal de R$ 91,00 registrada",
             ),
         ).toBeTruthy();
         expect(refunded).toHaveBeenCalledWith("b1");
     });
 
     it.each([
-        ["pendente", "A produtora vai devolver o sinal de R$ 91,00 por Pix."],
-        ["feita", "A produtora registrou a devolução do sinal de R$ 91,00."],
-        ["retido", "O sinal de R$ 91,00 ficou com a produtora."],
+        ["pendente", "A produtora vai devolver o sinal de R$ 91,00 por Pix"],
+        ["feita", "A produtora registrou a devolução do sinal de R$ 91,00"],
+        ["retido", "O sinal de R$ 91,00 ficou com a produtora"],
     ] as const)("a consumidora vê a devolução %s", async (refund, text) => {
         render(
             <BookingDetailPage

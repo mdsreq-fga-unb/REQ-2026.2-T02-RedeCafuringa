@@ -16,6 +16,11 @@ const validExperience = {
   valorPorPessoa: '45',
   local: 'Sítio Boa Vista, Núcleo Rural Cafuringa',
   duracao: '2 horas',
+  agenda: JSON.stringify({
+    dias: [0, 1, 2, 3, 4, 5, 6],
+    inicio: '08:00',
+    fim: '18:00',
+  }),
 };
 
 type Item = {

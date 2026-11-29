@@ -81,7 +81,7 @@ export async function registerProduct(
         throw new ApiHttpError({
             status: 401,
             message:
-                "Entre com seu perfil de produtora para cadastrar produtos.",
+                "Entre com seu perfil de produtora para cadastrar produtos",
         });
     }
     if (isMockAuthEnabled) {
@@ -94,7 +94,7 @@ export async function registerProduct(
                         reader.onerror = () =>
                             reject(
                                 new Error(
-                                    "Não foi possível ler a foto selecionada.",
+                                    "Não foi possível ler a foto selecionada",
                                 ),
                             );
                         reader.readAsDataURL(file);

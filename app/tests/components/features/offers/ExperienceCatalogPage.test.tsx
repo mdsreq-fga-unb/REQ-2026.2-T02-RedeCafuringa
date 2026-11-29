@@ -91,7 +91,7 @@ describe("HU24 — catálogo de experiências", () => {
         renderCatalog([]);
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Não há experiências disponíveis no momento.",
+            "Não há experiências disponíveis no momento",
         );
         expect(screen.queryByRole("list")).toBeNull();
         expect(screen.queryByRole("searchbox")).toBeNull();

@@ -1,3 +1,7 @@
+import type {
+    ExperienceSchedule,
+    ExperienceSession,
+} from "./experienceSchedule";
 import type { components } from "@/shared/api/schema";
 import type { PaymentMethod } from "@/features/bookings/bookingTypes";
 
@@ -16,6 +20,8 @@ export type Product = {
     category?: string;
     local?: string;
     duracao?: string;
+    agenda?: ExperienceSchedule;
+    sessoes?: ExperienceSession[];
     /** Experiência: se o aceite pede sinal de 50% por Pix. */
     requiresDeposit?: boolean;
     /** Experiência: formas que a produtora aceita no dia. */

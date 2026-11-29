@@ -34,11 +34,11 @@ type State =
 const TEXTS: Record<Role, { title: string; empty: string }> = {
     consumer: {
         title: "Minhas pré-reservas",
-        empty: "Você ainda não tem pré-reservas.",
+        empty: "Você ainda não tem pré-reservas",
     },
     producer: {
         title: "Pré-reservas recebidas",
-        empty: "Ainda não há pré-reservas para as suas experiências.",
+        empty: "Ainda não há pré-reservas para as suas experiências",
     },
 };
 
@@ -129,7 +129,7 @@ export function BookingsPage({ role, onNavigate, load }: BookingsPageProps) {
                 <div role="alert" className="booking-list-alert">
                     <p>
                         Não foi possível carregar as pré-reservas. Verifique a
-                        conexão e tente novamente.
+                        conexão e tente novamente
                     </p>
                     <ActionButton
                         variant="outline"
@@ -148,7 +148,7 @@ export function BookingsPage({ role, onNavigate, load }: BookingsPageProps) {
                 <div role="alert" className="booking-list-alert">
                     <p>
                         Sua sessão expirou. Entre novamente para ver suas
-                        pré-reservas.
+                        pré-reservas
                     </p>
                     <ActionButton
                         variant="orange"
@@ -196,7 +196,7 @@ export function BookingsPage({ role, onNavigate, load }: BookingsPageProps) {
                         <>
                             <p className="booking-list-count">
                                 A lista mostra apenas as 50 pré-reservas mais
-                                recentes.
+                                recentes
                             </p>
                             <p className="booking-list-count">
                                 {`Mostrando ${state.page.items.length} de ${state.page.total}`}

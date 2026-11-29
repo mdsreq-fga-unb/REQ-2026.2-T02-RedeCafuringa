@@ -137,7 +137,7 @@ export function ExplorePage({
                     </span>
                     <span>
                         <strong>Produtos</strong>{" "}
-                        <small>Alimentos artesanais e muito mais.</small>
+                        <small>Alimentos artesanais e muito mais</small>
                     </span>
                 </button>
                 <button
@@ -159,7 +159,7 @@ export function ExplorePage({
                     </span>
                     <span>
                         <strong>Experiências</strong>{" "}
-                        <small>Viva a cultura local.</small>
+                        <small>Viva a cultura local</small>
                     </span>
                 </button>
             </div>
@@ -189,7 +189,7 @@ export function ExplorePage({
                 <div role="alert">
                     <p>
                         Não foi possível carregar as produtoras. Verifique a
-                        conexão e tente novamente.
+                        conexão e tente novamente
                     </p>
                     <ActionButton
                         variant="outline"
@@ -206,8 +206,8 @@ export function ExplorePage({
             {!loading && !error && visible.length === 0 && (
                 <p role="status">
                     {search || producers.length > 0
-                        ? "Nenhuma produtora encontrada para esta busca."
-                        : "Ainda não há produtoras disponíveis para consulta."}
+                        ? "Nenhuma produtora encontrada para esta busca"
+                        : "Ainda não há produtoras disponíveis para consulta"}
                 </p>
             )}
             <div className="producer-list" id="public-producer-list">

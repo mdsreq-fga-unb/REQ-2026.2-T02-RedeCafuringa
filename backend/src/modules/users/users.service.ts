@@ -17,6 +17,7 @@ import {
 } from './banned-identities.service.js';
 import { isAdult } from './domain/age.js';
 import { ProducerCategory } from './domain/producer-category.js';
+import { hasAcceptedTerms, TERMS_VERSION } from './domain/terms.js';
 import { Role } from './domain/role.js';
 import { buildUserFilter } from './domain/user-filter.js';
 import { DEFAULT_PAGE_SIZE, ListUsersQuery } from './dto/list-users.query.js';
@@ -155,9 +156,16 @@ export class UsersService {
 
   /** HU02: cria uma conta pública com perfil PRODUTOR. */
   async createProducer(dto: CreateProducerDto): Promise<UserDocument> {
+    if (!isAdult(new Date(dto.dataNascimento))) {
+      throw new BadRequestException(
+        'É necessário ter 18 anos ou mais para se cadastrar',
+      );
+    }
+    const aceite = this.newTermsAcceptance(dto.versaoTermos);
     const { email, cpfHash, cnpjHash } = await this.checkProducerIdentity(dto);
 
     const producerData = {
+      aceitesTermos: [aceite],
       nome: dto.nomeResponsavel,
       nomeIniciativa: dto.nomeIniciativa,
       nomeResponsavel: dto.nomeResponsavel,
@@ -200,6 +208,7 @@ export class UsersService {
       );
     }
 
+    const aceite = this.newTermsAcceptance(dto.versaoTermos);
     const cpfHash = this.cipher.blindIndex(dto.cpf);
     const email = dto.email.toLowerCase();
     await this.assertNotBanned({ cpfHash, email });
@@ -216,6 +225,7 @@ export class UsersService {
         email,
         telefone: dto.telefone,
         dataNascimento: new Date(dto.dataNascimento),
+        aceitesTermos: [aceite],
         perfil,
         cpfHash,
         cpfCifrado: this.cipher.encrypt(dto.cpf),
@@ -249,13 +259,53 @@ export class UsersService {
       .exec();
   }
 
-  /** O mínimo para o JwtAuthGuard decidir se a sessão do token ainda vale. */
+  private newTermsAcceptance(version: string) {
+    if (version !== TERMS_VERSION) {
+      throw new BadRequestException(
+        'Aceite a versão vigente dos termos de uso',
+      );
+    }
+    return { versao: version, aceitoEm: new Date() };
+  }
+
+  async acceptTerms(id: string, version: string): Promise<void> {
+    const acceptance = this.newTermsAcceptance(version);
+    const account = {
+      _id: id,
+      ativo: { $ne: false },
+      perfil: { $in: [Role.CONSUMIDOR, Role.PRODUTOR] },
+    };
+    const result = await this.users
+      .updateOne(
+        { ...account, 'aceitesTermos.versao': { $ne: version } },
+        { $push: { aceitesTermos: acceptance } },
+      )
+      .exec();
+    if (
+      !result.matchedCount &&
+      !(await this.users
+        .exists({
+          ...account,
+          'aceitesTermos.versao': version,
+        })
+        .exec())
+    ) {
+      throw new NotFoundException('Conta não encontrada');
+    }
+  }
+
+  /** Dados da conta usados pelo guard para verificar a sessão e o aceite. */
   async findSessionState(id: string): Promise<SessionState | null> {
     if (!isValidObjectId(id)) return null;
     const doc = await this.users
       .findById(id)
-      .select('ativo perfil credenciaisAlteradasEm')
-      .lean<Partial<SessionState> & Pick<SessionState, 'perfil'>>()
+      .select('ativo perfil credenciaisAlteradasEm aceitesTermos')
+      .lean<
+        Pick<
+          User,
+          'ativo' | 'perfil' | 'credenciaisAlteradasEm' | 'aceitesTermos'
+        >
+      >()
       .exec();
     if (!doc) return null;
 
@@ -264,6 +314,9 @@ export class UsersService {
     return {
       perfil: doc.perfil,
       ativo: doc.ativo !== false,
+      ...(doc.perfil !== Role.ADMINISTRADOR
+        ? { termosAceitos: hasAcceptedTerms(doc.aceitesTermos) }
+        : {}),
       ...(doc.credenciaisAlteradasEm
         ? { credenciaisAlteradasEm: doc.credenciaisAlteradasEm }
         : {}),
@@ -366,6 +419,9 @@ export class UsersService {
 
   toResponse(user: UserDocument): UserResponse {
     return {
+      ...(user.perfil !== Role.ADMINISTRADOR
+        ? { termosAceitos: hasAcceptedTerms(user.aceitesTermos) }
+        : {}),
       id: user.id as string,
       nome: user.nome,
       email: user.email,

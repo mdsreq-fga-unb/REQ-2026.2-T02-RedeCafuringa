@@ -52,7 +52,7 @@ export function ResetPasswordPage({
         setFormError(
             result.reason === "rate_limit"
                 ? rateLimitMessage(result.retryAfterSeconds)
-                : "Não foi possível redefinir a senha agora. Tente novamente em instantes.",
+                : "Não foi possível redefinir a senha agora. Tente novamente em instantes",
         );
     };
 
@@ -62,7 +62,7 @@ export function ResetPasswordPage({
                 <h1>Link de recuperação inválido</h1>
                 <p className="body-copy">
                     Este link está incorreto ou expirou. Peça um novo link para
-                    continuar.
+                    continuar
                 </p>
                 <div className="login-actions">
                     <ActionButton
@@ -88,9 +88,7 @@ export function ResetPasswordPage({
         <section className="login-page recovery-page">
             <BackButton label="Voltar" onClick={() => onNavigate("/entrar")} />
             <h1 className="recovery-title-accent">Crie uma nova senha</h1>
-            <p className="body-copy">
-                Etapa acessada pelo link de recuperação.
-            </p>
+            <p className="body-copy">Etapa acessada pelo link de recuperação</p>
 
             <form className="login-form" onSubmit={handleSubmit} noValidate>
                 {formError && (

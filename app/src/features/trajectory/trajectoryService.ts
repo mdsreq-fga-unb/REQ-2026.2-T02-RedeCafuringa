@@ -22,14 +22,14 @@ export type SaveTrajectory = Omit<
 // Demonstração: dados separados por produtor e sem chamadas ao backend real.
 const demoTrajectories = new Map<string, OwnTrajectory>();
 const missingProfile = () =>
-    new ApiHttpError({ status: 404, message: "Perfil indisponível." });
+    new ApiHttpError({ status: 404, message: "Perfil indisponível" });
 
 function authHeaders(token = localStorage.getItem("cafuringa-token")) {
     if (!token)
         throw new ApiHttpError({
             status: 401,
             message:
-                "Entre novamente para salvar sua trajetória. Seu rascunho foi preservado.",
+                "Entre novamente para salvar sua trajetória. Seu rascunho foi preservado",
         });
     return { Authorization: `Bearer ${token}` };
 }
@@ -212,14 +212,14 @@ export async function syncPhoto(
 /** Motivo de uma falha no envio ou na remoção da foto, para o titular. */
 export function photoError(error: unknown, removing = false): string {
     if (removing)
-        return "a foto não foi removida. Verifique a conexão e tente novamente.";
+        return "a foto não foi removida. Verifique a conexão e tente novamente";
     if (error instanceof ApiHttpError) {
         if (error.status === 413)
-            return "a foto não foi enviada: o arquivo é grande demais (máximo 5 MB). Escolha outra foto.";
+            return "a foto não foi enviada: o arquivo é grande demais (máximo 5 MB). Escolha outra foto";
         if (error.status === 415 || error.status === 400)
             return `a foto não foi enviada: ${error.message}`;
         if (error.status === 401)
-            return "a foto não foi enviada porque sua sessão expirou. Entre novamente e tente outra vez.";
+            return "a foto não foi enviada porque sua sessão expirou. Entre novamente e tente outra vez";
     }
     return "a foto não foi enviada. Verifique a conexão e tente novamente.";
 }
@@ -229,15 +229,15 @@ export function trajectoryError(error: unknown, loading = false): string {
         if (error.status === 401)
             return "Sua sessão expirou. Entre novamente para continuar. Seu rascunho foi preservado.";
         if (error.status === 403)
-            return "Você não tem permissão para salvar esta trajetória. Seu rascunho foi preservado.";
+            return "Você não tem permissão para salvar esta trajetória. Seu rascunho foi preservado";
         if (error.status === 400)
             return error.details.length
                 ? error.details.join(" ")
                 : error.message;
         if (error.status === 429)
-            return "Muitas tentativas. Aguarde um instante antes de tentar novamente.";
+            return "Muitas tentativas. Aguarde um instante antes de tentar novamente";
     }
     return loading
-        ? "Falha ao carregar sua trajetória. Verifique a conexão e tente novamente."
+        ? "Falha ao carregar sua trajetória. Verifique a conexão e tente novamente"
         : "Não foi possível salvar a trajetória. Verifique a conexão e tente novamente. Seus dados foram preservados.";
 }

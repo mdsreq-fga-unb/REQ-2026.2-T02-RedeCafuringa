@@ -74,13 +74,12 @@ export function BookingRoutePage({
             <BackButton label="Voltar" onClick={onBack} />
             {state.status === "unavailable" ? (
                 <p className="form-alert" role="alert">
-                    Esta experiência não está disponível para pré-reserva.
+                    Esta experiência não está disponível para pré-reserva
                 </p>
             ) : (
                 <>
                     <p className="form-alert" role="alert">
-                        Não foi possível carregar a experiência. Tente
-                        novamente.
+                        Não foi possível carregar a experiência. Tente novamente
                     </p>
                     <ActionButton
                         variant="outline"

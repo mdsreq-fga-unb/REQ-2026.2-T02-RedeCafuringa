@@ -74,6 +74,7 @@ describe('Pré-reserva — sinal por Pix no aceite (e2e)', () => {
       valorCentavos,
       local: 'Sítio Boa Vista',
       duracao: '2 horas',
+      agenda: { dias: [0, 1, 2, 3, 4, 5, 6], inicio: '09:00', fim: '23:00' },
       fotos: [],
     });
     const consumer = await seedUser(t, Role.CONSUMIDOR, { nome: 'Ana' });

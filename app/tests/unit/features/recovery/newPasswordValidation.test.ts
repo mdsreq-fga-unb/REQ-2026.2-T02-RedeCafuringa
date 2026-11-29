@@ -14,7 +14,7 @@ describe("validateNewPassword — HU10 CA04 e CA06", () => {
     it("exige a nova senha", () => {
         expect(
             validateNewPassword({ password: "", confirmPassword: "" }),
-        ).toMatchObject({ password: "Informe a nova senha." });
+        ).toMatchObject({ password: "Informe a nova senha" });
     });
 
     it("rejeita senha com menos de 8 caracteres", () => {
@@ -23,7 +23,7 @@ describe("validateNewPassword — HU10 CA04 e CA06", () => {
                 password: "abc123",
                 confirmPassword: "abc123",
             }),
-        ).toEqual({ password: "A senha deve ter no mínimo 8 caracteres." });
+        ).toEqual({ password: "A senha deve ter no mínimo 8 caracteres" });
     });
 
     it("rejeita senha com mais de 128 caracteres", () => {
@@ -33,7 +33,7 @@ describe("validateNewPassword — HU10 CA04 e CA06", () => {
                 password: longPassword,
                 confirmPassword: longPassword,
             }),
-        ).toEqual({ password: "A senha deve ter no máximo 128 caracteres." });
+        ).toEqual({ password: "A senha deve ter no máximo 128 caracteres" });
     });
 
     it("exige letras e números na senha", () => {
@@ -42,7 +42,7 @@ describe("validateNewPassword — HU10 CA04 e CA06", () => {
                 password: "abcdefgh",
                 confirmPassword: "abcdefgh",
             }),
-        ).toEqual({ password: "A senha deve ter letras e números." });
+        ).toEqual({ password: "A senha deve ter letras e números" });
     });
 
     it("exige a confirmação da senha", () => {
@@ -51,7 +51,7 @@ describe("validateNewPassword — HU10 CA04 e CA06", () => {
                 password: "novaSenha1",
                 confirmPassword: "",
             }),
-        ).toEqual({ confirmPassword: "Confirme a nova senha." });
+        ).toEqual({ confirmPassword: "Confirme a nova senha" });
     });
 
     it("rejeita confirmação diferente da senha", () => {
@@ -60,6 +60,6 @@ describe("validateNewPassword — HU10 CA04 e CA06", () => {
                 password: "novaSenha1",
                 confirmPassword: "novaSenha2",
             }),
-        ).toEqual({ confirmPassword: "As senhas não conferem." });
+        ).toEqual({ confirmPassword: "As senhas não conferem" });
     });
 });
