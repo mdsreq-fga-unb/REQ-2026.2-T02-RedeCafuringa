@@ -84,6 +84,20 @@ describe("Termos gerais da Rede Cafuringa", () => {
         expect(screen.queryByRole("checkbox")).toBeNull();
     });
 
+    it("abre Explorar na raiz com sessão restaurada e solicita o aceite vigente", async () => {
+        const requests = mockSession(false);
+        window.location.hash = "#/";
+        render(<App />);
+
+        expect(
+            await screen.findByRole("dialog", {
+                name: "Termos de uso da Rede Cafuringa",
+            }),
+        ).toBeTruthy();
+        expect(window.location.hash).toBe("#/explorar");
+        expect(requests()).toHaveLength(0);
+    });
+
     it("permite recusar sem registrar e mantém os acessos a Explorar e à Conta", async () => {
         const requests = mockSession(false);
         window.location.hash = "#/reservas";

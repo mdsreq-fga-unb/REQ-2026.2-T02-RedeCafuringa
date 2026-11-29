@@ -417,7 +417,7 @@ function SignupSuccessPage({
                 onClick={() =>
                     onNavigate(
                         authenticated
-                            ? "/conta"
+                            ? "/explorar"
                             : isConsumer
                               ? "/cadastro/consumidor"
                               : "/cadastro",
@@ -432,7 +432,7 @@ function SignupSuccessPage({
             <h1>Bem-vinda à Rede Cafuringa!</h1>
             <p className="body-copy">
                 {authenticated
-                    ? "Seu perfil e sua trajetória foram registrados. Você já pode acessar sua conta"
+                    ? "Seu perfil e sua trajetória foram registrados. Você já pode explorar a plataforma"
                     : "Seu perfil foi criado. Use suas credenciais para acessar a plataforma"}
             </p>
             <ActionButton
@@ -440,14 +440,14 @@ function SignupSuccessPage({
                 onClick={() =>
                     onNavigate(
                         authenticated
-                            ? "/conta"
+                            ? "/explorar"
                             : isConsumer
                               ? "/login/consumer"
                               : "/login/producer",
                     )
                 }
             >
-                Entrar na minha conta
+                {authenticated ? "Ir para Explorar" : "Entrar na minha conta"}
             </ActionButton>
         </section>
     );

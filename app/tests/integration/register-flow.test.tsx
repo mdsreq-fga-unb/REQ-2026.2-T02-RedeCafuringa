@@ -1,3 +1,4 @@
+import { within } from "@testing-library/react";
 import { acceptOpenTerms } from "../fixtures/terms";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -133,10 +134,15 @@ describe("HU02 — do cadastro à área do produtor", () => {
         expect(window.location.hash).toBe("#/conta-criada/producer");
 
         await user.click(
-            screen.getByRole("button", { name: "Entrar na minha conta" }),
+            screen.getByRole("button", { name: "Ir para Explorar" }),
         );
 
-        expect(window.location.hash).toBe("#/conta");
+        expect(window.location.hash).toBe("#/explorar");
+        await user.click(
+            within(
+                screen.getByRole("navigation", { name: "Navegação principal" }),
+            ).getByRole("button", { name: "Conta" }),
+        );
         await user.click(
             screen.getByRole("button", { name: "Editar dados da iniciativa" }),
         );

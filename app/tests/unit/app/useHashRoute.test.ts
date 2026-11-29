@@ -29,6 +29,31 @@ describe("useHashRoute: rotas da pré-reserva (HU44)", () => {
 });
 
 describe("useHashRoute", () => {
+    it.each(["", "#/"])(
+        "normaliza a entrada %j sem adicionar histórico",
+        (hash) => {
+            window.history.replaceState({ previous: true }, "", "/" + hash);
+            const length = window.history.length;
+            const { result } = renderHook(() => useHashRoute());
+
+            expect(result.current.route).toBe("/explorar");
+            expect(window.location.hash).toBe("#/explorar");
+            expect(window.history.length).toBe(length);
+            expect(window.history.state).toEqual({ previous: true });
+        },
+    );
+
+    it("mantém o acesso direto ao perfil inclusive ao recarregar", () => {
+        window.location.hash = "#/perfil";
+        const first = renderHook(() => useHashRoute());
+        expect(first.result.current.route).toBe("/perfil");
+        first.unmount();
+        expect(renderHook(() => useHashRoute()).result.current.route).toBe(
+            "/perfil",
+        );
+        expect(window.location.hash).toBe("#/perfil");
+    });
+
     it("reconhece a rota pública do catálogo de produtos", () => {
         window.location.hash = "#/produtos";
         const { result } = renderHook(() => useHashRoute());

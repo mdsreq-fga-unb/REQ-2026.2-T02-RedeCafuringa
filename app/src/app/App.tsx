@@ -26,7 +26,7 @@ import { ProfilePage } from "@/features/profile";
 import { demoPublicProfiles } from "@/features/profile/publicProfileDemo";
 import { ExplorePage } from "@/features/profile/ExplorePage";
 import { SearchResultsPage } from "@/features/search/SearchResultsPage";
-import type { AuthResult } from "@/shared/types";
+import type { AuthResult, Role } from "@/shared/types";
 import {
     offerDetailsRoute,
     rememberOfferOrigin,
@@ -84,6 +84,18 @@ import {
     experienceDetailsRoute,
     parseBookingRoute,
 } from "@/features/bookings/bookingRoutes";
+
+function signInDestination(
+    route: string,
+    role: Role,
+    contactSubject: string | null,
+): string {
+    return (
+        bookingConsultationReturnRoute(route, role) ??
+        bookingReturnRoute(route, role) ??
+        postLoginRoute(role, contactSubject)
+    );
+}
 
 export function App() {
     const [exploreCategory, setExploreCategory] = useState("Produtos");
@@ -233,17 +245,32 @@ export function App() {
             resetSignup();
     }, [path, signupDetails, resetSignup]);
     const query = new URLSearchParams(route.split("?")[1] || "");
-    const contactSubject =
-        path === "/entrar" || path.startsWith("/login/")
-            ? query.get("contato")
-            : null;
+    const isLoginRoute = path === "/entrar" || path.startsWith("/login/");
+    const contactSubject = isLoginRoute ? query.get("contato") : null;
     const fromContact = Boolean(contactSubject);
-    useEffect(() => {
-        if (role && contactSubject)
-            changeRoute(postLoginRoute(role, contactSubject));
-    }, [role, contactSubject, changeRoute]);
     const justRegistered = query.get("cadastro") === "ok";
     const justRecovered = query.get("recuperacao") === "ok";
+    const canResumeLogin = fromContact || (!justRegistered && !justRecovered);
+    useEffect(() => {
+        if (
+            role &&
+            isLoginRoute &&
+            canResumeLogin &&
+            (sessionToken || contactSubject)
+        ) {
+            changeRoute(signInDestination(route, role, contactSubject), {
+                replace: true,
+            });
+        }
+    }, [
+        role,
+        sessionToken,
+        isLoginRoute,
+        canResumeLogin,
+        route,
+        contactSubject,
+        changeRoute,
+    ]);
     const recoveryToken = query.get("token");
     // RN03/RNF08: cadastro e consulta são exclusivos de administradores.
     const usersRoute =
@@ -403,20 +430,9 @@ export function App() {
 
     const handleSignIn = (auth: AuthResult) => {
         signIn(auth);
-        const consultationReturn = bookingConsultationReturnRoute(
-            route,
-            auth.user.role,
-        );
-        if (consultationReturn) {
-            changeRoute(consultationReturn);
-            return;
-        }
-        const bookingReturn = bookingReturnRoute(route, auth.user.role);
-        if (bookingReturn) {
-            changeRoute(bookingReturn);
-            return;
-        }
-        changeRoute(postLoginRoute(auth.user.role, contactSubject));
+        changeRoute(signInDestination(route, auth.user.role, contactSubject), {
+            replace: true,
+        });
     };
 
     const termsDialog = showTerms && (
