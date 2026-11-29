@@ -54,6 +54,7 @@ import type { RespondBookingDto } from './dto/respond-booking.dto.js';
 import { Booking, type BookingPayment } from './schemas/booking.schema.js';
 
 const EXPERIENCE_UNAVAILABLE = 'Experiência indisponível para pré-reserva';
+const NO_SCHEDULE = 'Esta experiência ainda não tem horários configurados';
 const IN_PAST = 'A data e o horário da pré-reserva não podem estar no passado';
 const PAST_BOOKING_CANNOT_BE_ACCEPTED =
   'Não é possível aceitar uma pré-reserva com data e horário passados.';
@@ -128,8 +129,9 @@ export class BookingsService implements BeforeApplicationShutdown {
     if (!experience) throw new NotFoundException(EXPERIENCE_UNAVAILABLE);
     const weekday = new Date(dto.data + 'T00:00:00Z').getUTCDay();
     const schedule = readSchedule(experience.agenda);
+    if (!schedule) throw new BadRequestException([NO_SCHEDULE]);
     if (
-      !schedule?.dias.includes(weekday) ||
+      !schedule.dias.includes(weekday) ||
       !experienceSessions(schedule, experience.duracao).some(
         ({ inicio }) => inicio === dto.horario,
       )

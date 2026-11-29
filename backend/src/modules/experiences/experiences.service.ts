@@ -1,4 +1,8 @@
-import { experienceSessions, readSchedule } from './domain/schedule.js';
+import {
+  experienceSessions,
+  readSchedule,
+  type ExperienceSchedule,
+} from './domain/schedule.js';
 import {
   BadRequestException,
   Injectable,
@@ -86,10 +90,7 @@ export class ExperiencesService {
       if (existing) return this.toResponse(existing, producer);
     }
 
-    const agenda =
-      dto.agenda === undefined
-        ? undefined
-        : this.validateSchedule(dto.agenda, dto.duracao);
+    const agenda = this.validateSchedule(dto.agenda, dto.duracao);
     const processed = await this.gallery.prepare(
       PhotoOwnerType.EXPERIENCIA,
       files,
@@ -109,7 +110,7 @@ export class ExperiencesService {
         valorCentavos: toCentavos(dto.valorPorPessoa),
         local: dto.local,
         duracao: dto.duracao,
-        ...(agenda ? { agenda } : {}),
+        agenda,
         fotos,
         exigeSinal: dto.exigeSinal ?? true,
         formasPagamentoNoDia: dto.formasPagamentoNoDia ?? [],
@@ -141,7 +142,7 @@ export class ExperiencesService {
   async updateSchedule(
     userId: string,
     id: string,
-    value: string,
+    value: ExperienceSchedule,
   ): Promise<void> {
     if (!isObjectIdOrHexString(id))
       throw new NotFoundException('Experiência não encontrada');

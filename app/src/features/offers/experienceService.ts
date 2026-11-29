@@ -22,7 +22,7 @@ export type ExperienceDraft = {
     preco: string;
     local: string;
     duracao: string;
-    agenda?: ExperienceSchedule;
+    agenda: ExperienceSchedule;
     fotos: File[];
     /** Pagamento por Pix: pedir sinal de 50% no aceite (padrão: sim). */
     exigeSinal?: boolean;
@@ -96,15 +96,8 @@ export async function registerExperience(
             valorPorPessoa: Number(draft.preco.replace(",", ".")),
             local: draft.local.trim(),
             duracao: draft.duracao.trim(),
-            ...(draft.agenda
-                ? {
-                      agenda: draft.agenda,
-                      sessoes: experienceSessions(
-                          draft.agenda,
-                          draft.duracao.trim(),
-                      ),
-                  }
-                : {}),
+            agenda: draft.agenda,
+            sessoes: experienceSessions(draft.agenda, draft.duracao.trim()),
             fotos,
             exigeSinal: draft.exigeSinal ?? true,
             formasPagamentoNoDia: draft.formasPagamentoNoDia ?? [],
@@ -128,7 +121,7 @@ export async function registerExperience(
     body.set("valorPorPessoa", String(Number(draft.preco.replace(",", "."))));
     body.set("local", draft.local.trim());
     body.set("duracao", draft.duracao.trim());
-    if (draft.agenda) body.set("agenda", JSON.stringify(draft.agenda));
+    body.set("agenda", JSON.stringify(draft.agenda));
     body.set("exigeSinal", String(draft.exigeSinal ?? true));
     if (draft.formasPagamentoNoDia?.length)
         body.set("formasPagamentoNoDia", draft.formasPagamentoNoDia.join(","));
@@ -175,7 +168,7 @@ export async function updateExperienceSchedule(
     } else {
         await getApiClient().patch(
             `/experiences/${encodeURIComponent(id)}/agenda`,
-            { agenda: JSON.stringify(agenda) },
+            { agenda },
         );
     }
     notifyOffersChanged();

@@ -50,6 +50,7 @@ const dto = {
   valorPorPessoa: 45.5,
   local: 'Sítio Boa Vista',
   duracao: '2 horas',
+  agenda: JSON.stringify({ dias: [1], inicio: '08:00', fim: '12:00' }),
 } satisfies CreateExperienceDto;
 
 const PRODUCER = {
@@ -114,6 +115,20 @@ describe('ExperiencesService (HU21/RF21)', () => {
       ]);
     });
 
+    it('recusa o cadastro sem agenda, para não publicar uma experiência impossível de reservar', async () => {
+      const { service, gallery, experiences } = setup();
+      const withoutSchedule = { ...dto, agenda: undefined };
+      await expect(
+        service.create(
+          userId,
+          withoutSchedule as unknown as CreateExperienceDto,
+          [{ buffer: Buffer.from('x') }],
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(gallery.prepare).not.toHaveBeenCalled();
+      expect(experiences.create).not.toHaveBeenCalled();
+    });
+
     it('valida a janela antes de gravar as fotos', async () => {
       const { service, gallery } = setup();
       await expect(
@@ -134,7 +149,7 @@ describe('ExperiencesService (HU21/RF21)', () => {
       experiences.findOne.mockReturnValue(query({ duracao: '2 horas' }));
       const id = new Types.ObjectId().toHexString();
 
-      await service.updateSchedule(userId, id, serialized);
+      await service.updateSchedule(userId, id, agenda);
       expect(experiences.updateOne).toHaveBeenCalledWith(
         { _id: id, produtor: producerId },
         { $set: { agenda } },
@@ -146,18 +161,18 @@ describe('ExperiencesService (HU21/RF21)', () => {
       const id = new Types.ObjectId().toHexString();
 
       await expect(
-        service.updateSchedule(userId, 'inválido', serialized),
+        service.updateSchedule(userId, 'inválido', agenda),
       ).rejects.toThrow(NotFoundException);
-      await expect(
-        service.updateSchedule(userId, id, serialized),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.updateSchedule(userId, id, agenda)).rejects.toThrow(
+        NotFoundException,
+      );
       expect(experiences.updateOne).not.toHaveBeenCalled();
 
       experiences.findOne.mockReturnValue(query({ duracao: '2 horas' }));
       experiences.updateOne.mockReturnValue(query({ matchedCount: 0 }));
-      await expect(
-        service.updateSchedule(userId, id, serialized),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.updateSchedule(userId, id, agenda)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 

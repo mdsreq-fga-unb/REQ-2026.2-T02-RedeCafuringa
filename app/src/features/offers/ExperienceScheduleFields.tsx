@@ -26,11 +26,9 @@ function formatTimeInput(value: string) {
 export function ExperienceScheduleFields({
     value,
     onChange,
-    showConsultationHint = false,
 }: {
     value: ExperienceSchedule;
     onChange: (value: ExperienceSchedule) => void;
-    showConsultationHint?: boolean;
 }) {
     const titleId = useId();
     const timeHint = useId();
@@ -103,12 +101,6 @@ export function ExperienceScheduleFields({
                     ))}
                 </div>
             </fieldset>
-            {showConsultationHint && (
-                <p className="experience-schedule-hint experience-schedule-note">
-                    Sem uma agenda, a experiência fica disponível apenas para
-                    consulta
-                </p>
-            )}
         </div>
     );
 }

@@ -368,18 +368,39 @@ it.each(["nome", "descricao", "local", "duracao", "preco"] as const)(
     },
 );
 
+it("CA04: exige dias e período de atendimento para publicar a experiência", async () => {
+    session();
+    const api = mockExperienceApi();
+    const { user } = await openExperience();
+    await fillExperience(user, { agenda: false });
+    submit();
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+        /dias e o período de atendimento/i,
+    );
+    expect(submissions(api)).toHaveLength(0);
+    expect(screen.queryByText(/apenas para consulta/i)).toBeNull();
+});
+
+it("CA04: recusa período que não comporta a duração da experiência", async () => {
+    session();
+    const api = mockExperienceApi();
+    const { user } = await openExperience();
+    await fillExperience(user);
+    fireEvent.change(screen.getByLabelText("Fim do atendimento"), {
+        target: { value: "0900" },
+    });
+    submit();
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+        /comporte a duração/i,
+    );
+    expect(submissions(api)).toHaveLength(0);
+});
+
 it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifica responsável", async () => {
     session();
     const api = mockExperienceApi();
     const { user } = await openExperience();
     await fillExperience(user);
-    await user.click(screen.getByRole("checkbox", { name: "Segunda-feira" }));
-    fireEvent.change(screen.getByLabelText("Início do atendimento"), {
-        target: { value: "0800" },
-    });
-    fireEvent.change(screen.getByLabelText("Fim do atendimento"), {
-        target: { value: "1200" },
-    });
     submit();
     expect(
         await screen.findByRole("heading", { name: "Sua oferta está na rede" }),

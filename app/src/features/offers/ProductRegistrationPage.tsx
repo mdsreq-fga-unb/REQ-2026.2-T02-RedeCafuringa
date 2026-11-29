@@ -102,9 +102,11 @@ function validate(draft: OfferDraft): Errors {
     )
         errors.duracao =
             "Informe a duração com um número inteiro maior que zero";
-    if (
+    if (experience && !hasSchedule(draft.agenda))
+        errors.agenda = "Informe os dias e o período de atendimento";
+    else if (
         experience &&
-        hasSchedule(draft.agenda) &&
+        !errors.duracao &&
         !experienceSessions(draft.agenda, durationOf(draft)).length
     )
         errors.agenda =
@@ -243,9 +245,7 @@ export function ProductRegistrationPage({
                         ...draft,
                         preco: draft.preco.replace(",", "."),
                         duracao: durationOf(draft),
-                        ...(hasSchedule(draft.agenda)
-                            ? { agenda: draft.agenda }
-                            : {}),
+                        ...(experience ? { agenda: draft.agenda } : {}),
                     },
                     {
                         idempotencyKey: idempotencyKey.current,
@@ -421,7 +421,6 @@ export function ProductRegistrationPage({
                                 {errorFor("duracaoUnidade")}
                                 <ExperienceScheduleFields
                                     value={draft.agenda}
-                                    showConsultationHint
                                     onChange={(agenda) =>
                                         update("agenda", agenda)
                                     }

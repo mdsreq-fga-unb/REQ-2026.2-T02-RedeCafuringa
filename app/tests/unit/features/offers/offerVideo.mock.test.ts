@@ -25,6 +25,7 @@ const experience = {
     preco: "45",
     local: "Sítio Raízes",
     duracao: "2 horas",
+    agenda: { dias: [1], inicio: "08:00", fim: "12:00" },
     fotos: [photo()],
 };
 

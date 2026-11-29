@@ -18,6 +18,11 @@ const validExperience = {
   valorPorPessoa: '45.5',
   local: 'Sítio Boa Vista, Núcleo Rural Cafuringa',
   duracao: '2 horas',
+  agenda: JSON.stringify({
+    dias: [0, 1, 2, 3, 4, 5, 6],
+    inicio: '08:00',
+    fim: '18:00',
+  }),
 };
 
 type Fields = Partial<Record<keyof typeof validExperience, string>>;
@@ -136,6 +141,16 @@ describe('HU21/RF21 — Cadastrar experiência (e2e)', () => {
       ],
       ['duração sem unidade', { duracao: '2' }, 'Informe a duração'],
       ['duração zero', { duracao: '0 horas' }, 'Informe a duração'],
+      [
+        'agenda ausente',
+        { agenda: '' },
+        'Informe os dias e o período de atendimento',
+      ],
+      [
+        'agenda que não comporta a duração',
+        { agenda: '{"dias":[1],"inicio":"08:00","fim":"09:00"}' },
+        'período que comporte a duração',
+      ],
       ['categoria de produto', { categoria: 'Produtos' }, 'Categoria deve ser'],
       ['título longo', { nome: 'x'.repeat(121) }, 'no máximo 120'],
       ['local longo', { local: 'x'.repeat(301) }, 'no máximo 300'],
