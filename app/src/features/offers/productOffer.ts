@@ -36,6 +36,6 @@ export function productToOffer(product: Product): Offer {
               ],
         description:
             product.description ??
-            "Consulte disponibilidade e formas de retirada diretamente com a produtora.",
+            "Consulte disponibilidade e formas de retirada diretamente com a produtora",
     };
 }

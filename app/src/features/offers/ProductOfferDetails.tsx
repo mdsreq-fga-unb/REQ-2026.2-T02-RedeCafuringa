@@ -129,8 +129,8 @@ export function ProductOfferDetails({
                         </h1>
                         <p role="alert">
                             {experience
-                                ? "Experiência não encontrada ou indisponível para consulta."
-                                : "Produto não encontrado ou indisponível para consulta."}
+                                ? "Experiência não encontrada ou indisponível para consulta"
+                                : "Produto não encontrado ou indisponível para consulta"}
                         </p>
                     </>
                 )}
@@ -143,7 +143,7 @@ export function ProductOfferDetails({
                         </h1>
                         <p role="alert">
                             Não foi possível carregar a oferta. Verifique sua
-                            conexão e tente novamente.
+                            conexão e tente novamente
                         </p>
                         <ActionButton
                             variant="outline"

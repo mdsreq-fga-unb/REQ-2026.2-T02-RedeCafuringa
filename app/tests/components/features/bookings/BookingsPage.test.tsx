@@ -176,7 +176,7 @@ describe("HU45 — lista de pré-reservas", () => {
 
             expect(
                 (
-                    await screen.findByText("Você ainda não tem pré-reservas.")
+                    await screen.findByText("Você ainda não tem pré-reservas")
                 ).closest("[role=status]"),
             ).toBeTruthy();
             await user.click(
@@ -193,7 +193,7 @@ describe("HU45 — lista de pré-reservas", () => {
 
             expect(
                 await screen.findByText(
-                    "Ainda não há pré-reservas para as suas experiências.",
+                    "Ainda não há pré-reservas para as suas experiências",
                 ),
             ).toBeTruthy();
             expect(
@@ -218,7 +218,7 @@ describe("HU45 — lista de pré-reservas", () => {
 
         expect(
             await screen.findByText(
-                "A lista mostra apenas as 50 pré-reservas mais recentes.",
+                "A lista mostra apenas as 50 pré-reservas mais recentes",
             ),
         ).toBeTruthy();
         expect(await screen.findByText("Mostrando 50 de 60")).toBeTruthy();

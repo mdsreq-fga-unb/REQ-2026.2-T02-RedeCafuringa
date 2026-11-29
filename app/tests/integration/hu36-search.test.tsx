@@ -115,7 +115,7 @@ describe("HU36 — buscar ofertas no app", () => {
         await user.type(await screen.findByRole("searchbox"), "a{Enter}");
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Digite pelo menos 2 caracteres para buscar.",
+            "Digite pelo menos 2 caracteres para buscar",
         );
         expect(window.location.hash).toBe("#/explorar");
         expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe(

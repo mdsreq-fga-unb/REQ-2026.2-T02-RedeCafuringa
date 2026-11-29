@@ -6,7 +6,7 @@ import { registerMockAdmin, registerMockConsumer } from "./mockAuth";
 export type AdminSignupData = { email: string; senha: string };
 
 const notAuthorized =
-    "Entre com uma conta autorizada para cadastrar administradoras.";
+    "Entre com uma conta autorizada para cadastrar administradoras";
 
 /**
  * HU03: só um administrador autenticado cadastra outro (RN03). A autorização
@@ -45,7 +45,7 @@ export async function registerAdmin(data: AdminSignupData): Promise<void> {
                 throw new Error(detail, { cause: error });
             }
         }
-        throw new Error("Falha na conexão. Tente novamente.", {
+        throw new Error("Falha na conexão. Tente novamente", {
             cause: error,
         });
     }

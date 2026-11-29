@@ -142,12 +142,12 @@ export function OfferDetailsPage({
                             {loginRoute ? (
                                 <p>
                                     Entre na sua conta para conversar com a
-                                    produtora pelo WhatsApp.
+                                    produtora pelo WhatsApp
                                 </p>
                             ) : (
                                 !contactUrl && (
                                     <p>
-                                        WhatsApp indisponível para esta oferta.
+                                        WhatsApp indisponível para esta oferta
                                     </p>
                                 )
                             )}

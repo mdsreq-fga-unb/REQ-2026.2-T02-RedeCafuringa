@@ -56,7 +56,7 @@ export async function registerExperience(
         throw new ApiHttpError({
             status: 401,
             message:
-                "Entre com seu perfil de produtora para cadastrar experiências.",
+                "Entre com seu perfil de produtora para cadastrar experiências",
         });
     }
     if (isMockAuthEnabled) {
@@ -69,7 +69,7 @@ export async function registerExperience(
                         reader.onerror = () =>
                             reject(
                                 new Error(
-                                    "Não foi possível ler a foto selecionada.",
+                                    "Não foi possível ler a foto selecionada",
                                 ),
                             );
                         reader.readAsDataURL(file);

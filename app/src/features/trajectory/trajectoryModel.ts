@@ -72,32 +72,32 @@ export function validateTrajectory(draft: TrajectoryDraft): TrajectoryErrors {
         ["activities", "Produção / Experiências / Eventos"],
     ] as const) {
         const text = normalizeTrajectoryText(draft[key]);
-        if (!text) errors[key] = `${label} é obrigatório.`;
+        if (!text) errors[key] = `${label} é obrigatório`;
         else if (text.length > TEXT_LIMIT)
             errors[key] =
-                `${label} deve ter no máximo ${TEXT_LIMIT} caracteres.`;
+                `${label} deve ter no máximo ${TEXT_LIMIT} caracteres`;
     }
     if (
         draft.phone.trim() &&
         !/^\d{10,11}$/.test(draft.phone.replace(/\D/g, ""))
     )
         errors.phone =
-            "Telefone inválido. Informe o DDD e o número (10 ou 11 dígitos).";
+            "Telefone inválido. Informe o DDD e o número (10 ou 11 dígitos)";
     if (
         draft.photo &&
         !["image/png", "image/jpeg", "image/webp"].includes(draft.photo.type)
     )
-        errors.photo = "Escolha uma foto PNG, JPEG ou WebP.";
+        errors.photo = "Escolha uma foto PNG, JPEG ou WebP";
     if (hasPix(draft)) {
-        if (!draft.pixType) errors.pixType = "Escolha o tipo da chave Pix.";
+        if (!draft.pixType) errors.pixType = "Escolha o tipo da chave Pix";
         else if (!normalizePixKey(draft.pixType, draft.pixKey))
-            errors.pixKey = "Chave Pix inválida para o tipo escolhido.";
+            errors.pixKey = "Chave Pix inválida para o tipo escolhido";
         const receiver = normalizeTrajectoryText(draft.pixReceiver);
         if (!receiver)
             errors.pixReceiver =
-                "Informe o nome de quem recebe o Pix, como aparece no banco.";
+                "Informe o nome de quem recebe o Pix, como aparece no banco";
         else if (receiver.length > PIX_RECEIVER_MAX)
-            errors.pixReceiver = `Nome de quem recebe o Pix deve ter no máximo ${PIX_RECEIVER_MAX} caracteres.`;
+            errors.pixReceiver = `Nome de quem recebe o Pix deve ter no máximo ${PIX_RECEIVER_MAX} caracteres`;
     }
 
     const video = validateVideoUrl(draft.videoUrl);

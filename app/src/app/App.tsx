@@ -694,7 +694,7 @@ export function App() {
                         <section className="booking-page">
                             <h1>Pré-reservas</h1>
                             <p>
-                                O perfil de administradora não tem pré-reservas.
+                                O perfil de administradora não tem pré-reservas
                             </p>
                         </section>
                     ))}

@@ -177,7 +177,7 @@ export function SearchResultsPage({
                     <div role="alert">
                         <p>
                             Não foi possível realizar a busca. Verifique a
-                            conexão e tente novamente.
+                            conexão e tente novamente
                         </p>
                         <ActionButton
                             variant="outline"
@@ -191,8 +191,8 @@ export function SearchResultsPage({
 
                 {status === "ready" && results && !hasResults(results) && (
                     <div role="status" className="search-empty">
-                        <p>{`Nenhum resultado encontrado para “${results.termo}”.`}</p>
-                        <p>Tente outras palavras ou confira a grafia.</p>
+                        <p>{`Nenhum resultado encontrado para “${results.termo}”`}</p>
+                        <p>Tente outras palavras ou confira a grafia</p>
                     </div>
                 )}
 

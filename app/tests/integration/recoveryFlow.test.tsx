@@ -64,7 +64,7 @@ describe("HU10 — fluxo completo de recuperação de acesso", () => {
         // Login com a senha nova
         expect(
             await screen.findByText(
-                "Senha redefinida. Entre com seu e-mail e a nova senha.",
+                "Senha redefinida. Entre com seu e-mail e a nova senha",
             ),
         ).toBeTruthy();
         await user.type(screen.getByLabelText("E-mail"), "maria@teste.com");

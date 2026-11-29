@@ -9,10 +9,10 @@ import {
 } from "./bookingTypes";
 
 const REQUIRED_MESSAGES: Record<Exclude<BookingField, "mensagem">, string> = {
-    data: "Informe a data desejada.",
-    horario: "Escolha o horário.",
-    participantes: "Informe o número de participantes.",
-    formaPagamento: "Escolha a forma de pagamento.",
+    data: "Informe a data desejada",
+    horario: "Escolha o horário",
+    participantes: "Informe o número de participantes",
+    formaPagamento: "Escolha a forma de pagamento",
 };
 
 type Rule = { isValid: (value: string) => boolean; message: string };
@@ -20,7 +20,7 @@ type Rule = { isValid: (value: string) => boolean; message: string };
 const VALUE_RULES: Partial<Record<BookingField, Rule>> = {
     horario: {
         isValid: (value) => BOOKING_HOURS.includes(value),
-        message: "Escolha um horário da lista.",
+        message: "Escolha um horário da lista",
     },
     participantes: {
         isValid: (value) => {
@@ -31,12 +31,12 @@ const VALUE_RULES: Partial<Record<BookingField, Rule>> = {
                 count <= MAX_PARTICIPANTS
             );
         },
-        message: `Informe de 1 a ${MAX_PARTICIPANTS} participantes.`,
+        message: `Informe de 1 a ${MAX_PARTICIPANTS} participantes`,
     },
     formaPagamento: {
         isValid: (value) =>
             (PAYMENT_METHODS as readonly string[]).includes(value),
-        message: "Escolha uma forma de pagamento da lista.",
+        message: "Escolha uma forma de pagamento da lista",
     },
 };
 
@@ -68,13 +68,13 @@ function validateSchedule(
 
     const day = parseLocalDate(data);
     if (!day) {
-        errors.data = "Informe uma data válida.";
+        errors.data = "Informe uma data válida";
         return;
     }
 
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (day.getTime() < today.getTime()) {
-        errors.data = "A data não pode estar no passado.";
+        errors.data = "A data não pode estar no passado";
         return;
     }
 
@@ -87,7 +87,7 @@ function validateSchedule(
         hour,
     );
     if (start.getTime() <= now.getTime()) {
-        errors.horario = "Esse horário já passou.";
+        errors.horario = "Esse horário já passou";
     }
 }
 
@@ -108,7 +108,7 @@ export function validateBookingForm(
         if (rule && !rule.isValid(value)) errors[field] = rule.message;
     }
     if (values.mensagem.length > BOOKING_MESSAGE_MAX) {
-        errors.mensagem = `Escreva uma mensagem de até ${BOOKING_MESSAGE_MAX} caracteres.`;
+        errors.mensagem = `Escreva uma mensagem de até ${BOOKING_MESSAGE_MAX} caracteres`;
     }
     validateSchedule(values, now, errors);
     return errors;

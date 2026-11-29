@@ -49,7 +49,7 @@ const currency = new Intl.NumberFormat("pt-BR", {
     currency: "BRL",
 });
 const formatTime = (time: string) => time.replace(":", "h");
-const accessDenied = "Você não tem permissão para acessar esta solicitação.";
+const accessDenied = "Você não tem permissão para acessar esta solicitação";
 
 type Navigate = (path: string) => void;
 
@@ -81,8 +81,8 @@ export function ReceivedBookingsPage({
                     status === 403
                         ? accessDenied
                         : status === 401
-                          ? "Sua sessão expirou. Entre novamente para consultar as pré-reservas."
-                          : "Não foi possível carregar as pré-reservas.",
+                          ? "Sua sessão expirou. Entre novamente para consultar as pré-reservas"
+                          : "Não foi possível carregar as pré-reservas",
                 );
             },
         );
@@ -117,14 +117,14 @@ export function ReceivedBookingsPage({
             ) : !loaded ? (
                 <p role="status">Carregando solicitações…</p>
             ) : bookings.length === 0 ? (
-                <p>Você ainda não recebeu solicitações de pré-reserva.</p>
+                <p>Você ainda não recebeu solicitações de pré-reserva</p>
             ) : (
                 <>
                     {pending.length > 0 && (
                         <p className="booking-notice" role="status">
                             {pending.length === 1
-                                ? "1 solicitação de pré-reserva aguarda sua resposta."
-                                : `${pending.length} solicitações de pré-reserva aguardam sua resposta.`}
+                                ? "1 solicitação de pré-reserva aguarda sua resposta"
+                                : `${pending.length} solicitações de pré-reserva aguardam sua resposta`}
                         </p>
                     )}
                     <ul className="booking-updates">
@@ -230,10 +230,10 @@ export function ReceivedBookingPage({
                     status === 403
                         ? accessDenied
                         : status === 401
-                          ? "Sua sessão expirou. Entre novamente para consultar a solicitação."
+                          ? "Sua sessão expirou. Entre novamente para consultar a solicitação"
                           : status === 404
-                            ? "Solicitação indisponível."
-                            : "Não foi possível carregar a solicitação.",
+                            ? "Solicitação indisponível"
+                            : "Não foi possível carregar a solicitação",
                 );
             },
         );
@@ -283,7 +283,7 @@ export function ReceivedBookingPage({
                 setBlocked(true);
                 setConfirmingRefusal(false);
                 setError(
-                    "A solicitação já foi respondida ou está indisponível.",
+                    "A solicitação já foi respondida ou está indisponível",
                 );
                 try {
                     const current = await getReceivedBooking(
@@ -303,17 +303,17 @@ export function ReceivedBookingPage({
                     status === 403
                         ? accessDenied
                         : status === 401
-                          ? "Sua sessão expirou. Entre novamente para responder."
-                          : "Solicitação indisponível.",
+                          ? "Sua sessão expirou. Entre novamente para responder"
+                          : "Solicitação indisponível",
                 );
             } else if (status === 400) {
                 setError(
                     receivedBookingErrorMessage(failure) ??
-                        "A resposta enviada é inválida.",
+                        "A resposta enviada é inválida",
                 );
             } else {
                 setError(
-                    "A resposta não foi registrada. Confira os dados e tente novamente.",
+                    "A resposta não foi registrada. Confira os dados e tente novamente",
                 );
             }
         } finally {
@@ -344,10 +344,10 @@ export function ReceivedBookingPage({
                         Resposta enviada
                     </h1>
                     <p>
-                        O status da solicitação foi atualizado.{" "}
+                        O status da solicitação foi atualizado{" "}
                         {isMockAuthEnabled
-                            ? "A notificação é simulada no modo demonstração."
-                            : "Quem solicitou receberá uma notificação."}
+                            ? "A notificação é simulada no modo demonstração"
+                            : "Quem solicitou receberá uma notificação"}
                     </p>
                     <div className="received-actions">
                         <ActionButton
@@ -504,7 +504,7 @@ export function ReceivedBookingPage({
                             <p className="received-error">
                                 A pré-reserva de{" "}
                                 {booking.data.split("-").reverse().join("/")}{" "}
-                                será rejeitada. O consumidor será informado.
+                                será rejeitada. O consumidor será informado
                             </p>
                             <div className="received-actions">
                                 <ActionButton
@@ -539,7 +539,7 @@ export function ReceivedBookingPage({
                                 id="booking-reply-hint"
                             >
                                 Opcional. Use este campo para combinar detalhes
-                                ou explicar a recusa.
+                                ou explicar a recusa
                             </p>
                             <textarea
                                 id="booking-reply"

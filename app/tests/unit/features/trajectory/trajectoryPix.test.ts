@@ -48,23 +48,23 @@ describe("trajetória — Pix no modelo", () => {
     it("começou a preencher: pede o tipo, a chave e o nome", () => {
         const errors = validateTrajectory(draft({ pixKey: "abc" }));
 
-        expect(errors.pixType).toBe("Escolha o tipo da chave Pix.");
+        expect(errors.pixType).toBe("Escolha o tipo da chave Pix");
         expect(errors.pixReceiver).toBe(
-            "Informe o nome de quem recebe o Pix, como aparece no banco.",
+            "Informe o nome de quem recebe o Pix, como aparece no banco",
         );
     });
 
     it("chave que não combina com o tipo", () => {
         expect(
             validateTrajectory(draft({ ...pix, pixType: "cpf" })).pixKey,
-        ).toBe("Chave Pix inválida para o tipo escolhido.");
+        ).toBe("Chave Pix inválida para o tipo escolhido");
     });
 
     it("nome de quem recebe com mais de 60 caracteres", () => {
         expect(
             validateTrajectory(draft({ ...pix, pixReceiver: "a".repeat(61) }))
                 .pixReceiver,
-        ).toBe("Nome de quem recebe o Pix deve ter no máximo 60 caracteres.");
+        ).toBe("Nome de quem recebe o Pix deve ter no máximo 60 caracteres");
     });
 
     it("envia o Pix com a chave normalizada", () => {

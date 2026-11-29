@@ -75,7 +75,7 @@ describe("ProductOfferDetails", () => {
 
         expect(
             await screen.findByText(
-                "Produto não encontrado ou indisponível para consulta.",
+                "Produto não encontrado ou indisponível para consulta",
             ),
         ).toBeTruthy();
     });
@@ -85,7 +85,7 @@ describe("ProductOfferDetails", () => {
         renderDetails();
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Não foi possível carregar a oferta. Verifique sua conexão e tente novamente.",
+            "Não foi possível carregar a oferta. Verifique sua conexão e tente novamente",
         );
     });
 });

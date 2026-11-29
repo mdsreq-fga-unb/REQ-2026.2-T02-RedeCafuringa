@@ -80,7 +80,7 @@ describe("HU02 — acesso ao cadastro de produtor no app", () => {
         render(<App />);
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Cadastro concluído. Entre com seu e-mail e sua senha.",
+            "Cadastro concluído. Entre com seu e-mail e sua senha",
         );
     });
 

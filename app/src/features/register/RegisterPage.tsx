@@ -217,8 +217,8 @@ type RegisterFailure = Extract<RegisterResult, { ok: false }>;
 
 function rateLimitMessage(seconds?: number) {
     if (seconds === undefined)
-        return "Muitas tentativas. Tente novamente em instantes.";
-    return `Muitas tentativas. Tente novamente em ${seconds} ${seconds === 1 ? "segundo" : "segundos"}.`;
+        return "Muitas tentativas. Tente novamente em instantes";
+    return `Muitas tentativas. Tente novamente em ${seconds} ${seconds === 1 ? "segundo" : "segundos"}`;
 }
 
 function FailureAlert({
@@ -246,7 +246,7 @@ function FailureAlert({
                 <>
                     <p className="form-alert" role="alert">
                         CPF/CNPJ ou e-mail já cadastrado. Entre na sua conta ou
-                        recupere o acesso.
+                        recupere o acesso
                     </p>
                     <ActionButton
                         variant="orange"
@@ -284,7 +284,7 @@ function FailureAlert({
             return (
                 <p className="form-alert" role="alert">
                     Não foi possível concluir o cadastro agora. Tente novamente
-                    em instantes.
+                    em instantes
                 </p>
             );
     }

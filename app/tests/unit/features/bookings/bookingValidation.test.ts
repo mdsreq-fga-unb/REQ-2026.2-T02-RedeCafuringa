@@ -23,25 +23,25 @@ describe("validateBookingForm: campos obrigatórios (HU44 CA04)", () => {
 
     it("exige a data desejada", () => {
         expect(validate({ ...validForm, data: "" })).toEqual({
-            data: "Informe a data desejada.",
+            data: "Informe a data desejada",
         });
     });
 
     it("exige o horário", () => {
         expect(validate({ ...validForm, horario: "" })).toEqual({
-            horario: "Escolha o horário.",
+            horario: "Escolha o horário",
         });
     });
 
     it("exige o número de participantes", () => {
         expect(validate({ ...validForm, participantes: "" })).toEqual({
-            participantes: "Informe o número de participantes.",
+            participantes: "Informe o número de participantes",
         });
     });
 
     it("exige a forma de pagamento", () => {
         expect(validate({ ...validForm, formaPagamento: "" })).toEqual({
-            formaPagamento: "Escolha a forma de pagamento.",
+            formaPagamento: "Escolha a forma de pagamento",
         });
     });
 
@@ -71,7 +71,7 @@ describe("validateBookingForm: valores permitidos (HU44 CA04)", () => {
         "rejeita %s como número de participantes",
         (participantes) => {
             expect(validate({ ...validForm, participantes })).toEqual({
-                participantes: "Informe de 1 a 50 participantes.",
+                participantes: "Informe de 1 a 50 participantes",
             });
         },
     );
@@ -82,7 +82,7 @@ describe("validateBookingForm: valores permitidos (HU44 CA04)", () => {
 
     it.each(["09:30", "24:00", "9:00"])("rejeita o horário %s", (horario) => {
         expect(validate({ ...validForm, horario })).toEqual({
-            horario: "Escolha um horário da lista.",
+            horario: "Escolha um horário da lista",
         });
     });
 
@@ -92,7 +92,7 @@ describe("validateBookingForm: valores permitidos (HU44 CA04)", () => {
 
     it("rejeita uma forma de pagamento fora da lista", () => {
         expect(validate({ ...validForm, formaPagamento: "boleto" })).toEqual({
-            formaPagamento: "Escolha uma forma de pagamento da lista.",
+            formaPagamento: "Escolha uma forma de pagamento da lista",
         });
     });
 
@@ -109,20 +109,20 @@ describe("validateBookingForm: data real e fora do passado (HU44 RN21)", () => {
         "rejeita %s como data",
         (data) => {
             expect(validate({ ...validForm, data })).toEqual({
-                data: "Informe uma data válida.",
+                data: "Informe uma data válida",
             });
         },
     );
 
     it("rejeita uma data de ontem", () => {
         expect(validate({ ...validForm, data: "2026-11-18" })).toEqual({
-            data: "A data não pode estar no passado.",
+            data: "A data não pode estar no passado",
         });
     });
 
     it("rejeita a data de exemplo do protótipo (17/10/2026), já passada", () => {
         expect(validate({ ...validForm, data: "2026-10-17" })).toEqual({
-            data: "A data não pode estar no passado.",
+            data: "A data não pode estar no passado",
         });
     });
 
@@ -135,13 +135,13 @@ describe("validateBookingForm: data real e fora do passado (HU44 RN21)", () => {
     it("rejeita hoje em um horário que já passou", () => {
         expect(
             validate({ ...validForm, data: "2026-11-19", horario: "09:00" }),
-        ).toEqual({ horario: "Esse horário já passou." });
+        ).toEqual({ horario: "Esse horário já passou" });
     });
 
     it("rejeita hoje exatamente no horário atual", () => {
         expect(
             validate({ ...validForm, data: "2026-11-19", horario: "10:00" }),
-        ).toEqual({ horario: "Esse horário já passou." });
+        ).toEqual({ horario: "Esse horário já passou" });
     });
 
     it("aceita amanhã às 00:00", () => {
@@ -153,6 +153,6 @@ describe("validateBookingForm: data real e fora do passado (HU44 RN21)", () => {
     it("não soma o erro de horário passado a um horário fora da lista", () => {
         expect(
             validate({ ...validForm, data: "2026-11-19", horario: "09:30" }),
-        ).toEqual({ horario: "Escolha um horário da lista." });
+        ).toEqual({ horario: "Escolha um horário da lista" });
     });
 });

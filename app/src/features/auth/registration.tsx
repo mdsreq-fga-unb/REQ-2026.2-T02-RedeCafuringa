@@ -114,7 +114,7 @@ export function ConsumerProfileSelectionPage({
                 onClick={() => onNavigate("/explorar")}
             />
             <h1>Entre em sua conta</h1>
-            <p className="body-copy">Escolha o tipo de perfil para começar.</p>
+            <p className="body-copy">Escolha o tipo de perfil para começar</p>
 
             <div className="profile-options" aria-label="Tipo de perfil">
                 <button
@@ -128,7 +128,7 @@ export function ConsumerProfileSelectionPage({
                         <strong>Sou consumidora</strong>
                         <span>
                             Quero comprar produtos, viver experiências e apoiar
-                            produtoras locais.
+                            produtoras locais
                         </span>
                     </span>
                 </button>
@@ -141,9 +141,7 @@ export function ConsumerProfileSelectionPage({
                     <ProducerIcon />
                     <span className="profile-option-copy">
                         <strong>Sou produtora</strong>
-                        <span>
-                            Quero divulgar meus produtos e experiências.
-                        </span>
+                        <span>Quero divulgar meus produtos e experiências</span>
                     </span>
                 </button>
             </div>
@@ -199,24 +197,24 @@ export function ConsumerSignupPage({
     const validate = (): SignupErrors => {
         const nextErrors: SignupErrors = {};
         for (const field of requiredFields) {
-            if (!values[field].trim()) nextErrors[field] = "Campo obrigatório.";
+            if (!values[field].trim()) nextErrors[field] = "Campo obrigatório";
         }
         if (values.cpf && !isValidCpf(values.cpf)) {
-            nextErrors.cpf = "Informe um CPF válido.";
+            nextErrors.cpf = "Informe um CPF válido";
         }
         if (
             values.email &&
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
         ) {
-            nextErrors.email = "Informe um e-mail válido.";
+            nextErrors.email = "Informe um e-mail válido";
         }
         if (values.dataNascimento) {
             if (!parseBirthDate(values.dataNascimento)) {
                 nextErrors.dataNascimento =
-                    "Informe uma data válida no formato DD-MM-AAAA.";
+                    "Informe uma data válida no formato DD-MM-AAAA";
             } else if (!isAdultBirthDate(values.dataNascimento)) {
                 nextErrors.dataNascimento =
-                    "É necessário ter 18 anos ou mais para se cadastrar.";
+                    "É necessário ter 18 anos ou mais para se cadastrar";
             }
         }
         if (
@@ -226,10 +224,10 @@ export function ConsumerSignupPage({
                 !/\d/.test(values.senha))
         ) {
             nextErrors.senha =
-                "A senha precisa ter ao menos 8 caracteres, uma letra e um número.";
+                "A senha precisa ter ao menos 8 caracteres, uma letra e um número";
         }
         if (values.confirmarSenha && values.senha !== values.confirmarSenha) {
-            nextErrors.confirmarSenha = "As senhas não coincidem.";
+            nextErrors.confirmarSenha = "As senhas não coincidem";
         }
         return nextErrors;
     };
@@ -240,7 +238,7 @@ export function ConsumerSignupPage({
         const nextErrors = validate();
         setErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) {
-            setFormError("Revise os campos indicados para continuar.");
+            setFormError("Revise os campos indicados para continuar");
             return;
         }
 
@@ -258,7 +256,7 @@ export function ConsumerSignupPage({
             setFormError(
                 error instanceof Error && error.message
                     ? error.message
-                    : "Não foi possível criar sua conta. Tente novamente.",
+                    : "Não foi possível criar sua conta. Tente novamente",
             );
         } finally {
             setSubmitting(false);
@@ -399,8 +397,8 @@ function SignupSuccessPage({
             <h1>Bem-vinda à Rede Cafuringa!</h1>
             <p className="body-copy">
                 {authenticated
-                    ? "Seu perfil e sua trajetória foram registrados. Você já pode acessar sua conta."
-                    : "Seu perfil foi criado. Use suas credenciais para acessar a plataforma."}
+                    ? "Seu perfil e sua trajetória foram registrados. Você já pode acessar sua conta"
+                    : "Seu perfil foi criado. Use suas credenciais para acessar a plataforma"}
             </p>
             <ActionButton
                 variant="orange"

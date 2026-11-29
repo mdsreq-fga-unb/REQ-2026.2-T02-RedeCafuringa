@@ -83,11 +83,11 @@ export function useProducerSignup(
                     if (result.reason === "rate_limit")
                         throw new Error(
                             result.retryAfterSeconds
-                                ? `Muitas tentativas. Aguarde ${result.retryAfterSeconds} segundos.`
-                                : "Muitas tentativas. Aguarde e tente novamente.",
+                                ? `Muitas tentativas. Aguarde ${result.retryAfterSeconds} segundos`
+                                : "Muitas tentativas. Aguarde e tente novamente",
                         );
                     throw new Error(
-                        "Não foi possível concluir o cadastro. Verifique a conexão e tente novamente.",
+                        "Não foi possível concluir o cadastro. Verifique a conexão e tente novamente",
                     );
                 }
                 setCreated(true);
@@ -120,7 +120,7 @@ export function useProducerSignup(
                     auth.current = null;
                 setError(
                     phase === "login"
-                        ? "Sua conta foi criada, mas não foi possível entrar para registrar a trajetória. Verifique a conexão e tente novamente."
+                        ? "Sua conta foi criada, mas não foi possível entrar para registrar a trajetória. Verifique a conexão e tente novamente"
                         : phase === "photo"
                           ? `Sua conta foi criada e a trajetória foi salva, mas ${photoError(cause)}`
                           : cause instanceof Error &&

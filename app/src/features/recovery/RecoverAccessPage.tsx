@@ -19,7 +19,7 @@ function failureMessage(
     if (result.reason === "rate_limit") {
         return rateLimitMessage(result.retryAfterSeconds);
     }
-    return "Não foi possível enviar as instruções agora. Tente novamente em instantes.";
+    return "Não foi possível enviar as instruções agora. Tente novamente em instantes";
 }
 
 export function RecoverAccessPage({
@@ -78,7 +78,7 @@ export function RecoverAccessPage({
                 <h1>Confira seu e-mail</h1>
                 <p className="body-copy">
                     Se houver uma conta com esse endereço, você receberá as
-                    instruções para recuperar o acesso.
+                    instruções para recuperar o acesso
                 </p>
 
                 <p className="recovery-sent" role="status">
@@ -93,7 +93,7 @@ export function RecoverAccessPage({
 
                 {resent && (
                     <p className="form-notice" role="status">
-                        E-mail reenviado.
+                        E-mail reenviado
                     </p>
                 )}
                 {formError && (
@@ -135,7 +135,7 @@ export function RecoverAccessPage({
             <BackButton label="Voltar" onClick={() => onNavigate("/entrar")} />
             <h1>Vamos recuperar seu acesso</h1>
             <p className="body-copy">
-                Informe seu e-mail cadastrado para receber as instruções.
+                Informe seu e-mail cadastrado para receber as instruções
             </p>
 
             <form className="login-form" onSubmit={handleSubmit} noValidate>

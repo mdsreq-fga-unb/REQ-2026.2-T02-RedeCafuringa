@@ -153,7 +153,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
 
         expect(
             await screen.findByText(
-                "É necessário ter 18 anos ou mais para se cadastrar.",
+                "É necessário ter 18 anos ou mais para se cadastrar",
             ),
         ).toBeTruthy();
         expect(createAccount).not.toHaveBeenCalled();
@@ -176,7 +176,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
 
         expect(
             await screen.findByText(
-                "Informe uma data válida no formato DD-MM-AAAA.",
+                "Informe uma data válida no formato DD-MM-AAAA",
             ),
         ).toBeTruthy();
         expect(createAccount).not.toHaveBeenCalled();

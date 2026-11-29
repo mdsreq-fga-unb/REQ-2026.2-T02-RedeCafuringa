@@ -69,7 +69,7 @@ describe("PixPayment — pagar por Pix", () => {
 
         expect(writeText).toHaveBeenCalledWith(CODE);
         expect((await screen.findByRole("status")).textContent).toBe(
-            "Código copiado. Cole no app do seu banco, na opção Pix copia e cola.",
+            "Código copiado. Cole no app do seu banco, na opção Pix copia e cola",
         );
     });
 
@@ -80,7 +80,7 @@ describe("PixPayment — pagar por Pix", () => {
         fireEvent.click(copyButton());
 
         expect((await screen.findByRole("status")).textContent).toBe(
-            "Não foi possível copiar. O código está selecionado: copie e cole no app do banco.",
+            "Não foi possível copiar. O código está selecionado: copie e cole no app do banco",
         );
         const field = screen.getByLabelText(
             "Código Pix copia e cola",
@@ -94,7 +94,7 @@ describe("PixPayment — pagar por Pix", () => {
         render(<PixPayment {...props} chave="não é chave" />);
 
         expect(screen.getByRole("alert").textContent).toBe(
-            "O Pix desta produtora não está disponível. Fale com ela para combinar o pagamento.",
+            "O Pix desta produtora não está disponível. Fale com ela para combinar o pagamento",
         );
         expect(screen.queryByLabelText("Código Pix copia e cola")).toBeNull();
         expect(screen.queryByRole("img")).toBeNull();

@@ -323,12 +323,12 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
         renderPage();
         await submit(user);
 
-        expect(screen.getByText("Informe a data desejada.")).toBeTruthy();
-        expect(screen.getByText("Escolha o horário.")).toBeTruthy();
+        expect(screen.getByText("Informe a data desejada")).toBeTruthy();
+        expect(screen.getByText("Escolha o horário")).toBeTruthy();
         expect(
-            screen.getByText("Informe o número de participantes."),
+            screen.getByText("Informe o número de participantes"),
         ).toBeTruthy();
-        expect(screen.getByText("Escolha a forma de pagamento.")).toBeTruthy();
+        expect(screen.getByText("Escolha a forma de pagamento")).toBeTruthy();
         expect(fieldErrors()).toHaveLength(4);
     });
 
@@ -360,7 +360,7 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
         expect(field.getAttribute("aria-invalid")).toBe("true");
         const describedBy = field.getAttribute("aria-describedby") ?? "";
         expect(document.getElementById(describedBy)?.textContent).toBe(
-            "Informe a data desejada.",
+            "Informe a data desejada",
         );
     });
 
@@ -391,7 +391,7 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
         await submit(user);
 
         expect(
-            screen.getByText("A data não pode estar no passado."),
+            screen.getByText("A data não pode estar no passado"),
         ).toBeTruthy();
         expect(document.activeElement).toBe(
             screen.getByLabelText("Data desejada"),
@@ -408,7 +408,7 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
         });
         await submit(user);
 
-        expect(screen.getByText("Esse horário já passou.")).toBeTruthy();
+        expect(screen.getByText("Esse horário já passou")).toBeTruthy();
         expect(document.activeElement).toBe(screen.getByLabelText("Horário"));
     });
 
@@ -553,7 +553,7 @@ describe("BookingFormPage: falha no envio (HU44 CA08)", () => {
         await submit(user);
 
         expect(screen.getByRole("alert").textContent).toBe(
-            "Não foi possível enviar a pré-reserva. Seus dados foram mantidos, tente novamente.",
+            "Não foi possível enviar a pré-reserva. Seus dados foram mantidos, tente novamente",
         );
         const value = (label: string) =>
             (screen.getByLabelText(label) as HTMLInputElement).value;
@@ -586,10 +586,10 @@ describe("BookingFormPage: falha no envio (HU44 CA08)", () => {
     });
 
     it.each([
-        [404, "Esta experiência não está mais disponível para pré-reserva."],
+        [404, "Esta experiência não está mais disponível para pré-reserva"],
         [
             429,
-            "Muitas tentativas seguidas. Aguarde um instante e tente de novo.",
+            "Muitas tentativas seguidas. Aguarde um instante e tente de novo",
         ],
     ])("explica a falha %i", async (status, message) => {
         const user = userEvent.setup();

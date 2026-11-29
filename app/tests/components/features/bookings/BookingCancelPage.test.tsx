@@ -99,7 +99,7 @@ describe("HU46 — confirmar o cancelamento", () => {
             expect(details.getByText("2 participantes")).toBeTruthy();
             expect(
                 screen.getByText(
-                    "Sua pré-reserva de 20/12/2026 será cancelada. A produtora verá a solicitação como cancelada.",
+                    "Sua pré-reserva de 20/12/2026 será cancelada. A produtora verá a solicitação como cancelada",
                 ),
             ).toBeTruthy();
             expect(confirmButton()).toBeTruthy();
@@ -173,7 +173,7 @@ describe("HU46 — confirmar o cancelamento", () => {
             ).toBeTruthy();
             expect(
                 screen.getByText(
-                    "Você cancelou a pré-reserva de Sabores e caminhos do Cerrado.",
+                    "Você cancelou a pré-reserva de Sabores e caminhos do Cerrado",
                 ),
             ).toBeTruthy();
             await user.click(
@@ -254,7 +254,7 @@ describe("HU46 — confirmar o cancelamento", () => {
                     .mockRejectedValue(
                         new BookingCancelError(
                             "nao-encontrada",
-                            "Pré-reserva não encontrada.",
+                            "Pré-reserva não encontrada",
                         ),
                     ),
             });
@@ -324,7 +324,7 @@ describe("HU46 — confirmar o cancelamento", () => {
             ).toBeTruthy();
             expect(
                 screen.getByText(
-                    "Só é possível cancelar pré-reservas pendentes ou aceitas. Situação atual: Recusada pela produtora.",
+                    "Só é possível cancelar pré-reservas pendentes ou aceitas. Situação atual: Recusada pela produtora",
                 ),
             ).toBeTruthy();
             expect(

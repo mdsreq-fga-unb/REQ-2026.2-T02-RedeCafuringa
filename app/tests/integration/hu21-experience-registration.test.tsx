@@ -168,7 +168,7 @@ it("CA02: mantém textos, ordem dos campos e navegação do protótipo", async (
     mockExperienceApi();
     await openExperience();
     expect(
-        screen.getByText("Convide as pessoas a conhecer sua iniciativa."),
+        screen.getByText("Convide as pessoas a conhecer sua iniciativa"),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Voltar" })).toBeTruthy();
     const ordered = Object.values(fields());
@@ -392,7 +392,7 @@ it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifi
     ])
         expect(body.has(key)).toBe(false);
     expect(screen.getByRole("status").textContent).toBe(
-        "O cadastro foi concluído e sua oferta está disponível para consulta.",
+        "O cadastro foi concluído e sua oferta está disponível para consulta",
     );
     expect(
         screen.queryByRole("navigation", { name: /navegação principal/i }),
