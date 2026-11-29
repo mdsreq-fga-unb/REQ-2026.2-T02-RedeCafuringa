@@ -1618,12 +1618,28 @@ export interface components {
              */
             limite: number;
         };
-        UpdateExperienceScheduleDto: {
+        ExperienceScheduleDto: {
             /**
-             * @description Agenda serializada em JSON com dias, inicio e fim
-             * @example {"dias":[1,2],"inicio":"08:00","fim":"12:00"}
+             * @description Dias de funcionamento: 0 (domingo) a 6 (sábado)
+             * @example [
+             *       1,
+             *       2
+             *     ]
              */
-            agenda: string;
+            dias: number[];
+            /**
+             * @description Início do atendimento (HH:MM)
+             * @example 08:00
+             */
+            inicio: string;
+            /**
+             * @description Fim do atendimento (HH:MM)
+             * @example 12:00
+             */
+            fim: string;
+        };
+        UpdateExperienceScheduleDto: {
+            agenda: components["schemas"]["ExperienceScheduleDto"];
         };
         ExperienceScheduleResponse: {
             /**

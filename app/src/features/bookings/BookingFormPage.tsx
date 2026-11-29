@@ -100,10 +100,12 @@ export function BookingFormPage({
         () => loadBookingDraft(experience.id) ?? EMPTY_VALUES,
     );
     const [now, setNow] = useState(() => new Date());
+    const hasDate = Boolean(values.data);
     useEffect(() => {
+        if (!hasDate) return;
         const timer = window.setInterval(() => setNow(new Date()), 15_000);
         return () => window.clearInterval(timer);
-    }, []);
+    }, [hasDate]);
     const { agenda, sessoes } = experience;
     const options = availableSessions(values.data, agenda, sessoes, now);
     const [errors, setErrors] = useState<BookingFormErrors>({});

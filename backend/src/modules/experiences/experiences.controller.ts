@@ -1,6 +1,3 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength } from 'class-validator';
-
 import {
   Body,
   Controller,
@@ -62,18 +59,9 @@ import {
   ExperienceListResponse,
   ExperienceResponse,
 } from './dto/experience.response.js';
+import { UpdateExperienceScheduleDto } from './dto/update-experience-schedule.dto.js';
 import { ListExperiencesQuery } from './dto/list-experiences.query.js';
 import { ExperiencesService } from './experiences.service.js';
-
-class UpdateExperienceScheduleDto {
-  @ApiProperty({
-    description: 'Agenda serializada em JSON com dias, inicio e fim',
-    example: '{"dias":[1,2],"inicio":"08:00","fim":"12:00"}',
-  })
-  @IsString()
-  @MaxLength(300)
-  agenda: string;
-}
 
 /** Versão certa na URL: o conteúdo nunca muda, pode ficar em cache para sempre. */
 const IMMUTABLE = 'public, max-age=31536000, immutable';

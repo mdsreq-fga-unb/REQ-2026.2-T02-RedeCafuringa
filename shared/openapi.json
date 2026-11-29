@@ -5487,13 +5487,42 @@
           "limite"
         ]
       },
+      "ExperienceScheduleDto": {
+        "type": "object",
+        "properties": {
+          "dias": {
+            "example": [
+              1,
+              2
+            ],
+            "description": "Dias de funcionamento: 0 (domingo) a 6 (sábado)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "inicio": {
+            "type": "string",
+            "example": "08:00",
+            "description": "Início do atendimento (HH:MM)"
+          },
+          "fim": {
+            "type": "string",
+            "example": "12:00",
+            "description": "Fim do atendimento (HH:MM)"
+          }
+        },
+        "required": [
+          "dias",
+          "inicio",
+          "fim"
+        ]
+      },
       "UpdateExperienceScheduleDto": {
         "type": "object",
         "properties": {
           "agenda": {
-            "type": "string",
-            "description": "Agenda serializada em JSON com dias, inicio e fim",
-            "example": "{\"dias\":[1,2],\"inicio\":\"08:00\",\"fim\":\"12:00\"}"
+            "$ref": "#/components/schemas/ExperienceScheduleDto"
           }
         },
         "required": [

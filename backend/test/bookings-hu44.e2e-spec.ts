@@ -140,7 +140,7 @@ describe('HU44/RF44 — Solicitar pré-reserva de experiência (e2e)', () => {
         .request()
         .patch(experiencePath + '/agenda')
         .set('Authorization', 'Bearer ' + token)
-        .send({ agenda: JSON.stringify(value) });
+        .send({ agenda: value });
     await update(await loginAs(t, Role.PRODUTOR), agenda).expect(404);
     await update(login.body.accessToken, { ...agenda, fim: '10:00' }).expect(
       400,
