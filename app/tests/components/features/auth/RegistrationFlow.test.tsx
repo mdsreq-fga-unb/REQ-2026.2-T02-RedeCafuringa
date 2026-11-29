@@ -323,7 +323,6 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
         );
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
 
-
         expect(createAccount).toHaveBeenCalledTimes(2);
         expect(onNavigate).toHaveBeenCalledWith("/conta-criada/consumer");
     });

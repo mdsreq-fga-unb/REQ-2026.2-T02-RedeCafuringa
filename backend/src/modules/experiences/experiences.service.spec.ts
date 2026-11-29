@@ -43,14 +43,14 @@ function experienceDoc(overrides: Partial<Record<string, unknown>> = {}) {
   };
 }
 
-const dto: CreateExperienceDto = {
+const dto = {
   nome: 'Trilha guiada',
   categoria: ExperienceCategory.EXPERIENCIA,
   descricao: 'Caminhada até a nascente.',
   valorPorPessoa: 45.5,
   local: 'Sítio Boa Vista',
   duracao: '2 horas',
-};
+} satisfies CreateExperienceDto;
 
 const PRODUCER = {
   nomeIniciativa: 'Sítio Boa Vista',
@@ -64,6 +64,7 @@ function setup() {
   };
   const experiences = {
     findOne: vi.fn().mockReturnValue(query(null)),
+    updateOne: vi.fn().mockReturnValue(query({ matchedCount: 1 })),
     create: vi.fn(async (doc: Record<string, unknown>) => ({
       toObject: () => ({ ...doc, disponivel: true, criadoEm: CREATED_AT }),
     })),
@@ -91,6 +92,74 @@ function setup() {
 
 describe('ExperiencesService (HU21/RF21)', () => {
   const userId = producerId.toHexString();
+
+  describe('agenda', () => {
+    const agenda = { dias: [1], inicio: '08:00', fim: '12:00' };
+    const serialized = JSON.stringify(agenda);
+
+    it('persiste a agenda e apresenta as sessões no cadastro', async () => {
+      const { service, experiences } = setup();
+      const result = await service.create(
+        userId,
+        { ...dto, agenda: serialized },
+        [{ buffer: Buffer.from('x') }],
+      );
+
+      expect(experiences.create).toHaveBeenCalledWith(
+        expect.objectContaining({ agenda }),
+      );
+      expect(result.sessoes).toEqual([
+        { inicio: '08:00', fim: '10:00' },
+        { inicio: '10:00', fim: '12:00' },
+      ]);
+    });
+
+    it('valida a janela antes de gravar as fotos', async () => {
+      const { service, gallery } = setup();
+      await expect(
+        service.create(
+          userId,
+          {
+            ...dto,
+            agenda: JSON.stringify({ ...agenda, fim: '09:00' }),
+          },
+          [],
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(gallery.prepare).not.toHaveBeenCalled();
+    });
+
+    it('atualiza somente a agenda da experiência do titular', async () => {
+      const { service, experiences } = setup();
+      experiences.findOne.mockReturnValue(query({ duracao: '2 horas' }));
+      const id = new Types.ObjectId().toHexString();
+
+      await service.updateSchedule(userId, id, serialized);
+      expect(experiences.updateOne).toHaveBeenCalledWith(
+        { _id: id, produtor: producerId },
+        { $set: { agenda } },
+      );
+    });
+
+    it('recusa experiência inexistente ou removida durante a edição', async () => {
+      const { service, experiences } = setup();
+      const id = new Types.ObjectId().toHexString();
+
+      await expect(
+        service.updateSchedule(userId, 'inválido', serialized),
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        service.updateSchedule(userId, id, serialized),
+      ).rejects.toThrow(NotFoundException);
+      expect(experiences.updateOne).not.toHaveBeenCalled();
+
+      experiences.findOne.mockReturnValue(query({ duracao: '2 horas' }));
+      experiences.updateOne.mockReturnValue(query({ matchedCount: 0 }));
+      await expect(
+        service.updateSchedule(userId, id, serialized),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
 
   describe('create', () => {
     it('CA03, CA05: grava a experiência do dono do token, em centavos', async () => {

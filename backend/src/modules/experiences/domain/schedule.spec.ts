@@ -1,4 +1,4 @@
-import { experienceSessions } from './schedule.js';
+import { experienceSessions, readSchedule } from './schedule.js';
 
 describe('sessões consecutivas da experiência', () => {
   it.each([
@@ -45,4 +45,30 @@ describe('sessões consecutivas da experiência', () => {
   ])('não fornece sessões para configuração inválida %j', (agenda) =>
     expect(experienceSessions(agenda, '30 minutos')).toEqual([]),
   );
+});
+
+describe('leitura da agenda enviada pela API', () => {
+  const valid = { dias: [1, 3], inicio: '08:00', fim: '12:00' };
+
+  it('lê JSON de formulário multipart e normaliza dias duplicados e desordenados', () => {
+    expect(readSchedule(JSON.stringify({ ...valid, dias: [3, 1, 3] }))).toEqual(
+      valid,
+    );
+  });
+
+  it.each([
+    '{',
+    '123',
+    { ...valid, dias: '1,3' },
+    { ...valid, dias: [0, 1, 2, 3, 4, 5, 6, 6] },
+    { ...valid, dias: [1.5] },
+    { ...valid, dias: [-1] },
+    { ...valid, dias: [7] },
+    { ...valid, inicio: undefined },
+    { ...valid, inicio: '08:60' },
+    { ...valid, fim: undefined },
+    { ...valid, fim: '24:00' },
+  ])('recusa a agenda inválida %j', (agenda) => {
+    expect(readSchedule(agenda)).toBeUndefined();
+  });
 });
