@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConsumerSignupData } from "@/features/auth/registrationService";
 
@@ -7,6 +8,7 @@ const consumer: ConsumerSignupData = {
     cpf: "168.995.350-09",
     email: " Gabriela@Exemplo.com ",
     dataNascimento: "10-05-1990",
+    versaoTermos: TERMS_VERSION,
     senha: "SenhaForte123",
 };
 
@@ -63,6 +65,7 @@ describe("registrationService.registerConsumer", () => {
             cpf: "16899535009",
             email: "gabriela@exemplo.com",
             dataNascimento: "1990-05-10",
+            versaoTermos: TERMS_VERSION,
             senha: "SenhaForte123",
         });
         expect(

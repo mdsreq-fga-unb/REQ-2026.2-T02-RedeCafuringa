@@ -3,6 +3,11 @@ import { Role } from '../domain/role.js';
 
 /** Perfil exposto ao próprio titular: nada de hash, cifra ou CPF completo. */
 export class UserResponse {
+  @ApiPropertyOptional({
+    description: 'Indica o aceite da versão vigente pelo titular',
+  })
+  termosAceitos?: boolean;
+
   @ApiProperty({
     example: '665f1c2e9b1d4a0012ab34cd',
     description: 'Identificador do usuário',

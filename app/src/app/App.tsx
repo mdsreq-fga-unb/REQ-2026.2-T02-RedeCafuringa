@@ -1,3 +1,4 @@
+import { TermsDialog, TermsText } from "@/features/terms/TermsDialog";
 import { useCallback, useEffect, useState } from "react";
 import { BrandHeader, BottomNavigation } from "@/components";
 import { AccountPage } from "@/features/account";
@@ -107,7 +108,17 @@ export function App() {
         signIn,
         signOut,
         saveConsumerName,
+        termsAccepted,
+        acceptTerms,
+        sessionToken,
     } = useDemoSession();
+    const [declinedTermsFor, setDeclinedTermsFor] = useState<string | null>(
+        null,
+    );
+    const requiresTerms =
+        (role === "consumer" || role === "producer") && termsAccepted === false;
+    const showTerms = requiresTerms && declinedTermsFor !== sessionToken;
+    const canManageCatalog = role === "producer" && !requiresTerms;
     const signup = useProducerSignup(
         (auth) => {
             signIn(auth);
@@ -123,10 +134,31 @@ export function App() {
         useContactSettings();
 
     const path = route.split("?")[0];
+    const termsBlocked =
+        requiresTerms &&
+        ![
+            "/explorar",
+            "/catalogo",
+            "/buscar",
+            "/perfil",
+            "/produtos",
+            "/experiencias",
+            "/conta",
+            "/termos",
+            "/recuperar-acesso",
+            "/nova-senha",
+        ].includes(path) &&
+        !path.startsWith("/produtor/") &&
+        !path.startsWith("/oferta/");
+    const declineTerms = () => {
+        setDeclinedTermsFor(sessionToken);
+        if (termsBlocked) navigate("/explorar");
+    };
     // Rotas administrativas não consultam pré-reservas: o titular de outro
     // perfil só pode consultar o próprio cadastro antes da autorização (HU04).
     const notificationsToken =
         (role === "consumer" || role === "producer") &&
+        !requiresTerms &&
         !path.startsWith("/admin")
             ? localStorage.getItem("cafuringa-token")
             : null;
@@ -387,12 +419,39 @@ export function App() {
         changeRoute(postLoginRoute(auth.user.role, contactSubject));
     };
 
+    const termsDialog = showTerms && (
+        <TermsDialog onAccept={acceptTerms} onDecline={declineTerms} />
+    );
+    if (termsBlocked) {
+        return (
+            <div className="app-shell">
+                <BrandHeader onHome={() => navigate("/explorar")} />
+                {termsDialog}
+                <main className="main-content">
+                    <section className="login-page">
+                        <h1>Aceite os termos para continuar</h1>
+                        <button
+                            type="button"
+                            className="button button-orange"
+                            onClick={() => setDeclinedTermsFor(null)}
+                        >
+                            Ler os termos
+                        </button>
+                        <a href="#/explorar">Voltar para Explorar</a>
+                        <a href="#/conta">Minha conta</a>
+                    </section>
+                </main>
+            </div>
+        );
+    }
+
     return (
         <div
             className={`app-shell ${isAuthFlow ? "auth-shell" : ""} ${path === "/explorar" || path === "/perfil" || path.startsWith("/produtor/") ? "public-profile-shell" : ""}`}
         >
             <BrandHeader
                 onHome={() => navigate("/explorar")}
+                showTermsLink={path === "/explorar" || path === "/conta"}
                 onLogin={
                     path === "/explorar" && !role
                         ? () => navigate("/escolher-perfil")
@@ -407,7 +466,23 @@ export function App() {
                     onSignOut={signOut}
                 />
             )}
+            {termsDialog}
             <main className="main-content">
+                {path === "/termos" && (
+                    <section className="login-page">
+                        <h1>Termos de uso da Rede Cafuringa</h1>
+                        <TermsText />
+                        {requiresTerms && (
+                            <button
+                                type="button"
+                                className="button button-orange"
+                                onClick={() => setDeclinedTermsFor(null)}
+                            >
+                                Revisar e aceitar os termos
+                            </button>
+                        )}
+                    </section>
+                )}
                 {path === "/explorar" && (
                     <ExplorePage
                         onNavigate={navigate}
@@ -463,7 +538,7 @@ export function App() {
                 {path === "/catalogo" && (
                     <CatalogPage
                         offers={
-                            role === "producer"
+                            canManageCatalog
                                 ? catalogOffers.filter((offer) =>
                                       publishedProducts.some(
                                           (item) => item.id === offer.id,
@@ -472,10 +547,7 @@ export function App() {
                                 : catalogOffers
                         }
                         onNavigate={navigate}
-                        canRegisterProduct={
-                            role === "producer" &&
-                            !!localStorage.getItem("cafuringa-token")
-                        }
+                        canRegisterProduct={canManageCatalog && !!sessionToken}
                     />
                 )}
                 {isOfferRegisterRoute && !productBlocked && (
@@ -625,8 +697,8 @@ export function App() {
                         initialValues={signup.details ?? undefined}
                         initialFailure={signup.duplicate}
                         onNavigate={navigate}
-                        onContinue={(values) => {
-                            signup.start(values);
+                        onContinue={(values, version) => {
+                            signup.start(values, version);
                             navigate("/cadastro/trajetoria");
                         }}
                     />

@@ -120,7 +120,7 @@ export async function registerMockAdmin(data: {
 }
 
 export async function registerMockConsumer(
-    data: ConsumerSignupData,
+    data: Omit<ConsumerSignupData, "versaoTermos">,
 ): Promise<void> {
     const cpf = data.cpf.replace(/\D/g, "");
     const email = data.email.trim().toLowerCase();

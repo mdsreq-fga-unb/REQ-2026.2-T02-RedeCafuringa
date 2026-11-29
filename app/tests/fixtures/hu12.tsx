@@ -1,3 +1,4 @@
+import { acceptOpenTerms } from "./terms";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
@@ -212,6 +213,7 @@ export async function continueSignup() {
     await fillProducerDetails();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await acceptOpenTerms(user);
     await waitFor(() => expectHeading());
     return user;
 }

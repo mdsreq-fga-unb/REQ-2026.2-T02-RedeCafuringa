@@ -24,6 +24,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const ROUTES = [
     "/perfil",
+    "/termos",
     "/catalogo",
     "/entrar",
     "/cadastro",

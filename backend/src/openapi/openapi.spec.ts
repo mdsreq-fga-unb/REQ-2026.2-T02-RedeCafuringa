@@ -113,6 +113,7 @@ describe('contrato OpenAPI', () => {
       'PUT /api/v1/producers/me/photo',
       'PUT /api/v1/producers/me/trajectory',
       'PUT /api/v1/users/consumers/me',
+      'PUT /api/v1/users/me/terms',
       'PUT /api/v1/users/producers/me',
     ]);
   });
@@ -136,7 +137,7 @@ describe('contrato OpenAPI', () => {
     }
   });
 
-  it('só /auth/me, rotas administrativas, trajetória e foto próprias, cadastros de oferta e rotas de pré-reserva exigem Bearer; o resto é público', () => {
+  it('só /auth/me, aceite dos termos, rotas administrativas, trajetória e foto próprias, cadastros de oferta e rotas de pré-reserva exigem Bearer; o resto é público', () => {
     const protectedOps = operations
       .filter((o) => o.op.security?.some((s) => 'bearer' in s))
       .map((o) => `${o.method} ${o.path}`);
@@ -170,6 +171,7 @@ describe('contrato OpenAPI', () => {
       'put /api/v1/producers/me/photo',
       'put /api/v1/producers/me/trajectory',
       'put /api/v1/users/consumers/me',
+      'put /api/v1/users/me/terms',
       'put /api/v1/users/producers/me',
     ]);
   });

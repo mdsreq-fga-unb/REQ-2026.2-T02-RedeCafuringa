@@ -6,6 +6,7 @@ const getInitialRoute = () => {
     return [
         "/perfil",
         "/explorar",
+        "/termos",
         "/buscar",
         "/admin/acesso",
         "/admin/entrar",

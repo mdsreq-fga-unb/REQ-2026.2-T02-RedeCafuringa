@@ -1,3 +1,4 @@
+import { acceptOpenTerms } from "../fixtures/terms";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -115,6 +116,7 @@ describe("HU02 — do cadastro à área do produtor", () => {
         );
         await fillRegisterForm(user);
         await user.click(screen.getByRole("button", { name: "Continuar" }));
+        await acceptOpenTerms(user);
 
         expect(
             await screen.findByRole("heading", { name: "Conte sua história" }),

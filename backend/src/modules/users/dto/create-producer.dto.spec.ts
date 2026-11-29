@@ -2,10 +2,13 @@ import { makeCnpj, makeCpf } from '@test/factories';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ProducerCategory } from '../domain/producer-category.js';
+import { TERMS_VERSION } from '../domain/terms.js';
 import { CreateProducerDto } from './create-producer.dto.js';
 
 function validPayload(categoriaOfertada: unknown) {
   return {
+    dataNascimento: '1990-05-10',
+    versaoTermos: TERMS_VERSION,
     nomeIniciativa: 'Horta Comunitária Cafuringa',
     nomeResponsavel: 'João da Silva',
     cpf: makeCpf(),

@@ -1,3 +1,4 @@
+import { acceptOpenTerms } from "../fixtures/terms";
 import {
     act,
     cleanup,
@@ -215,6 +216,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
             "Chácara 12, Núcleo Rural",
         );
         await user.click(screen.getByRole("button", { name: "Continuar" }));
+        await acceptOpenTerms(user);
         expect(
             await screen.findByLabelText(/^Minha Trajetória/i),
         ).toHaveProperty("value", story);

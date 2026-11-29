@@ -1,3 +1,5 @@
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
+import { acceptOpenTerms } from "../../../fixtures/terms";
 import {
     cleanup,
     render,
@@ -89,6 +91,7 @@ async function fillForm(user: User, input: FormInput = {}) {
 
 async function submit(user: User) {
     await user.click(screen.getByRole("button", { name: "Continuar" }));
+    if (screen.queryByRole("dialog")) await acceptOpenTerms(user);
 }
 
 describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
@@ -409,22 +412,30 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         const { onNavigate, user } = renderRegister();
 
         await fillForm(user);
+        const consent = screen.getByRole("checkbox", {
+            name: "Concordo com os termos de uso",
+        });
+        expect(consent).toHaveProperty("checked", false);
+        await user.click(consent);
         await submit(user);
 
         await waitFor(() =>
             expect(onNavigate).toHaveBeenCalledWith("/conta-criada/producer"),
         );
-        expect(registerProducer).toHaveBeenCalledWith({
-            name: "Horta da Maria",
-            responsible: "Maria da Silva",
-            document: "52998224725",
-            category: "Produtos",
-            paymentMethods: ["Pix", "Cartão de crédito"],
-            phone: "61912345678",
-            email: "maria@exemplo.com",
-            address: "Chácara 12, Núcleo Rural, Brasília - DF",
-            password: "senha-segura-1",
-        });
+        expect(registerProducer).toHaveBeenCalledWith(
+            {
+                name: "Horta da Maria",
+                responsible: "Maria da Silva",
+                document: "52998224725",
+                category: "Produtos",
+                paymentMethods: ["Pix", "Cartão de crédito"],
+                phone: "61912345678",
+                email: "maria@exemplo.com",
+                address: "Chácara 12, Núcleo Rural, Brasília - DF",
+                password: "senha-segura-1",
+            },
+            { version: TERMS_VERSION, birthDate: "10-05-1990" },
+        );
     });
 
     it("não chama o serviço nem navega quando o formulário é inválido", async () => {
@@ -638,6 +649,7 @@ it("mantém o produtor na primeira etapa quando o CPF já existe", async () => {
     const user = userEvent.setup();
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "Continuar" }));
+    if (screen.queryByRole("dialog")) await acceptOpenTerms(user);
 
     const cpf = screen.getByLabelText("CPF");
     await waitFor(() => expect(document.activeElement).toBe(cpf));

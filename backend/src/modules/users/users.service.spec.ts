@@ -249,9 +249,17 @@ describe('UsersService', () => {
 
     it('RF01: cadastra sem telefone', async () => {
       const { service, model } = setup();
-      const { nome, cpf, email, senha, dataNascimento } = makeConsumer();
+      const { nome, cpf, email, senha, dataNascimento, versaoTermos } =
+        makeConsumer();
 
-      await service.createConsumer({ nome, cpf, email, senha, dataNascimento });
+      await service.createConsumer({
+        nome,
+        cpf,
+        email,
+        senha,
+        dataNascimento,
+        versaoTermos,
+      });
 
       const saved = model.create.mock.calls[0][0];
       expect(saved.telefone).toBeUndefined();
@@ -550,6 +558,7 @@ describe('UsersService', () => {
         telefone: '61999990000',
         perfil: Role.CONSUMIDOR,
         cpf: '***.982.247-**',
+        termosAceitos: false,
       });
     });
   });

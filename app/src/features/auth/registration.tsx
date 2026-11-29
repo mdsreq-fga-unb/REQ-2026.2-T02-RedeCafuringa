@@ -1,3 +1,6 @@
+import { TermsConsentField } from "@/features/terms/TermsConsentField";
+import { TermsDialog } from "@/features/terms/TermsDialog";
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useState } from "react";
@@ -16,8 +19,7 @@ type ConsumerSignupPageProps = ConsumerProfileSelectionPageProps & {
     createAccount: (data: ConsumerSignupData) => Promise<void>;
 };
 
-type SignupValues = ConsumerSignupData & {
-    dataNascimento: string;
+type SignupValues = Omit<ConsumerSignupData, "versaoTermos"> & {
     confirmarSenha: string;
 };
 type SignupField = keyof SignupValues;
@@ -187,6 +189,10 @@ export function ConsumerSignupPage({
     const [errors, setErrors] = useState<SignupErrors>({});
     const [formError, setFormError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
+    const [termsDialog, setTermsDialog] = useState<"read" | "submit" | null>(
+        null,
+    );
 
     const updateField = (field: SignupField, value: string) => {
         setValues((current) => ({ ...current, [field]: value }));
@@ -242,6 +248,14 @@ export function ConsumerSignupPage({
             return;
         }
 
+        if (!termsAccepted) {
+            setTermsDialog("submit");
+            return;
+        }
+        await createWithTerms(TERMS_VERSION);
+    };
+
+    const createWithTerms = async (version: string) => {
         setSubmitting(true);
         try {
             await createAccount({
@@ -250,6 +264,7 @@ export function ConsumerSignupPage({
                 email: values.email.trim(),
                 dataNascimento: values.dataNascimento,
                 senha: values.senha,
+                versaoTermos: version,
             });
             onNavigate("/conta-criada/consumer");
         } catch (error) {
@@ -270,6 +285,20 @@ export function ConsumerSignupPage({
                 onClick={() => onNavigate("/escolher-perfil")}
             />
             <h1>Cadastro de consumidora</h1>
+            {termsDialog && (
+                <TermsDialog
+                    onAccept={(version) => {
+                        setTermsAccepted(true);
+                        setTermsDialog(null);
+                        if (termsDialog === "submit")
+                            return createWithTerms(version);
+                    }}
+                    onDecline={() => {
+                        setTermsAccepted(false);
+                        setTermsDialog(null);
+                    }}
+                />
+            )}
             <form className="signup-form" onSubmit={handleSubmit} noValidate>
                 {formError && (
                     <p className="form-alert" role="alert">
@@ -328,6 +357,12 @@ export function ConsumerSignupPage({
                     type="password"
                     autoComplete="new-password"
                     onChange={(value) => updateField("confirmarSenha", value)}
+                />
+                <TermsConsentField
+                    checked={termsAccepted}
+                    disabled={submitting}
+                    onChange={setTermsAccepted}
+                    onRead={() => setTermsDialog("read")}
                 />
                 <ActionButton
                     className="signup-submit"

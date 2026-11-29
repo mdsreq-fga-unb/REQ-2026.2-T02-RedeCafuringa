@@ -42,6 +42,9 @@ export function toAuthResult(response: LoginResponse): AuthResult {
             role,
             email: response.usuario.email,
             cpf: response.usuario.cpf,
+            ...(typeof response.usuario.termosAceitos === "boolean"
+                ? { termsAccepted: response.usuario.termosAceitos }
+                : {}),
         },
     };
 }

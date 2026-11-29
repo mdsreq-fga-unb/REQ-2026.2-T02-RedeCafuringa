@@ -1,3 +1,6 @@
+import { TermsConsentField } from "@/features/terms/TermsConsentField";
+import { TermsDialog } from "@/features/terms/TermsDialog";
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, InputHTMLAttributes } from "react";
@@ -23,7 +26,7 @@ type RegisterPageProps = {
     onNavigate: (path: string) => void;
     initialValues?: RegisterFormValues;
     initialFailure?: RegisterFailure;
-    onContinue?: (values: RegisterFormValues) => void;
+    onContinue?: (values: RegisterFormValues, version: string) => void;
 };
 
 const INITIAL_VALUES: RegisterFormValues = {
@@ -309,6 +312,10 @@ export function RegisterPage({
             : {},
     );
     const [loading, setLoading] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
+    const [termsDialog, setTermsDialog] = useState<"read" | "submit" | null>(
+        null,
+    );
     const [failure, setFailure] = useState<RegisterFailure | null>(
         initialFailure ?? null,
     );
@@ -370,6 +377,14 @@ export function RegisterPage({
             return;
         }
 
+        if (!termsAccepted) {
+            setTermsDialog("submit");
+            return;
+        }
+        await continueWithTerms(TERMS_VERSION);
+    };
+
+    const continueWithTerms = async (version: string) => {
         const request = new AbortController();
         pending.current = request;
         setLoading(true);
@@ -378,7 +393,10 @@ export function RegisterPage({
             const payload = buildRegisterPayload(values);
             result = await (onContinue
                 ? checkProducerIdentity(payload, request.signal)
-                : registerProducer(payload));
+                : registerProducer(payload, {
+                      version,
+                      birthDate: values.birthDate,
+                  }));
         } catch {
             result = { ok: false, reason: "error" };
         }
@@ -387,7 +405,7 @@ export function RegisterPage({
         pending.current = null;
         setLoading(false);
         if (result.ok) {
-            if (onContinue) onContinue(values);
+            if (onContinue) onContinue(values, version);
             else onNavigate("/conta-criada/producer");
             return;
         }
@@ -409,6 +427,20 @@ export function RegisterPage({
         <section className="login-page register-page">
             <BackButton label="Voltar" onClick={() => onNavigate("/entrar")} />
             <h1>Cadastro de produtora</h1>
+            {termsDialog && (
+                <TermsDialog
+                    onAccept={(version) => {
+                        setTermsAccepted(true);
+                        setTermsDialog(null);
+                        if (termsDialog === "submit")
+                            return continueWithTerms(version);
+                    }}
+                    onDecline={() => {
+                        setTermsAccepted(false);
+                        setTermsDialog(null);
+                    }}
+                />
+            )}
 
             <form
                 className="login-form register-form"
@@ -588,6 +620,12 @@ export function RegisterPage({
                     onChange={(value) => setField("confirmPassword", value)}
                 />
 
+                <TermsConsentField
+                    checked={termsAccepted}
+                    disabled={loading}
+                    onChange={setTermsAccepted}
+                    onRead={() => setTermsDialog("read")}
+                />
                 <div className="login-actions">
                     <ActionButton
                         variant="orange"

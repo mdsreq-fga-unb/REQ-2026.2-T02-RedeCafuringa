@@ -58,6 +58,7 @@ export type ConsumerSignupData = {
     /** DD-MM-AAAA, como digitado no formulário. */
     dataNascimento: string;
     senha: string;
+    versaoTermos: string;
 };
 
 export async function registerConsumer(
@@ -76,6 +77,7 @@ export async function registerConsumer(
                 cpf: data.cpf.replace(/\D/g, ""),
                 email: data.email.trim().toLowerCase(),
                 dataNascimento: toIsoBirthDate(data.dataNascimento),
+                versaoTermos: data.versaoTermos,
                 senha: data.senha,
             },
             { auth: false },

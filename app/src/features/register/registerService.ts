@@ -1,3 +1,4 @@
+import { toIsoBirthDate } from "@/features/auth/birthDate";
 import type { RegisterPayload } from "./registerForm";
 import { isMockAuthEnabled } from "@/features/auth/authService";
 import { ApiHttpError, getApiClient } from "@/shared/api";
@@ -66,12 +67,18 @@ const mockService = createMockRegisterService({
 //   429 muitas tentativas
 export async function registerProducer(
     payload: RegisterPayload,
+    acceptance?: { version: string; birthDate: string },
 ): Promise<RegisterResult> {
     if (isMockAuthEnabled) return mockService.register(payload);
-    return submitRegistration(
-        "/users/producers",
-        toCreateProducerBody(payload),
-    );
+    return submitRegistration("/users/producers", {
+        ...toCreateProducerBody(payload),
+        ...(acceptance
+            ? {
+                  versaoTermos: acceptance.version,
+                  dataNascimento: toIsoBirthDate(acceptance.birthDate),
+              }
+            : {}),
+    });
 }
 
 export async function checkProducerIdentity(

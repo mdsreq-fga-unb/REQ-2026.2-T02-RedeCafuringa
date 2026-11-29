@@ -1,3 +1,5 @@
+import { acceptOpenTerms } from "../fixtures/terms";
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,9 +69,11 @@ describe("integração do cadastro de consumidor — HU01", () => {
             "SenhaForte123",
         );
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        await acceptOpenTerms(user);
 
         await waitFor(() =>
             expect(registerConsumer).toHaveBeenCalledWith({
+                versaoTermos: TERMS_VERSION,
                 nome: "Gabriela Pereira da Silva",
                 cpf: "529.982.247-25",
                 email: "gabriela@exemplo.com",

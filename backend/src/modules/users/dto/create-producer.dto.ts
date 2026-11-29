@@ -1,9 +1,11 @@
+import { AcceptTermsDto } from './accept-terms.dto.js';
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
   IsEmail,
+  IsDateString,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -23,7 +25,17 @@ import {
 import { ProducerCategory } from '../domain/producer-category.js';
 
 /** Dados obrigatórios do produtor (RN02) + senha. */
-export class CreateProducerDto {
+export class CreateProducerDto extends AcceptTermsDto {
+  @ApiProperty({
+    example: '1990-05-10',
+    description: 'AAAA-MM-DD. Exige 18 anos ou mais',
+  })
+  @IsDateString(
+    { strict: true },
+    { message: 'Data de nascimento deve estar no formato AAAA-MM-DD' },
+  )
+  dataNascimento: string;
+
   @ApiProperty({ example: 'Horta Comunitária Cafuringa' })
   @IsString({ message: 'Nome da iniciativa deve ser um texto' })
   @IsNotEmpty({ message: 'Nome da iniciativa é obrigatório' })

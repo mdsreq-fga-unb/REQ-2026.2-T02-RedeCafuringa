@@ -3,6 +3,7 @@ import type { Role } from '../../users/domain/role.js';
 /** Estado da conta que sustenta um JWT emitido para ela. */
 export interface SessionState {
   ativo: boolean;
+  termosAceitos?: boolean;
   perfil: Role;
   credenciaisAlteradasEm?: Date;
 }

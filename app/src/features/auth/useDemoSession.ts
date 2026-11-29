@@ -57,6 +57,7 @@ const readRole = (): Role | null => {
 };
 
 export function useDemoSession() {
+    const [termsAccepted, setTermsAccepted] = useState<boolean>();
     const [role, setRole] = useState<Role | null>(readRole);
     const [consumerName, setConsumerName] = useState(
         () => localStorage.getItem("cafuringa-name") || "",
@@ -98,6 +99,7 @@ export function useDemoSession() {
     };
 
     const signIn = ({ token, user }: AuthResult) => {
+        setTermsAccepted(user.termsAccepted);
         setSessionToken(token);
         setRole(user.role);
         setUserId(String(user.id));
@@ -115,6 +117,7 @@ export function useDemoSession() {
     };
 
     const signOut = useCallback(() => {
+        setTermsAccepted(undefined);
         setRole(null);
         setSessionToken(null);
         setUserId(null);
@@ -153,6 +156,7 @@ export function useDemoSession() {
             })
             .then((user) => {
                 if (!isCurrentSession()) return;
+                setTermsAccepted(user.termosAceitos);
                 if (revision === nameRevision.current) {
                     setConsumerName(user.nome);
                     localStorage.setItem("cafuringa-name", user.nome);
@@ -188,5 +192,20 @@ export function useDemoSession() {
         signIn,
         signOut,
         saveConsumerName,
+        termsAccepted,
+        sessionToken,
+        async acceptTerms(version: string) {
+            const token = sessionToken;
+            if (!token) throw new Error("Sessão indisponível");
+            await getApiClient().put(
+                "/users/me/terms",
+                { versaoTermos: version },
+                {
+                    headers: { Authorization: `Bearer ${token}` },
+                },
+            );
+            if (localStorage.getItem("cafuringa-token") === token)
+                setTermsAccepted(true);
+        },
     };
 }

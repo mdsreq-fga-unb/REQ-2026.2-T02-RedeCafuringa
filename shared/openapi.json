@@ -715,6 +715,77 @@
         ]
       }
     },
+    "/api/v1/users/me/terms": {
+      "put": {
+        "description": "Registra a versão aceita pelo titular autenticado e o horário do servidor. Repetir o aceite da mesma versão preserva o primeiro registro.",
+        "operationId": "usersAcceptTerms",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Aceite registrado"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Exclusivo para: CONSUMIDOR, PRODUTOR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar o aceite da versão vigente dos termos",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/v1/users/consumers": {
       "post": {
         "description": "Cadastro público (HU01): nome completo, CPF, e-mail e senha (RF01). Data de nascimento é obrigatória e exige 18 anos ou mais (RNF15); telefone é opcional. O CPF é validado, normalizado e guardado cifrado; a resposta traz o CPF mascarado.",
@@ -4225,9 +4296,70 @@
       }
     },
     "schemas": {
+      "AcceptTermsDto": {
+        "type": "object",
+        "properties": {
+          "versaoTermos": {
+            "type": "string",
+            "enum": [
+              "1.0-minuta"
+            ],
+            "description": "Versão lida e aceita"
+          }
+        },
+        "required": [
+          "versaoTermos"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400,
+            "description": "Mesmo valor do status HTTP"
+          },
+          "message": {
+            "description": "Texto do erro. Nas falhas de validação (400) é uma lista, uma mensagem por campo inválido.",
+            "oneOf": [
+              {
+                "type": "string",
+                "example": "Unauthorized"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "CPF inválido",
+                  "Senha é obrigatória"
+                ]
+              }
+            ]
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request",
+            "description": "Nome do status HTTP"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "error"
+        ]
+      },
       "CreateConsumerDto": {
         "type": "object",
         "properties": {
+          "versaoTermos": {
+            "type": "string",
+            "enum": [
+              "1.0-minuta"
+            ],
+            "description": "Versão lida e aceita"
+          },
           "nome": {
             "type": "string",
             "example": "Maria das Graças"
@@ -4258,6 +4390,7 @@
           }
         },
         "required": [
+          "versaoTermos",
           "nome",
           "cpf",
           "email",
@@ -4268,6 +4401,10 @@
       "UserResponse": {
         "type": "object",
         "properties": {
+          "termosAceitos": {
+            "type": "boolean",
+            "description": "Indica o aceite da versão vigente pelo titular"
+          },
           "id": {
             "type": "string",
             "example": "665f1c2e9b1d4a0012ab34cd",
@@ -4308,45 +4445,6 @@
           "nome",
           "email",
           "perfil"
-        ]
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 400,
-            "description": "Mesmo valor do status HTTP"
-          },
-          "message": {
-            "description": "Texto do erro. Nas falhas de validação (400) é uma lista, uma mensagem por campo inválido.",
-            "oneOf": [
-              {
-                "type": "string",
-                "example": "Unauthorized"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "example": [
-                  "CPF inválido",
-                  "Senha é obrigatória"
-                ]
-              }
-            ]
-          },
-          "error": {
-            "type": "string",
-            "example": "Bad Request",
-            "description": "Nome do status HTTP"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "error"
         ]
       },
       "UpdateConsumerNameDto": {
@@ -4422,6 +4520,18 @@
       "CreateProducerDto": {
         "type": "object",
         "properties": {
+          "versaoTermos": {
+            "type": "string",
+            "enum": [
+              "1.0-minuta"
+            ],
+            "description": "Versão lida e aceita"
+          },
+          "dataNascimento": {
+            "type": "string",
+            "example": "1990-05-10",
+            "description": "AAAA-MM-DD. Exige 18 anos ou mais"
+          },
           "nomeIniciativa": {
             "type": "string",
             "example": "Horta Comunitária Cafuringa"
@@ -4481,6 +4591,8 @@
           }
         },
         "required": [
+          "versaoTermos",
+          "dataNascimento",
           "nomeIniciativa",
           "nomeResponsavel",
           "cpf",

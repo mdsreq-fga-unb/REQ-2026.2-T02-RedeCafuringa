@@ -11,6 +11,12 @@ import { ProducerCategory } from '../domain/producer-category.js';
  */
 @Schema({ collection: 'users', timestamps: true })
 export class User {
+  @Prop({
+    type: [{ _id: false, versao: String, aceitoEm: Date }],
+    default: undefined,
+  })
+  aceitesTermos?: import('../domain/terms.js').TermsAcceptance[];
+
   @Prop({ required: true, trim: true })
   nome: string;
 
