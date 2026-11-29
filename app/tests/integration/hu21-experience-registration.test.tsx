@@ -287,6 +287,11 @@ it("RNF04: permite percorrer o formulário por teclado", async () => {
         f.local,
         f.duracao,
         f.unidade,
+        ...within(
+            screen.getByRole("group", { name: "Horários de pré-reserva" }),
+        ).getAllByRole("checkbox"),
+        screen.getByLabelText("Início do atendimento"),
+        screen.getByLabelText("Fim do atendimento"),
         f.preco,
     ]) {
         await user.tab();
@@ -368,6 +373,13 @@ it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifi
     const api = mockExperienceApi();
     const { user } = await openExperience();
     await fillExperience(user);
+    await user.click(screen.getByRole("checkbox", { name: "Segunda-feira" }));
+    fireEvent.change(screen.getByLabelText("Início do atendimento"), {
+        target: { value: "0800" },
+    });
+    fireEvent.change(screen.getByLabelText("Fim do atendimento"), {
+        target: { value: "1200" },
+    });
     submit();
     expect(
         await screen.findByRole("heading", { name: "Sua oferta está na rede" }),
@@ -381,6 +393,11 @@ it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifi
     expect(body.get("categoria")).toBe("Experiência");
     expect(body.get("local")).toBe(experience.local);
     expect(body.get("duracao")).toBe(experience.duracao);
+    expect(JSON.parse(String(body.get("agenda")))).toEqual({
+        dias: [1],
+        inicio: "08:00",
+        fim: "12:00",
+    });
     expect(body.get("valorPorPessoa")).toBe("45");
     expect(body.getAll("fotos")).toHaveLength(1);
     for (const key of [

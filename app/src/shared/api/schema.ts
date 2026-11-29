@@ -524,6 +524,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/experiences/{id}/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Editar horários da experiência
+         * @description Altera os horários para novas solicitações da experiência do produtor autenticado.
+         */
+        patch: operations["experiencesUpdateSchedule"];
+        trace?: never;
+    };
     "/api/v1/experiences": {
         parameters: {
             query?: never;
@@ -1598,6 +1618,36 @@ export interface components {
              */
             limite: number;
         };
+        UpdateExperienceScheduleDto: {
+            /**
+             * @description Agenda serializada em JSON com dias, inicio e fim
+             * @example {"dias":[1,2],"inicio":"08:00","fim":"12:00"}
+             */
+            agenda: string;
+        };
+        ExperienceScheduleResponse: {
+            /**
+             * @description Dias de 0 (domingo) a 6 (sábado)
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            dias: number[];
+            /** @example 08:00 */
+            inicio: string;
+            /** @example 12:00 */
+            fim: string;
+        };
+        ExperienceSessionResponse: {
+            /** @example 08:00 */
+            inicio: string;
+            /** @example 09:00 */
+            fim: string;
+        };
         ExperienceResponse: {
             /** @example 64b0c0ffee0000000000e001 */
             id: string;
@@ -1619,6 +1669,10 @@ export interface components {
             local: string;
             /** @example 2 horas */
             duracao: string;
+            /** @description Dias e período no horário de Brasília */
+            agenda?: components["schemas"]["ExperienceScheduleResponse"];
+            /** @description Sessões completas do período configurado */
+            sessoes?: components["schemas"]["ExperienceSessionResponse"][];
             /**
              * @description Caminhos das fotos, na ordem enviada, relativos à URL base da API. Mudam a cada foto nova, então podem ficar em cache indefinidamente.
              * @example [
@@ -1759,11 +1813,10 @@ export interface components {
              */
             data: string;
             /**
-             * @description Horário de início, de hora em hora (00:00 a 23:00). Não pode ter começado.
+             * @description Início de uma sessão da experiência, em HH:MM no horário de Brasília.
              * @example 09:00
-             * @enum {string}
              */
-            horario: "00:00" | "01:00" | "02:00" | "03:00" | "04:00" | "05:00" | "06:00" | "07:00" | "08:00" | "09:00" | "10:00" | "11:00" | "12:00" | "13:00" | "14:00" | "15:00" | "16:00" | "17:00" | "18:00" | "19:00" | "20:00" | "21:00" | "22:00" | "23:00";
+            horario: string;
             /**
              * @description Quantidade de pessoas, número inteiro
              * @example 4
@@ -3901,6 +3954,63 @@ export interface operations {
             };
         };
     };
+    experiencesUpdateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExperienceScheduleDto"];
+            };
+        };
+        responses: {
+            /** @description Agenda atualizada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     experiencesList: {
         parameters: {
             query?: {
@@ -3978,6 +4088,8 @@ export interface operations {
                      * @example 2 horas
                      */
                     duracao: string;
+                    /** @description Agenda JSON com dias, inicio e fim */
+                    agenda?: string;
                     /**
                      * @description Opcional. Se o aceite pede sinal de 50% por Pix. Padrão: sim.
                      * @example true

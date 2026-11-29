@@ -75,9 +75,18 @@ function setup() {
     findById: vi
       .fn()
       .mockReturnValue(query({ nome: 'Trilha', valorCentavos: 4550 })),
-    findOne: vi
-      .fn()
-      .mockReturnValue(query({ _id: experienceId, produtor: producerId })),
+    findOne: vi.fn().mockReturnValue(
+      query({
+        _id: experienceId,
+        produtor: producerId,
+        duracao: '2 horas',
+        agenda: {
+          dias: [0, 1, 2, 3, 4, 5, 6],
+          inicio: '09:00',
+          fim: '17:00',
+        },
+      }),
+    ),
   };
   const users = {
     find: vi.fn().mockReturnValue(query([{ _id: consumerId, nome: 'Maria' }])),

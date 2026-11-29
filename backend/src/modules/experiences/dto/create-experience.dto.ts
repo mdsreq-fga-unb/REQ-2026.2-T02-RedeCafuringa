@@ -147,6 +147,11 @@ export class CreateExperienceDto {
   @IsDuracao()
   duracao: string;
 
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  agenda?: string;
+
   @ApiPropertyOptional({
     example: true,
     description:

@@ -11,7 +11,7 @@ const validForm: BookingFormValues = {
 };
 
 // 19/11/2026 10:00, horário local (o mês do Date começa em 0)
-const NOW = new Date(2026, 10, 19, 10, 0);
+const NOW = new Date("2026-11-19T13:00:00Z");
 
 const validate = (values: BookingFormValues, now: Date = NOW) =>
     validateBookingForm(values, now);
@@ -80,7 +80,7 @@ describe("validateBookingForm: valores permitidos (HU44 CA04)", () => {
         expect(validate({ ...validForm, participantes })).toEqual({});
     });
 
-    it.each(["09:30", "24:00", "9:00"])("rejeita o horário %s", (horario) => {
+    it.each(["09:60", "24:00", "9:00"])("rejeita o horário %s", (horario) => {
         expect(validate({ ...validForm, horario })).toEqual({
             horario: "Escolha um horário da lista",
         });
@@ -152,7 +152,7 @@ describe("validateBookingForm: data real e fora do passado (HU44 RN21)", () => {
 
     it("não soma o erro de horário passado a um horário fora da lista", () => {
         expect(
-            validate({ ...validForm, data: "2026-11-19", horario: "09:30" }),
+            validate({ ...validForm, data: "2026-11-19", horario: "09:60" }),
         ).toEqual({ horario: "Escolha um horário da lista" });
     });
 });

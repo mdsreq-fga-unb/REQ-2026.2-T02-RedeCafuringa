@@ -1,4 +1,9 @@
 import {
+  experienceSessions,
+  readSchedule,
+  type ExperienceSchedule,
+} from '../experiences/domain/schedule.js';
+import {
   BeforeApplicationShutdown,
   BadRequestException,
   ConflictException,
@@ -79,7 +84,12 @@ const PRODUCER_NOT_CANCELLABLE: Partial<Record<BookingStatus, string>> = {
 type CancelSource = Pick<Booking, 'status' | 'data' | 'horario' | 'pagamento'>;
 
 type BookingDoc = Booking & { _id: Types.ObjectId };
-type BookableExperience = { _id: Types.ObjectId; produtor: Types.ObjectId };
+type BookableExperience = {
+  _id: Types.ObjectId;
+  produtor: Types.ObjectId;
+  agenda?: ExperienceSchedule;
+  duracao: string;
+};
 type ReceivedExperience = Pick<Experience, 'nome' | 'valorCentavos'> & {
   _id: Types.ObjectId;
 };
@@ -116,6 +126,18 @@ export class BookingsService implements BeforeApplicationShutdown {
 
     const experience = await this.bookableExperience(dto.experienciaId);
     if (!experience) throw new NotFoundException(EXPERIENCE_UNAVAILABLE);
+    const weekday = new Date(dto.data + 'T00:00:00Z').getUTCDay();
+    const schedule = readSchedule(experience.agenda);
+    if (
+      !schedule?.dias.includes(weekday) ||
+      !experienceSessions(schedule, experience.duracao).some(
+        ({ inicio }) => inicio === dto.horario,
+      )
+    ) {
+      throw new BadRequestException([
+        'Escolha um horário disponível para a data',
+      ]);
+    }
 
     const created = await this.bookings.create({
       consumidor: new Types.ObjectId(userId),
@@ -405,7 +427,7 @@ export class BookingsService implements BeforeApplicationShutdown {
     if (!isObjectIdOrHexString(id)) return null;
     const experience = await this.experiences
       .findOne({ _id: id, disponivel: true })
-      .select('produtor')
+      .select('produtor agenda duracao')
       .lean<BookableExperience>()
       .exec();
     if (!experience) return null;

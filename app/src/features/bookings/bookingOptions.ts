@@ -1,17 +1,10 @@
 import {
-    BOOKING_HOURS,
     MAX_PARTICIPANTS,
     PAYMENT_METHODS,
     type PaymentMethod,
 } from "./bookingTypes";
 
 export type SelectOption = { value: string; label: string };
-
-/** "09:00" vira "09h00", como no protótipo. */
-export const HOUR_OPTIONS: SelectOption[] = BOOKING_HOURS.map((hour) => ({
-    value: hour,
-    label: hour.replace(":", "h"),
-}));
 
 export const PARTICIPANT_OPTIONS: SelectOption[] = Array.from(
     { length: MAX_PARTICIPANTS },

@@ -48,6 +48,11 @@ const experience = {
     producerName: "Jefferson Sooma",
     local: "Cafuringa, DF",
     duracao: "2 horas",
+    agenda: { dias: [0, 4], inicio: "09:00", fim: "13:00" },
+    sessoes: [
+        { inicio: "09:00", fim: "11:00" },
+        { inicio: "11:00", fim: "13:00" },
+    ],
 };
 
 const renderPage = (onBack = vi.fn(), onSent = vi.fn()) =>
@@ -137,20 +142,31 @@ describe("BookingFormPage: estrutura (HU44 CA02 e CA03)", () => {
         expect(screen.getByText("3 / 500 caracteres")).toBeTruthy();
     });
 
-    it("abre os horários de hora em hora e destaca a escolha", async () => {
+    it("abre as sessões da experiência e destaca a escolha", async () => {
         const user = userEvent.setup();
         renderPage();
+        expect(
+            screen.getByLabelText("Horário").getAttribute("aria-disabled"),
+        ).toBe("true");
+        fireEvent.change(screen.getByLabelText("Data desejada"), {
+            target: { value: "2030-01-06" },
+        });
         const trigger = screen.getByLabelText("Horário");
         await user.click(trigger);
         expect(
-            screen.getAllByRole("button", { name: /^\d{2}h00$/ }),
-        ).toHaveLength(24);
-        await user.click(screen.getByRole("button", { name: "09h00" }));
-        expect(trigger.textContent).toBe("09h00");
+            screen.getAllByRole("button", {
+                name: /^\d{2}:\d{2} – \d{2}:\d{2}$/,
+            }),
+        ).toHaveLength(2);
+        await user.click(screen.getByRole("button", { name: "09:00 – 11:00" }));
+        expect(trigger.textContent).toBe("09:00 – 11:00");
         expect(document.activeElement).toBe(trigger);
         await user.click(trigger);
         expect(
-            screen.getByRole("button", { name: "09h00", pressed: true }),
+            screen.getByRole("button", {
+                name: "09:00 – 11:00",
+                pressed: true,
+            }),
         ).toBeTruthy();
         await user.keyboard("{Escape}");
         expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -219,7 +235,7 @@ describe("BookingFormPage: estrutura (HU44 CA02 e CA03)", () => {
             target: { value: "2026-12-20" },
         });
         await user.click(screen.getByLabelText("Horário"));
-        await user.click(screen.getByRole("button", { name: "09h00" }));
+        await user.click(screen.getByRole("button", { name: "09:00 – 11:00" }));
         await user.selectOptions(screen.getByLabelText("Participantes"), "2");
         await user.selectOptions(
             screen.getByLabelText("Forma de pagamento"),
@@ -272,7 +288,7 @@ async function fillForm(user: User, fill: FormFill) {
         await user.click(screen.getByLabelText("Horário"));
         await user.click(
             screen.getByRole("button", {
-                name: fill.horario.replace(":", "h"),
+                name: new RegExp("^" + fill.horario + " – "),
             }),
         );
     }
@@ -306,7 +322,7 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
     beforeEach(() => {
         // 19/11/2026 10:00. Só o Date é falso, para não travar o userEvent.
         vi.useFakeTimers({ toFake: ["Date"] });
-        vi.setSystemTime(new Date(2026, 10, 19, 10, 0));
+        vi.setSystemTime(new Date("2026-11-19T13:00:00Z"));
     });
 
     afterEach(() => {
@@ -387,7 +403,11 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
     it("recusa uma data no passado (RN21)", async () => {
         const user = userEvent.setup();
         renderPage();
-        await fillForm(user, { ...VALID_FILL, data: "2026-11-18" });
+        await fillForm(user, {
+            ...VALID_FILL,
+            horario: undefined,
+            data: "2026-11-18",
+        });
         await submit(user);
 
         expect(
@@ -398,18 +418,28 @@ describe("BookingFormPage: validação ao enviar (HU44 CA04)", () => {
         );
     });
 
-    it("recusa hoje em um horário que já passou (RN21)", async () => {
+    it("só apresenta sessões que ainda não começaram no dia atual", async () => {
         const user = userEvent.setup();
         renderPage();
-        await fillForm(user, {
-            ...VALID_FILL,
-            data: "2026-11-19",
-            horario: "09:00",
-        });
-        await submit(user);
+        await fillForm(user, { data: "2026-11-19" });
+        await user.click(screen.getByLabelText("Horário"));
+        expect(
+            screen.queryByRole("button", { name: "09:00 – 11:00" }),
+        ).toBeNull();
+        expect(
+            screen.getByRole("button", { name: "11:00 – 13:00" }),
+        ).toBeTruthy();
+    });
 
-        expect(screen.getByText("Esse horário já passou")).toBeTruthy();
-        expect(document.activeElement).toBe(screen.getByLabelText("Horário"));
+    it("limpa o horário ao trocar para um dia sem funcionamento", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await fillForm(user, VALID_FILL);
+        await fillForm(user, { data: "2026-12-21" });
+        const time = screen.getByLabelText("Horário");
+        expect(time).toHaveProperty("value", "");
+        expect(time.getAttribute("aria-disabled")).toBe("true");
+        expect(time.textContent).toContain("Nenhum horário disponível");
     });
 
     it("não mostra erros quando tudo está válido", async () => {
@@ -438,7 +468,7 @@ describe("BookingFormPage: envio (HU44 CA05 e CA06)", () => {
     beforeEach(() => {
         // 19/11/2026 10:00. Só o Date é falso, para não travar o userEvent.
         vi.useFakeTimers({ toFake: ["Date"] });
-        vi.setSystemTime(new Date(2026, 10, 19, 10, 0));
+        vi.setSystemTime(new Date("2026-11-19T13:00:00Z"));
     });
 
     afterEach(() => {
@@ -536,7 +566,7 @@ describe("BookingFormPage: falha no envio (HU44 CA08)", () => {
     beforeEach(() => {
         // 19/11/2026 10:00. Só o Date é falso, para não travar o userEvent.
         vi.useFakeTimers({ toFake: ["Date"] });
-        vi.setSystemTime(new Date(2026, 10, 19, 10, 0));
+        vi.setSystemTime(new Date("2026-11-19T13:00:00Z"));
     });
 
     afterEach(() => {

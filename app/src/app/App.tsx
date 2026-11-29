@@ -620,6 +620,11 @@ export function App() {
                         key={route}
                         canViewContact={canViewContact}
                         bookingAvailable={canRequestBooking(role)}
+                        scheduleEditorOwnerId={
+                            role === "producer" && !requiresTerms
+                                ? (userId ?? undefined)
+                                : undefined
+                        }
                         experience={query.get("tipo") === "experiencia"}
                         backPath={offerReturnRoute(
                             route,

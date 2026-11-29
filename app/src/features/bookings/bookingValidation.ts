@@ -1,5 +1,9 @@
 import {
-    BOOKING_HOURS,
+    EXPERIENCE_CLOCK,
+    type ExperienceSchedule,
+    type ExperienceSession,
+} from "@/features/offers/experienceSchedule";
+import {
     BOOKING_MESSAGE_MAX,
     MAX_PARTICIPANTS,
     PAYMENT_METHODS,
@@ -19,7 +23,7 @@ type Rule = { isValid: (value: string) => boolean; message: string };
 
 const VALUE_RULES: Partial<Record<BookingField, Rule>> = {
     horario: {
-        isValid: (value) => BOOKING_HOURS.includes(value),
+        isValid: (value) => EXPERIENCE_CLOCK.test(value),
         message: "Escolha um horário da lista",
     },
     participantes: {
@@ -42,22 +46,54 @@ const VALUE_RULES: Partial<Record<BookingField, Rule>> = {
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Lê "YYYY-MM-DD" como data local; devolve null se não for uma data real. */
-function parseLocalDate(value: string): Date | null {
-    const match = DATE_PATTERN.exec(value);
-    if (!match) return null;
-    const year = Number(match[1]);
-    const month = Number(match[2]);
-    const day = Number(match[3]);
-    const date = new Date(year, month - 1, day);
-    const isReal =
-        date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day;
-    return isReal ? date : null;
+function weekdayOf(value: string): number | undefined {
+    if (!DATE_PATTERN.test(value)) return undefined;
+    const date = new Date(value + "T00:00:00Z");
+    if (
+        !Number.isFinite(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== value
+    )
+        return undefined;
+    return date.getUTCDay();
 }
 
-/** Data e horário não podem estar no passado (RN21). Usa o relógio local. */
+const brasiliaClock = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+});
+
+function localDateTime(now: Date) {
+    const { year, month, day, hour, minute } = Object.fromEntries(
+        brasiliaClock
+            .formatToParts(now)
+            .map(({ type, value }) => [type, value]),
+    );
+    return `${year}-${month}-${day}T${hour}:${minute}`;
+}
+
+export function bookingToday(now = new Date()) {
+    return localDateTime(now).slice(0, 10);
+}
+
+export function availableSessions(
+    date: string,
+    agenda?: ExperienceSchedule,
+    sessions?: ExperienceSession[],
+    now = new Date(),
+) {
+    const weekday = weekdayOf(date);
+    if (weekday === undefined || !agenda?.dias.includes(weekday)) return [];
+    const localNow = localDateTime(now);
+    return (sessions ?? []).filter(
+        ({ inicio }) => `${date}T${inicio}` > localNow,
+    );
+}
+
 function validateSchedule(
     values: BookingFormValues,
     now: Date,
@@ -66,27 +102,19 @@ function validateSchedule(
     const data = values.data.trim();
     if (!data) return; // a obrigatoriedade já foi tratada
 
-    const day = parseLocalDate(data);
-    if (!day) {
+    if (weekdayOf(data) === undefined) {
         errors.data = "Informe uma data válida";
         return;
     }
 
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (day.getTime() < today.getTime()) {
+    const localNow = localDateTime(now);
+    if (data < localNow.slice(0, 10)) {
         errors.data = "A data não pode estar no passado";
         return;
     }
 
     if (errors.horario) return; // horário ausente ou inválido já tem erro
-    const hour = Number(values.horario.split(":")[0]);
-    const start = new Date(
-        day.getFullYear(),
-        day.getMonth(),
-        day.getDate(),
-        hour,
-    );
-    if (start.getTime() <= now.getTime()) {
+    if (`${data}T${values.horario}` <= localNow) {
         errors.horario = "Esse horário já passou";
     }
 }

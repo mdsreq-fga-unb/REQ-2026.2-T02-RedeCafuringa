@@ -2579,6 +2579,86 @@
         ]
       }
     },
+    "/api/v1/experiences/{id}/agenda": {
+      "patch": {
+        "description": "Altera os horários para novas solicitações da experiência do produtor autenticado.",
+        "operationId": "experiencesUpdateSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExperienceScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Agenda atualizada"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Exclusivo para: PRODUTOR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Editar horários da experiência",
+        "tags": [
+          "experiences"
+        ]
+      }
+    },
     "/api/v1/experiences": {
       "post": {
         "description": "HU21/RF21 (CA02-CA05, CA07): cadastra uma experiência, atividade ou atrativo do produtor autenticado, que fica vinculada à conta do token (RN09). Exclusivo do perfil PRODUTOR (RN01, RNF08). Textos são simples (sem HTML). As fotos (1 a 10) têm o formato conferido pelos bytes e são regravadas em WebP sem metadados (EXIF/GPS).",
@@ -2638,6 +2718,10 @@
                     "type": "string",
                     "example": "2 horas",
                     "description": "Número inteiro seguido de minutos ou horas"
+                  },
+                  "agenda": {
+                    "type": "string",
+                    "description": "Agenda JSON com dias, inicio e fim"
                   },
                   "exigeSinal": {
                     "type": "boolean",
@@ -5403,6 +5487,68 @@
           "limite"
         ]
       },
+      "UpdateExperienceScheduleDto": {
+        "type": "object",
+        "properties": {
+          "agenda": {
+            "type": "string",
+            "description": "Agenda serializada em JSON com dias, inicio e fim",
+            "example": "{\"dias\":[1,2],\"inicio\":\"08:00\",\"fim\":\"12:00\"}"
+          }
+        },
+        "required": [
+          "agenda"
+        ]
+      },
+      "ExperienceScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "dias": {
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "description": "Dias de 0 (domingo) a 6 (sábado)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "inicio": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "fim": {
+            "type": "string",
+            "example": "12:00"
+          }
+        },
+        "required": [
+          "dias",
+          "inicio",
+          "fim"
+        ]
+      },
+      "ExperienceSessionResponse": {
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "fim": {
+            "type": "string",
+            "example": "09:00"
+          }
+        },
+        "required": [
+          "inicio",
+          "fim"
+        ]
+      },
       "ExperienceResponse": {
         "type": "object",
         "properties": {
@@ -5437,6 +5583,21 @@
           "duracao": {
             "type": "string",
             "example": "2 horas"
+          },
+          "agenda": {
+            "description": "Dias e período no horário de Brasília",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceScheduleResponse"
+              }
+            ]
+          },
+          "sessoes": {
+            "description": "Sessões completas do período configurado",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExperienceSessionResponse"
+            }
           },
           "fotos": {
             "example": [
@@ -5679,33 +5840,7 @@
           "horario": {
             "type": "string",
             "example": "09:00",
-            "enum": [
-              "00:00",
-              "01:00",
-              "02:00",
-              "03:00",
-              "04:00",
-              "05:00",
-              "06:00",
-              "07:00",
-              "08:00",
-              "09:00",
-              "10:00",
-              "11:00",
-              "12:00",
-              "13:00",
-              "14:00",
-              "15:00",
-              "16:00",
-              "17:00",
-              "18:00",
-              "19:00",
-              "20:00",
-              "21:00",
-              "22:00",
-              "23:00"
-            ],
-            "description": "Horário de início, de hora em hora (00:00 a 23:00). Não pode ter começado."
+            "description": "Início de uma sessão da experiência, em HH:MM no horário de Brasília."
           },
           "participantes": {
             "type": "number",

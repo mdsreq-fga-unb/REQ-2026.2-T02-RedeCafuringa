@@ -1,3 +1,4 @@
+import { ExperienceScheduleEditor } from "./ExperienceScheduleEditor";
 import { whatsAppContactUrl } from "@/features/contact";
 import { useEffect, useState } from "react";
 import { BackButton } from "@/components/navigation/BackButton";
@@ -25,6 +26,7 @@ type Props = {
     canViewContact?: boolean;
     /** HU44: quem está vendo pode solicitar pré-reserva (visitante ou consumidor). */
     bookingAvailable?: boolean;
+    scheduleEditorOwnerId?: string;
     backPath?: string;
     onNavigate: (path: string) => void;
 };
@@ -34,6 +36,7 @@ export function ProductOfferDetails({
     experience = false,
     canViewContact = false,
     bookingAvailable = false,
+    scheduleEditorOwnerId,
     backPath = "/produtos",
     onNavigate,
 }: Props) {
@@ -81,33 +84,43 @@ export function ProductOfferDetails({
     if (state.status === "ready" && state.product) {
         const { product, profile } = state;
         return (
-            <OfferDetailsPage
-                offer={productToOffer(product)}
-                contactLoginSubject={
-                    canViewContact
-                        ? undefined
-                        : `${experience ? "experiencia" : "produto"}/${id}`
-                }
-                producerName={product.producerName}
-                producerRoute={
-                    profile && `/produtor/${encodeURIComponent(profile.id)}`
-                }
-                contactUrl={whatsAppContactUrl(
-                    canViewContact ? profile?.telefone : undefined,
-                    product.name,
-                    {
-                        kind: experience ? "experience" : "product",
-                        route: offerDetailsRoute(id, experience),
-                    },
-                )}
-                backPath={backPath}
-                onNavigate={onNavigate}
-                onRequestBooking={
-                    experience && bookingAvailable
-                        ? () => onNavigate(bookingRoute(id))
-                        : undefined
-                }
-            />
+            <>
+                <OfferDetailsPage
+                    offer={productToOffer(product)}
+                    contactLoginSubject={
+                        canViewContact
+                            ? undefined
+                            : `${experience ? "experiencia" : "produto"}/${id}`
+                    }
+                    producerName={product.producerName}
+                    producerRoute={
+                        profile && `/produtor/${encodeURIComponent(profile.id)}`
+                    }
+                    contactUrl={whatsAppContactUrl(
+                        canViewContact ? profile?.telefone : undefined,
+                        product.name,
+                        {
+                            kind: experience ? "experience" : "product",
+                            route: offerDetailsRoute(id, experience),
+                        },
+                    )}
+                    backPath={backPath}
+                    onNavigate={onNavigate}
+                    onRequestBooking={
+                        experience && bookingAvailable
+                            ? () => onNavigate(bookingRoute(id))
+                            : undefined
+                    }
+                />
+                {experience &&
+                    scheduleEditorOwnerId &&
+                    product.producerId === scheduleEditorOwnerId && (
+                        <ExperienceScheduleEditor
+                            key={product.id}
+                            experience={product}
+                        />
+                    )}
+            </>
         );
     }
     return (

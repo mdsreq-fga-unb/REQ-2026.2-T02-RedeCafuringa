@@ -1,3 +1,9 @@
+import { ExperienceScheduleFields } from "./ExperienceScheduleFields";
+import {
+    EMPTY_EXPERIENCE_SCHEDULE,
+    experienceSessions,
+    type ExperienceSchedule,
+} from "./experienceSchedule";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { BackButton } from "@/components/navigation/BackButton";
@@ -21,6 +27,7 @@ import {
 type OfferDraft = ProductDraft & {
     local: string;
     duracao: string;
+    agenda: ExperienceSchedule;
     duracaoUnidade: "minutos" | "horas";
     exigeSinal: boolean;
     formasPagamentoNoDia: PaymentMethod[];
@@ -35,12 +42,27 @@ const initialDraft: OfferDraft = {
     gramas: "",
     local: "",
     duracao: "",
+    agenda: EMPTY_EXPERIENCE_SCHEDULE,
     duracaoUnidade: "horas",
     exigeSinal: true,
     formasPagamentoNoDia: [],
     fotos: [],
     videoUrl: "",
 };
+
+function durationOf(draft: OfferDraft) {
+    const unit =
+        Number(draft.duracao) === 1
+            ? draft.duracaoUnidade === "horas"
+                ? "hora"
+                : "minuto"
+            : draft.duracaoUnidade;
+    return `${Number(draft.duracao)} ${unit}`;
+}
+
+function hasSchedule(agenda: ExperienceSchedule) {
+    return Boolean(agenda.dias.length || agenda.inicio || agenda.fim);
+}
 
 function validate(draft: OfferDraft): Errors {
     const errors: Errors = {};
@@ -80,6 +102,13 @@ function validate(draft: OfferDraft): Errors {
     )
         errors.duracao =
             "Informe a duração com um número inteiro maior que zero";
+    if (
+        experience &&
+        hasSchedule(draft.agenda) &&
+        !experienceSessions(draft.agenda, durationOf(draft)).length
+    )
+        errors.agenda =
+            "Informe os dias e um período que comporte a duração da experiência";
     if (experience && !["minutos", "horas"].includes(draft.duracaoUnidade))
         errors.duracaoUnidade = "Selecione minutos ou horas";
     if (!draft.fotos.length)
@@ -213,9 +242,10 @@ export function ProductRegistrationPage({
                     {
                         ...draft,
                         preco: draft.preco.replace(",", "."),
-                        duracao: experience
-                            ? `${Number(draft.duracao)} ${Number(draft.duracao) === 1 ? (draft.duracaoUnidade === "horas" ? "hora" : "minuto") : draft.duracaoUnidade}`
-                            : draft.duracao,
+                        duracao: durationOf(draft),
+                        ...(hasSchedule(draft.agenda)
+                            ? { agenda: draft.agenda }
+                            : {}),
                     },
                     {
                         idempotencyKey: idempotencyKey.current,
@@ -389,6 +419,14 @@ export function ProductRegistrationPage({
                                 </div>
                                 {errorFor("duracao")}
                                 {errorFor("duracaoUnidade")}
+                                <ExperienceScheduleFields
+                                    value={draft.agenda}
+                                    showConsultationHint
+                                    onChange={(agenda) =>
+                                        update("agenda", agenda)
+                                    }
+                                />
+                                {errorFor("agenda")}
                             </div>
                         </>
                     )}
