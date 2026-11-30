@@ -11,3 +11,7 @@ coverage
 Dockerfile
 .dockerignore
 *.md
+dist-e2e
+playwright-report
+test-results
+e2e
