@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright (testes em navegador real)
+dist-e2e
+playwright-report
+test-results
