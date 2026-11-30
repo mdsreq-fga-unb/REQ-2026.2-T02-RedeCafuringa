@@ -52,61 +52,13 @@ _Como usuário cadastrado, quero autenticar-me na plataforma, para acessar as fu
 
 ---
 
-## 4. Relação com os Requisitos Não Funcionais
-
-**[RNF03 — Prevenção e Recuperação de Erros](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que o usuário receba mensagens claras quando informar credenciais inválidas ou ocorrer alguma falha durante a autenticação, permitindo compreender o problema e tentar novamente.
-
-**[RNF08 — Controle de Acesso por Perfil](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que, após a autenticação, o usuário tenha acesso somente às funcionalidades e informações compatíveis com seu perfil, impedindo a execução de operações não autorizadas.
-
-**[RNF10 — Proteção da Comunicação](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que as credenciais e demais dados transmitidos durante a autenticação sejam protegidos por meio de HTTPS em ambiente de produção.
-
-**[RNF11 — Proteção de Dados Pessoais](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que os dados pessoais associados à conta sejam tratados conforme sua finalidade e não sejam expostos indevidamente durante o processo de autenticação.
-
----
-
-## 5. Relação com as Regras de Negócio
-
-**[RN01 — Perfis e permissões](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina a existência de perfis distintos na plataforma e estabelece que cada usuário deve acessar somente as funcionalidades compatíveis com seu perfil após a autenticação.
-
-**[RN05 — Autenticação e recuperação de acesso](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Estabelece as condições para autenticação e recuperação de acesso às contas cadastradas, orientando a validação das credenciais utilizadas pelo usuário.
-
----
-
-## 6. Relação com as Características de Produto
-
-**[CP1 — Gestão de usuários e perfis](../solucao.md#23-caracteristicas-do-produto)**
-
-A autenticação permite identificar os usuários cadastrados e disponibilizar as funcionalidades correspondentes aos seus perfis, viabilizando a utilização das áreas restritas da plataforma.
-
----
-
-## 7. Relação com os Objetivos Específicos
-
-**[OE1 — Inclusão e acessibilidade digital](../solucao.md#22-objetivos-especificos-oe-do-produto)**
-
-A autenticação permite que os usuários cadastrados acessem os recursos da plataforma de acordo com seu perfil, contribuindo para a utilização dos serviços digitais disponibilizados pela Rede Cafuringa.
-
----
-
-## 8. Protótipo
+## 4. Protótipo
 
 ![Protótipo HU09](../../img/prototipo/HU09.png)
 
 ---
 
-## 9. Atividades Relacionadas
+## 5. Atividades Relacionadas
 
 | ID   | Atividade                                       | Descrição                                                                                   |
 | ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -122,7 +74,7 @@ A autenticação permite que os usuários cadastrados acessem os recursos da pla
 
 ---
 
-## 10. Checklist do Definition of Ready (DoR)
+## 6. Checklist do Definition of Ready (DoR)
 
 Marque os itens conforme a história atender a cada condição.
 
@@ -140,7 +92,7 @@ Marque os itens conforme a história atender a cada condição.
 
 ---
 
-## 11. Checklist do Definition of Done (DoD)
+## 7. Checklist do Definition of Done (DoD)
 
 Marque os itens após a verificação da entrega.
 
