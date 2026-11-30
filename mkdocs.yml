@@ -55,6 +55,7 @@ nav:
 
   - AUP - Iterações:
     - Governança AUP e Evidências: visao/evidencias/marcos_aup.md
+    - Protocolo de usabilidade (RNF01 e RNF02): visao/evidencias/protocolo_usabilidade.md
     - Concepção:
       - Iteração 1: visao/evidencias/iteracao1.md
       - Iteração 2: visao/evidencias/iteracao2.md

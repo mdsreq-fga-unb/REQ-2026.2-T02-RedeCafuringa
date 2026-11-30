@@ -56,6 +56,8 @@ Valores inválidos impedem a inicialização e exibem uma mensagem na tela. Vari
 | Testes e cobertura (com piso por métrica) | `npm run test:coverage` |
 | Acessibilidade WCAG 2.1 AA | `tests/a11y/` — axe nas rotas e verificação de contraste dos tokens de cor |
 | Contrato da API | `npm run api:types`; consulte [Contrato da API](../contrato_api/contratos.md). |
+| Requisitos não funcionais em navegador real (Playwright) | `npm run test:e2e`, em `app/`. Roda o build de produção em modo demonstração no Chrome, no Firefox e, se instalado, no Edge. Cobre RNF12 (fluxos nos navegadores), RNF05 (360 a 1920 px), RNF04 (axe com contraste real), RNF14 (PWA instalável) e RNF06 (carregamento em 1,5 Mbps e 300 ms). Primeira vez: `npx playwright install chromium firefox` (o Edge, no Linux: `sudo npx playwright install msedge`). |
+| Teste de usabilidade (RNF01 e RNF02) | Aplicado com pessoas, conforme o [protocolo de usabilidade](../../evidencias/protocolo_usabilidade.md). |
 
 ### 3.1. Uso de cores
 
