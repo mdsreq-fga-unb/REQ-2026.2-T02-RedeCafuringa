@@ -1826,3 +1826,77 @@ body.sidebar-collapsed-primary.sidebar-collapsed-secondary .md-content {
   background: #e4f4e8;
   border-color: #8abc99;
 }
+
+
+/* ============================================================
+   Backlog — detalhes de HU em pop-up (Cards e Tabela)
+   ============================================================ */
+.hu-dialog:not([open]) { display: none; }
+.hu-dialog[open] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(980px, calc(100vw - 28px));
+  max-width: none;
+  height: min(88dvh, 920px);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+}
+.hu-dialog::backdrop { background: rgba(3, 14, 20, .72); }
+.hu-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--md-default-bg-color);
+}
+.hu-dialog__label { font-size: .85rem; }
+.hu-dialog__actions { display: flex; align-items: center; gap: 12px; }
+.hu-dialog__full {
+  font-size: .72rem;
+  color: var(--md-typeset-a-color);
+  text-decoration: underline;
+}
+.hu-dialog__close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 50%;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 1.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hu-dialog__close:hover, .hu-dialog__close:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+.hu-dialog__body {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 28px 30px;
+  min-height: 0;
+}
+.hu-dialog__body > .md-content__inner { margin: 0; padding: 0; }
+.hu-dialog__body > .md-content__inner::before { display: none; }
+.hu-dialog__body img { max-width: 100%; height: auto; }
+.hu-dialog__message { padding: 10px 0; }
+.hu-catalog > .hu-card { cursor: pointer; }
+@media (max-width: 600px) {
+  .hu-dialog[open] { width: calc(100vw - 16px); height: 94dvh; border-radius: 10px; }
+  .hu-dialog__header { padding: 10px 12px; }
+  .hu-dialog__body { padding: 16px 14px 22px; }
+  .hu-dialog__label { font-size: .75rem; }
+}

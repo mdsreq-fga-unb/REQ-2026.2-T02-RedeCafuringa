@@ -33,6 +33,7 @@ extra_javascript:
   - javascript/extra.js
   - javascript/hu-filters.js
   - javascript/hu-table.js
+  - javascript/hu-modal.js
 
 nav:
   - Início: index.md
