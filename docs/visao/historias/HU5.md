@@ -59,55 +59,7 @@
 
 ---
 
-## 4. Relação com os Requisitos Não Funcionais
-
-**[RNF03 — Prevenção e Recuperação de Erros](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que o administrador receba mensagens claras durante o processo de exclusão, incluindo avisos de confirmação, cancelamento e falhas na operação, evitando ações equivocadas.
-
-**[RNF08 — Controle de Acesso por Perfil](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que somente usuários autenticados com perfil de administrador possam executar a exclusão de contas, impedindo que consumidores e produtores realizem intervenções administrativas.
-
-**[RNF11 — Proteção de Dados Pessoais](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que a exclusão de contas seja realizada de maneira adequada, considerando a proteção dos dados pessoais dos usuários e as finalidades de tratamento estabelecidas pela plataforma.
-
----
-
-## 5. Relação com as Regras de Negócio
-
-**[RN01 — Perfis e permissões](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina que a funcionalidade de exclusão administrativa seja disponibilizada exclusivamente ao perfil de administrador, respeitando as permissões estabelecidas para cada categoria de usuário.
-
-**[RN03 — Gestão administrativa](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Estabelece que intervenções administrativas sobre usuários sejam de responsabilidade exclusiva dos administradores, garantindo que consumidores e produtores não possam excluir contas de terceiros por meio das funcionalidades comuns da plataforma.
-
-**[RN04 — Exclusão administrativa](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina que a exclusão administrativa de usuários ocorra somente quando houver necessidade administrativa ou descumprimento das regras da plataforma, evitando exclusões arbitrárias ou sem justificativa.
-
----
-
-## 6. Relação com as Características de Produto
-
-**[CP1 — Perfis](../solucao.md#23-caracteristicas-do-produto)**
-
-A exclusão administrativa permite que os responsáveis pela Rede Cafuringa realizem o gerenciamento dos perfis cadastrados, mantendo a organização dos usuários da plataforma e possibilitando intervenções quando houver necessidade administrativa ou descumprimento das regras estabelecidas.
-
----
-
-## 7. Relação com os Objetivos Específicos
-
-**[OE2 — Visibilidade e oferta local](../solucao.md#22-objetivos-especificos-oe-do-produto)**
-
-A exclusão administrativa contribui indiretamente para a organização e a confiabilidade das informações disponibilizadas na Rede Cafuringa, permitindo que a administração intervenha em contas que não estejam de acordo com as regras da plataforma. Dessa forma, apoia a manutenção de um ambiente adequado para a divulgação das iniciativas e ofertas locais.
-
----
-
-## 8. Atividades Relacionadas
+## 4. Atividades Relacionadas
 
 | ID | Atividade | Descrição |
 |---|---|---|
@@ -126,7 +78,7 @@ A exclusão administrativa contribui indiretamente para a organização e a conf
 
 ---
 
-## 9. Checklist do Definition of Ready (DoR)
+## 5. Checklist do Definition of Ready (DoR)
 
 Marque os itens conforme a história atender a cada condição.
 
