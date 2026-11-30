@@ -32,6 +32,7 @@ Dessa forma, a Iteração 9 contribui para aproximar consumidores e produtores, 
 
     | HU | Funcionalidade | Descrição |
     |---|---|---|
+    | [HU36](../historias/HU36.md) | Buscar ofertas | Busca por produtos, produtores e experiências no escopo do MVP. |
     | [HU44](../historias/HU44.md) | Solicitar pré-reserva de experiência | Envio de solicitações de pré-reserva para experiências disponíveis. |
     | [HU45](../historias/HU45.md) | Consultar pré-reserva | Visualização das solicitações de pré-reserva realizadas. |
     | [HU46](../historias/HU46.md) | Cancelar pré-reserva | Cancelamento de solicitações de pré-reserva registradas. |
@@ -50,3 +51,7 @@ Dessa forma, a Iteração 9 contribui para aproximar consumidores e produtores, 
 ---
 
 ## Vídeos Comprobatórios
+
+O registro audiovisual a seguir foi disponibilizado como evidência da Iteração 9. A gravação complementa a documentação da etapa; a aprovação individual de cada história de usuário depende das evidências de revisão, testes e aceite correspondentes.
+
+<iframe width="800" height="450" src="https://www.youtube.com/embed/y3h7H6YIyj8" title="Registro audiovisual — Iteração 9" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

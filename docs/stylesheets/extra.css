@@ -1813,3 +1813,16 @@ body.sidebar-collapsed-primary.sidebar-collapsed-secondary .md-content {
 .hu-table__management > div + div { margin-top: .3rem; }
 .hu-table__management strong { margin-right: .2rem; }
 .hu-backlog-guidance { margin: .6rem 0; font-size: .8rem; color: var(--md-default-fg-color--light); }
+
+/* Status concluído — backlog */
+.md-typeset .hu-catalog .hu-status-concluida {
+  color: #7cc99a;
+  background: rgba(124, 201, 154, 0.10);
+  border-color: rgba(124, 201, 154, 0.35);
+}
+
+[data-md-color-scheme="default"] .md-typeset .hu-catalog .hu-status-concluida {
+  color: #246c40;
+  background: #e4f4e8;
+  border-color: #8abc99;
+}

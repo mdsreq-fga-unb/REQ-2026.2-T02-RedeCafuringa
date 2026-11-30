@@ -4,14 +4,13 @@
 
 ## Descrição das Atividades Realizadas
 
-A **Iteração 8** integrou a fase de Construção do AUP e teve como foco o desenvolvimento de funcionalidades voltadas à consulta de experiências, à busca por ofertas e à visualização dos perfis dos produtores cadastrados na Rede Cafuringa.
+A **Iteração 8** integrou a fase de Construção do AUP e teve como foco o desenvolvimento de funcionalidades voltadas à consulta de experiências, e à visualização dos perfis dos produtores cadastrados na Rede Cafuringa.
 
-Nesta etapa, foram trabalhados recursos que facilitam a descoberta do que é oferecido na plataforma e permitem que os usuários conheçam melhor os produtores responsáveis pelos produtos e experiências divulgados. O desenvolvimento contemplou a consulta ao catálogo de experiências, a busca por ofertas disponíveis e a consulta aos perfis dos produtores.
+Nesta etapa, foram trabalhados recursos que facilitam a descoberta do que é oferecido na plataforma e permitem que os usuários conheçam melhor os produtores responsáveis pelos produtos e experiências divulgados. O desenvolvimento contemplou a consulta ao catálogo de experiências, e a consulta aos perfis dos produtores.
 
 As atividades foram organizadas em torno dos seguintes fluxos:
 
 - **Consulta ao catálogo de experiências:** desenvolvimento da funcionalidade que permite aos usuários visualizar as experiências cadastradas na plataforma, conhecendo as atividades oferecidas pelos produtores e comunidades participantes.
-- **Busca por ofertas:** implementação de um mecanismo de busca que facilita a localização de produtos e experiências disponibilizados na Rede Cafuringa, tornando a navegação mais prática e ajudando os usuários a encontrar ofertas de seu interesse.
 - **Consulta ao perfil do produtor:** desenvolvimento da visualização dos perfis dos produtores, permitindo que os usuários acessem informações sobre quem está por trás dos produtos e experiências apresentados na plataforma.
 - **Contato direto com produtores:** desenvolvimento do recurso que permite aos usuários entrar em contato diretamente com os produtores, facilitando a comunicação e reduzindo a dependência de intermediários na interação entre as partes.
 
@@ -32,7 +31,6 @@ Com isso, a plataforma evolui como um ambiente de aproximação entre consumidor
     | HU | Funcionalidade | Descrição |
     |---|---|---|
     | [HU24](../historias/HU24.md) | Consultar catálogo de experiências | Visualização das experiências cadastradas e oferecidas na Rede Cafuringa. |
-    | [HU36](../historias/HU36.md) | Buscar ofertas | Busca por ofertas disponibilizadas na plataforma, facilitando sua localização pelos usuários. |
     | [HU14](../historias/HU14.md) | Consultar perfil de produtor | Acesso às informações dos produtores cadastrados na plataforma. |
     | [HU39](../historias/HU39.md) | Disponibilizar contato direto | Comunicação direta entre usuários e produtores da plataforma. |
 
@@ -43,6 +41,10 @@ Com isso, a plataforma evolui como um ambiente de aproximação entre consumidor
 ??? info "Validação da HU24"
 
     O catálogo de experiências (HU24) foi conferido critério a critério com testes automatizados (E2E do backend e testes do app, incluindo acessibilidade com axe) e com teste manual no ambiente Docker usando a API real, em celular, tablet e computador. O desempenho em conexão limitada (RNF06) foi medido com Lighthouse em 3G. O código está no [PR #78](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/78) e as capturas e commits estão na seção Evidências da [HU24](../historias/HU24.md#evidencias).
+
+### Nota de rastreabilidade da HU36
+
+A [HU36 — Buscar ofertas](../historias/HU36.md) é atribuída à [Iteração 9](iteracao9.md) conforme o cronograma e sua ficha atual. As referências anteriores a ela nesta etapa devem ser tratadas como histórico de planejamento/antecipação de trabalho, não como comprovação de conclusão na Iteração 8.
 
 ### Organização e Atualização
 
