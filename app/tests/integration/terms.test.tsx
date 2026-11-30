@@ -80,7 +80,7 @@ describe("Termos gerais da Rede Cafuringa", () => {
                 name: /Termos de uso da Rede Cafuringa/,
             }),
         ).toBeTruthy();
-        expect(screen.getByText(/Minuta sujeita à validação/)).toBeTruthy();
+        expect(screen.getByText("Versão 1.0")).toBeTruthy();
         expect(screen.queryByRole("checkbox")).toBeNull();
     });
 

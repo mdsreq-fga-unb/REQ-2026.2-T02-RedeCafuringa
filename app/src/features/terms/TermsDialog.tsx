@@ -8,12 +8,6 @@ export function TermsText({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
     return (
         <>
             <p>Versão {TERMS_VERSION}</p>
-            <p>
-                <strong>
-                    Minuta sujeita à validação dos responsáveis pelo projeto
-                    antes da publicação definitiva.
-                </strong>
-            </p>
             {text
                 .trim()
                 .split(/\n\s*\n/)
