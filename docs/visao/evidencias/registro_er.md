@@ -60,6 +60,8 @@ Ao registrar a decisão, atualizar a fonte aplicável de requisitos e relacioná
 
 ## 3. Verificação e Validação por História — Issue #93
 
+As verificações automatizadas, resultados e limitações estão registrados no [Relatório de testes dos RNFs](evidencias_testes_nao_funcionais.md).
+
 Esta seção diferencia **verificação técnica**, **revisão dos requisitos** e **validação com os envolvidos**. Os resultados abaixo são aqueles documentados nos PRs indicados; não representam nova execução de testes nesta revisão documental.
 
 ### Revisão externa de 26/09/2026

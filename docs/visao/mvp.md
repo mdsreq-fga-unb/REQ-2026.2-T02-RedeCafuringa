@@ -73,6 +73,8 @@ A **classificação** vem do IPA. A **ordem de implementação** considera prime
 
 ## 10.3 Requisitos não funcionais transversais do MVP
 
+As verificações automatizadas, resultados e limitações estão registrados no [Relatório de testes dos RNFs](evidencias/evidencias_testes_nao_funcionais.md).
+
 | RNF | Aplicação ao MVP |
 |---|---|
 | [RNF12 — Compatibilidade entre Navegadores](requisitos_software.md#72-requisitos-nao-funcionais) | Aplicável aos fluxos principais, com validação em Chrome, Firefox e Edge. |
