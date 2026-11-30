@@ -275,7 +275,9 @@ h2 {
 
 .button-orange {
     background: var(--orange);
-    color: #fff;
+    /* Texto escuro sobre a laranja da marca: 5,84:1 (WCAG AA, RNF04). O
+       branco do protótipo dava 2,3:1. */
+    color: var(--ink);
 }
 
 .button-green {
@@ -847,7 +849,8 @@ h2 {
 }
 
 .bottom-nav-producer button {
-    color: #ff851b;
+    /* #ff851b dava 2,4:1 sobre o branco (RNF04). */
+    color: var(--orange-text);
     font-weight: 400;
     gap: 6px;
     padding: 8px 0;
@@ -1382,7 +1385,7 @@ h2 {
 .birth-calendar-day:hover:not(:disabled),
 .birth-calendar-day[aria-pressed="true"] {
     background: var(--orange);
-    color: #fff;
+    color: var(--ink);
 }
 
 .birth-calendar-day:disabled {
