@@ -937,7 +937,7 @@ export interface components {
              * @description Versão lida e aceita
              * @enum {string}
              */
-            versaoTermos: "1.0";
+            versaoTermos: "1.1";
         };
         ErrorResponse: {
             /**
@@ -958,7 +958,7 @@ export interface components {
              * @description Versão lida e aceita
              * @enum {string}
              */
-            versaoTermos: "1.0";
+            versaoTermos: "1.1";
             /** @example Maria das Graças */
             nome: string;
             /**
@@ -1059,7 +1059,7 @@ export interface components {
              * @description Versão lida e aceita
              * @enum {string}
              */
-            versaoTermos: "1.0";
+            versaoTermos: "1.1";
             /**
              * @description AAAA-MM-DD. Exige 18 anos ou mais
              * @example 1990-05-10

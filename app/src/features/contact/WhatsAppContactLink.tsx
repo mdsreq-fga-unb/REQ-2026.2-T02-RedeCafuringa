@@ -13,7 +13,7 @@ const label = (
     </>
 );
 
-/** Abre o contato autorizado no WhatsApp, fora da Rede Cafuringa. */
+/** Abre o contato autorizado no WhatsApp, fora da Cafuringa Network. */
 export function WhatsAppContactLink({ url }: { url: string }) {
     return (
         <a

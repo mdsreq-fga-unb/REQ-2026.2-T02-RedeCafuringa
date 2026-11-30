@@ -429,7 +429,7 @@ function SignupSuccessPage({
                     <path d="m5 12 4.5 4.5L19 7" />
                 </svg>
             </div>
-            <h1>Bem-vinda à Rede Cafuringa!</h1>
+            <h1>Bem-vinda à Cafuringa Network!</h1>
             <p className="body-copy">
                 {authenticated
                     ? "Seu perfil e sua trajetória foram registrados. Você já pode explorar a plataforma"

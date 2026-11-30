@@ -88,7 +88,7 @@ export function TermsDialog({ onAccept, onDecline }: Props) {
                 if (!submitting.current) onDecline();
             }}
         >
-            <h2 id={titleId}>Termos de uso da Rede Cafuringa</h2>
+            <h2 id={titleId}>Termos de uso da Cafuringa Network</h2>
             <div
                 ref={reading}
                 className="terms-reading"

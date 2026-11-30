@@ -62,7 +62,7 @@ html.dark-mode .swagger-ui .topbar {
 .swagger-ui .topbar .topbar-wrapper > .link,
 .swagger-ui .topbar .download-url-wrapper { display: none; }
 .swagger-ui .topbar .topbar-wrapper::before {
-  content: 'Rede Cafuringa  ·  Documentação da API';
+  content: 'Cafuringa Network  ·  Documentação da API';
   flex: 1;
   color: var(--nativo-cream);
   font-family: var(--nativo-font-heading);
@@ -208,7 +208,7 @@ html.dark-mode .swagger-ui .info .renderedMarkdown code {
 `;
 
 export const SWAGGER_UI_OPTIONS: SwaggerCustomOptions = {
-  customSiteTitle: 'Rede Cafuringa API · Documentação',
+  customSiteTitle: 'Cafuringa Network API · Documentação',
   customCss: CUSTOM_CSS,
   swaggerOptions: {
     // Abre com os grupos listados e as operações recolhidas: visão geral primeiro.

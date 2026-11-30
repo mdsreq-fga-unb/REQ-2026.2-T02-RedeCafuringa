@@ -6,9 +6,9 @@
  * Markdown simples (o Swagger UI renderiza títulos, listas e tabelas).
  */
 
-export const OPENAPI_TITLE = 'Rede Cafuringa API';
+export const OPENAPI_TITLE = 'Cafuringa Network API';
 
-export const OPENAPI_DESCRIPTION = `API REST da plataforma **Rede Cafuringa**: produtores rurais da Cafuringa divulgam a produção, e consumidores e visitantes descobrem ofertas da região.
+export const OPENAPI_DESCRIPTION = `API REST da plataforma **Cafuringa Network**: produtores rurais da Cafuringa divulgam a produção, e consumidores e visitantes descobrem ofertas da região.
 
 ### Primeiros passos
 

@@ -14,10 +14,10 @@ export function BrandHeader({
             <button
                 className="brand"
                 onClick={onHome}
-                aria-label="Cafuringa, início"
+                aria-label="Cafuringa Network, início"
             >
                 <img className="brand-logo" src="/folha-logo.svg" alt="" />
-                <span>Cafuringa</span>
+                <span>Cafuringa Network</span>
             </button>
             {(showTermsLink || onLogin) && (
                 <div className="topbar-actions">

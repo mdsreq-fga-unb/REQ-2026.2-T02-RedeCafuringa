@@ -486,7 +486,7 @@ export function App() {
             <main className="main-content">
                 {path === "/termos" && (
                     <section className="login-page">
-                        <h1>Termos de uso da Rede Cafuringa</h1>
+                        <h1>Termos de uso da Cafuringa Network</h1>
                         <TermsText />
                         {requiresTerms && (
                             <button

@@ -18,7 +18,7 @@ export const toWhatsAppNumber = (phone) => {
 };
 
 export const createWhatsAppUrl = (number, subject, context) => {
-    let text = `Olá! Encontrei ${subject} na Rede Cafuringa e gostaria de tirar uma dúvida.`;
+    let text = `Olá! Encontrei ${subject} na Cafuringa Network e gostaria de tirar uma dúvida.`;
     if (context) {
         const question = {
             product:
@@ -31,7 +31,7 @@ export const createWhatsAppUrl = (number, subject, context) => {
         const page = new URL(window.location.href);
         page.search = "";
         page.hash = context.route;
-        text = `Olá! Encontrei ${subject} na Rede Cafuringa.\n\n${question}\n\nLink: ${page.href}`;
+        text = `Olá! Encontrei ${subject} na Cafuringa Network.\n\n${question}\n\nLink: ${page.href}`;
     }
     return `https://wa.me/${normalizeWhatsAppNumber(number)}?text=${encodeURIComponent(text)}`;
 };

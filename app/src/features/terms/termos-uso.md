@@ -2,7 +2,7 @@ Vigência: a partir de 30 de novembro de 2026. Responsável: Pedro Augusto Maced
 
 ## 1. Finalidade da plataforma
 
-A Rede Cafuringa aproxima consumidores, visitantes e produtores da Área de Proteção Ambiental (APA) da Cafuringa. A plataforma divulga produtos da agricultura familiar, produção agroecológica, experiências rurais e atrativos turísticos. Seu objetivo é valorizar as comunidades locais, apoiar o turismo rural sustentável e incentivar a preservação ambiental.
+A Cafuringa Network aproxima consumidores, visitantes e produtores da Área de Proteção Ambiental (APA) da Cafuringa. A plataforma divulga produtos da agricultura familiar, produção agroecológica, experiências rurais e atrativos turísticos. Seu objetivo é valorizar as comunidades locais, apoiar o turismo rural sustentável e incentivar a preservação ambiental.
 
 ## 2. Responsável e contato
 
@@ -22,7 +22,7 @@ Mantenha atualizados os preços, a disponibilidade, os horários e as condiçõe
 
 ## 6. Compras, pagamentos e pré-reservas
 
-A plataforma facilita o contato direto. Compras, pagamentos e devoluções são acertados entre as partes. A Rede Cafuringa não intermedeia pagamentos, recebe, guarda ou devolve valores.
+A plataforma facilita o contato direto. Compras, pagamentos e devoluções são acertados entre as partes. A Cafuringa Network não intermedeia pagamentos, recebe, guarda ou devolve valores.
 
 Enviar uma solicitação não confirma a pré-reserva. A pessoa responsável pela experiência analisa o pedido e pode aceitá-lo ou recusá-lo. Acompanhe sua situação na plataforma.
 
@@ -42,7 +42,7 @@ Você também pode pedir a exclusão da sua conta pelo contato da seção 2. O p
 
 O cadastro e a autenticação utilizam dados de identificação e contato, conforme o perfil, como nome, e-mail, CPF, CNPJ quando aplicável e credenciais. A data de nascimento é solicitada no cadastro para verificar a maioridade. A plataforma usa os dados das ofertas, dos pedidos e das respostas para exibir informações e acompanhar as pré-reservas. O registro de aceite associa a conta à versão dos termos e à data e hora da aceitação.
 
-O perfil público pode exibir o nome da iniciativa, categoria, trajetória, atividades, fotos e ofertas divulgadas. CPF, CNPJ, e-mail cadastral e chave Pix permanecem fora do perfil público. O contato via WhatsApp aparece quando a pessoa produtora autoriza expressamente sua divulgação. O WhatsApp é um serviço externo, e a Rede Cafuringa não armazena o conteúdo das conversas.
+O perfil público pode exibir o nome da iniciativa, categoria, trajetória, atividades, fotos e ofertas divulgadas. CPF, CNPJ, e-mail cadastral e chave Pix permanecem fora do perfil público. O contato via WhatsApp aparece quando a pessoa produtora autoriza expressamente sua divulgação. O WhatsApp é um serviço externo, e a Cafuringa Network não armazena o conteúdo das conversas.
 
 Aceitar estes termos estabelece as condições de uso da plataforma. Autorizações opcionais, como divulgar o contato, são solicitadas separadamente e podem ser alteradas no fluxo próprio.
 
