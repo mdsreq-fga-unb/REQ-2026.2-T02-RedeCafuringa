@@ -12,3 +12,19 @@
 | **Iteração 8**<br><span class="schedule-phase">Construção</span> | <!-- REQUISITOS_ITER_AUTO_INICIO --> [HU24](historias/HU24.md), [HU14](historias/HU14.md), [HU39](historias/HU39.md) <!-- REQUISITOS_ITER_AUTO_FIM --> | [Prosseguimento do desenvolvimento previsto para a fase, com integração das funcionalidades, realização de testes e correção de problemas identificados.](evidencias/iteracao8.md) | <span class="schedule-status schedule-status--executed">Executado</span> | 09/11/2026 a 17/11/2026 |
 | **Iteração 9**<br><span class="schedule-phase">Construção</span> | <!-- REQUISITOS_ITER_AUTO_INICIO --> [HU36](historias/HU36.md), [HU44](historias/HU44.md), [HU45](historias/HU45.md), [HU46](historias/HU46.md), [HU47](historias/HU47.md), [HU48](historias/HU48.md), [HU49](historias/HU49.md) <!-- REQUISITOS_ITER_AUTO_FIM --> | [Finalização das HU's, realização de testes e correção de problemas identificados](evidencias/iteracao9.md) | <span class="schedule-status schedule-status--in-progress">Em andamento</span> | 17/11/2026 a 24/11/2026 |
 | **Iteração 10**<br><span class="schedule-phase">Transição</span> | Versão final do aplicativo | [Demonstração do produto, deploy final em ambiente de produção na nuvem, documentação as-built, fechamento e entrega final da versão para a comunidade.](evidencias/iteracao10.md) | <span class="schedule-status schedule-status--planned">Planejado</span> | 24/11/2026 a 01/12/2026 |
+
+## Leitura dos estados e marcos — revisão da Issue #99
+
+A equipe confirmou retrospectivamente que as atividades seguiram o **cronograma atualizado**, com autorizações prévias. A versão datada do planejamento usada nessa confirmação ainda precisa ser identificada para auditar desvios e reprogramações.
+
+As datas e o campo **Situação** do cronograma registram o **planejamento/estado documentado**, não são uma comprovação automática do cumprimento do DoD nem uma atualização calculada pela data atual. A efetiva conclusão ou reprogramação de uma iteração deve ser registrada com decisão verificável.
+
+| Iteração | Observação verificável | Consequência para o acompanhamento |
+|---|---|---|
+| **5** | O [registro da Iteração 5](evidencias/iteracao5.md) distingue período transcorrido de avanço limitado, com aprovação do protótipo pendente à época. | Não converter "Executado" em declaração de que todas as entregas previstas foram aprovadas. |
+| **6** | A [HU01](historias/HU1.md#evidencias) possui contribuições e revisões datadas entre 01/11 e 05/11, depois da janela planejada para a iteração (19/10 a 28/10). | Relacionar a conclusão posterior e sua repercussão no planejamento, sem retroagir as datas dos PRs. |
+| **8 e 9** | A [HU36](historias/HU36.md) está atribuída à Iteração 9; a [Iteração 8](evidencias/iteracao8.md#nota-de-rastreabilidade-da-hu36) conserva nota histórica sobre referências anteriores. | Atribuição vigente e menções históricas têm significados diferentes. |
+| **9** | A janela planejada é de 17/11 a 24/11; o registro apresenta as HUs de busca e pré-reserva, incluindo [HU44–HU49](evidencias/iteracao9.md). | O rótulo anterior "Em andamento" requer revisão pela equipe com base nos PRs e nas pendências reais, e não apenas na data final. |
+| **10 — Transição** | Janela planejada de 24/11 a 01/12. | Evidências de homologação, deploy e aceite final devem ser vinculadas ao [marco de transição](evidencias/marcos_aup.md) antes de declarar encerramento. |
+
+A passagem de Elaboração para Construção e os impedimentos da Iteração 5 estão detalhados nos [marcos do AUP](evidencias/marcos_aup.md#interpretacao-do-marco-de-passagem). Não há justificativa para alterar retroativamente a data do gate sem registro formal.
