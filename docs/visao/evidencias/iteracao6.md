@@ -68,8 +68,18 @@ As HUs planejadas para esta iteração possuem referências visuais em suas fich
 
 ---
 
+### Relato da equipe sobre a validação com o cliente
+
+A reunião intitulada **“Reunião Requisitos 16/10 Grupo ByteLab Validação do MVP”**, incorporada abaixo apesar de estar datada **16/10/2026**, contou com o cliente **Jefferson Sooma**. A equipe informa que **todas as telas do MVP foram apresentadas** e que o cliente fez **apontamentos posteriormente corrigidos**. Na gravação, Jefferson avalia positivamente o material (00:04), concorda em seguir o cronograma (05:25) e discute a validação do protótipo navegável (09:44 em diante). [Abrir vídeo com as referências](https://www.youtube.com/watch?v=Upym_cfxbUQ).
+
+**Decisões identificáveis:** alinhamento para avançar com o trabalho, discussão sobre integração à Cafuringa Store/PagSeguro e preferência por evitar uma plataforma interna completa de pagamentos na primeira versão (discussão a partir de 11:49). Testes de usabilidade com produtores locais foram tratados como atividade futura, não como já executada nessa sessão.
+
+**Limite da comprovação:** apesar do relato de correções, os apontamentos ainda precisam de associação individual a HUs, trechos e commits. Não se deve presumir que a decisão posterior da [HU39 sobre autenticação](../historias/HU39.md) tenha sido revalidada em 16/10. A reunião ocorreu na janela planejada da Iteração 5, embora seu registro esteja arquivado nesta página. Consulte [marcos do AUP](marcos_aup.md) e [registro de ER](registro_er.md).
+
+---
+
 ## Vídeos Comprobatórios
 
-O vídeo abaixo está identificado como registro de validação do protótipo do MVP. Para comprovar validação formal por história, ainda é necessário identificar os participantes, os fluxos avaliados, os resultados e as decisões. O título do vídeo, isoladamente, não comprova aceite de todas as HUs.
+O vídeo abaixo está identificado como registro de validação do protótipo do MVP. A presença do cliente Jefferson Sooma está identificada na reunião de 16/10/2026, arquivada nesta iteração. Para comprovar homologação individual por HU, ainda é necessário identificar as versões, os critérios avaliados, as observações, os resultados e as decisões. O título do vídeo, isoladamente, não comprova aceite de todas as HUs.
 
 <iframe width="800" height="450" src="https://www.youtube.com/embed/Upym_cfxbUQ" title="Vídeo de Validação do Protótipo do MVP" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

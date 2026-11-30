@@ -42,6 +42,14 @@ Dessa forma, a Iteração 9 contribui para aproximar consumidores e produtores, 
 
     O desenvolvimento dessas funcionalidades também contou com a estrutura técnica e as orientações descritas no [Guia do Backend — Estrutura de pastas e TDD](../arquitetura/backend/guia-estrutura-e-tdd.md). As práticas de integração e validação do projeto estão documentadas na [Visão Geral de Engenharia](../arquitetura/engenharia/visao-geral.md).
 
+### Situação documental e dependências da jornada
+
+Conforme confirmação retrospectiva da equipe, o trabalho foi acompanhado pelo cronograma atualizado e os responsáveis conferidos. A tabela anterior relaciona HUs trabalhadas na Iteração 9. O estado vigente de cada uma é mantido no [backlog](../historias_usuario.md) e a comprovação de conclusão depende dos PRs, testes, revisão e eventuais exceções do DoD registrados nas fichas individuais. A existência da funcionalidade, o marcador "Concluído" ou o vídeo disponibilizado nesta página **não substituem**, isoladamente, homologação com o cliente.
+
+A jornada de pré-reserva depende de experiência cadastrada/consultável (HU21/HU24), autenticação (HU09), solicitação (HU44), consulta (HU45) e resposta (HU47); cancelamento (HU46), notificação (HU48) e sinal por Pix (HU49) possuem verificações próprias. Consulte a [jornada do MVP e os RNFs](../mvp.md#104-jornada-do-mvp-e-alcance-das-evidencias) e os respectivos PRs antes de declarar o fluxo ponta a ponta integralmente aceito.
+
+---
+
 ### Organização e Atualização
 
 ??? info "Revisão e Refinamento dos Requisitos"
