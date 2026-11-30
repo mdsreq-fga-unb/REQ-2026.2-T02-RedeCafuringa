@@ -69,6 +69,8 @@ A **classificação** vem do IPA. A **ordem de implementação** considera prime
 | 21º | RF49 | Pagar sinal da pré-reserva por Pix | [HU49 — Pagar sinal da pré-reserva por Pix](historias/HU49.md) | 3 | 4 | 4 | 3 | 3.67 | 2.17 | **Baixa** | [Iteração 9](evidencias/iteracao9.md) |
 <!-- REQUISITOS_MVP_AUTO_FIM -->
 
+**Limites da primeira entrega:** o recorte acima não inclui a funcionalidade específica de disponibilidade e sazonalidade da [HU18](historias/HU18.md). O acesso à página de detalhes previsto na [HU24](historias/HU24.md) também não significa conclusão integral da [HU25](historias/HU25.md), que permanece fora do MVP. Consulte a [delimitação das características do produto](solucao.md#23-caracteristicas-do-produto).
+
 ## 10.3 Requisitos não funcionais transversais do MVP
 
 | RNF | Aplicação ao MVP |

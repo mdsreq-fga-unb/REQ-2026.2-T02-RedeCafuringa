@@ -50,7 +50,9 @@ A [HU36 — Buscar ofertas](../historias/HU36.md) é atribuída à [Iteração 9
 
 ??? info "Revisão e Refinamento dos Requisitos"
 
-    Durante a Iteração 8, não foram identificadas necessidades de alteração nos requisitos definidos para as funcionalidades planejadas. Dessa forma, as histórias de usuário e seus critérios foram mantidos, concentrando-se o trabalho no desenvolvimento dos fluxos previstos.
+    O registro inicial da Iteração 8 não apresentava alterações formais nos requisitos. Entretanto, a revisão posterior identificou uma divergência entre RF39, RN17, CA05 da HU39 e o comportamento implementado no PR #77.
+
+    O [PR #77](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/77) foi integrado em 19/11/2026, após o período previsto desta iteração. A regra de autenticação foi alinhada nos documentos vigentes, com o motivo e as limitações registrados no [histórico de decisão da HU39](../../organizacao_atualizacao/atualizacao.md#registro-de-decisao-da-hu39).
 
 ---
 
