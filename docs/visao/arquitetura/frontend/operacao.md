@@ -146,10 +146,6 @@ npm run pwa:icons
 
 ---
 
-## 7. Fora de escopo (por enquanto)
+## 7. Produção
 
-As seguintes configurações de deploy ainda não foram implementadas:
-
-- Deploy no Cloudflare Pages;
-- Configuração de CORS para produção;
-- Estratégia de rollback.
+O app vai para produção como imagem Docker (nginx), no mesmo domínio da API e atrás do Caddy, usando `/api/v1` na própria origem. Configuração, atualização e reversão estão em [operação e infraestrutura](../backend/operacao.md). O primeiro deploy ainda não foi realizado.

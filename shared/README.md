@@ -18,4 +18,4 @@ A geração não precisa de banco de dados nem sobe servidor (usa o modo `previe
 
 O CI regenera o arquivo e **falha se houver diferença** (`git diff --exit-code`). Mudou um controller ou DTO? Rode o comando acima e commite o `openapi.json` junto.
 
-Versionamento e regras para mudanças que quebram o contrato: [`docs/shared/contratos.md`](../docs/shared/contratos.md).
+Versionamento e regras para mudanças que quebram o contrato: [`docs/visao/arquitetura/contrato_api/contratos.md`](../docs/visao/arquitetura/contrato_api/contratos.md).

@@ -43,21 +43,33 @@ sudo apt-get install -y docker.io docker-compose-plugin age
 
 Opcional para offsite: `oci` CLI configurado com um bucket privado e versionado.
 
+### 2.1. Acesso às imagens (GHCR)
+
+As imagens `ghcr.io/mdsreq-fga-unb/rede-cafuringa-api` e `-app` são publicadas pelo CI para `amd64` e `arm64`. Se os pacotes forem **públicos**, o servidor as baixa sem login. Se forem **privados**, autentique o Docker uma vez com um token que tenha **somente** `read:packages`:
+
+```bash
+sudo docker login ghcr.io -u <usuario-do-github>   # o token é pedido no prompt
+```
+
+O Docker guarda a credencial no servidor. Não coloque o token no `.env` nem na linha de comando.
+
 ---
 
 ## 3. Primeiro deploy
 
 ```bash
-git clone https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa.git
+# O clone fornece o compose, o Caddyfile e os scripts da mesma versão das imagens.
+git clone --branch v1.0.0 https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa.git
 cd REQ-2026.2-T02-RedeCafuringa/backend
 
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
 
-# Edite: APP_DOMAIN, CORS_ORIGINS, APP_PUBLIC_URL, MONGO_ROOT_*, MONGO_APP_*, METRICS_TOKEN,
+# Edite: IMAGE_TAG, APP_DOMAIN, CORS_ORIGINS, APP_PUBLIC_URL, MONGO_ROOT_*, MONGO_APP_*, METRICS_TOKEN,
 # JWT_SECRET, PII_* e SMTP_* (segredos novos: openssl rand -hex 32)
 
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env pull
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env ps
 curl -fsS https://$APP_DOMAIN/api/v1/health/ready
 curl -fsS https://$APP_DOMAIN/ >/dev/null && echo 'app ok'
@@ -87,7 +99,7 @@ A recuperação de senha envia um link de uso único ao e-mail cadastrado. Em pr
 
 | Variável | Exemplo | Observação |
 |---|---|---|
-| `APP_PUBLIC_URL` | `https://rede-cafuringa.pages.dev` | Origem do front, somente HTTPS, sem caminho. O link vai para `<APP_PUBLIC_URL>/#/nova-senha?token=...` (rota por hash do app; o token fica no fragmento, que não chega ao servidor do front). |
+| `APP_PUBLIC_URL` | `https://cafuringa.com.br` | Origem do front (o mesmo `APP_DOMAIN`), somente HTTPS, sem caminho. O link vai para `<APP_PUBLIC_URL>/#/nova-senha?token=...` (rota por hash do app; o token fica no fragmento, que não chega ao servidor do front). |
 | `MAIL_FROM` | `Rede Cafuringa <nao-responda@dominio>` | Remetente autorizado no provedor (SPF/DKIM do domínio). |
 | `SMTP_HOST`, `SMTP_PORT` | `smtp-relay.brevo.com`, `587` | A porta 587 exige STARTTLS; a 465 usa TLS direto. |
 | `SMTP_USER`, `SMTP_PASSWORD` | — | Segredos: mesmo cuidado dos demais (`.env` com permissão `600`). |
@@ -147,19 +159,23 @@ A troca de senha grava `credenciaisAlteradasEm` na conta. A partir daí, todo JW
 
 ## 4. Atualizar e reverter
 
+Cada versão é uma tag git `vX.Y.Z`, que o CI publica como imagem `X.Y.Z`. Antes de atualizar, faça um backup (seção 7) e anote a versão atual.
+
 ```bash
 cd /opt/rede-cafuringa/backend
-git pull --ff-only
+git fetch --tags
+git checkout v<nova-versao>        # compose e Caddyfile da mesma versão
+# Edite deploy/.env: IMAGE_TAG=<nova-versao>
 
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env build api web
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d api web caddy
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env pull
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
 
 curl -fsS https://$APP_DOMAIN/api/v1/health/ready
 ```
 
-**Rollback:** volte o commit (`git checkout <commit-anterior>`) e repita o `build/up`.
+**Rollback:** repita os mesmos passos com a versão anterior (`git checkout` e `IMAGE_TAG`).
 
-Não há registry/versionamento de imagem nesta fase; por isso, o rollback é por commit.
+> **Atenção:** voltar a imagem **não** desfaz mudanças nos dados nem nos índices. Se a versão nova alterou o formato dos dados, avalie restaurar o backup (seção 7).
 
 ---
 

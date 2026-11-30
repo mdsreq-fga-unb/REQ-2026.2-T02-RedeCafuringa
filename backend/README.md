@@ -1,10 +1,10 @@
 # Rede Cafuringa — API
 
 API REST da plataforma Rede Cafuringa, em **NestJS 12 + TypeScript + MongoDB**.
-Decisões técnicas e desafios de implementação estão na [POC](../docs/backend/poc.md).
-Operação, backup e incidentes estão em [operação e infraestrutura](../docs/backend/operacao.md).
+Decisões técnicas e desafios de implementação estão na [POC](../docs/visao/arquitetura/backend/poc.md).
+Operação, backup e incidentes estão em [operação e infraestrutura](../docs/visao/arquitetura/backend/operacao.md).
 
-> **Antes de contribuir, leia o [Guia de estrutura e TDD](../docs/backend/guia-estrutura-e-tdd.md).**
+> **Antes de contribuir, leia o [Guia de estrutura e TDD](../docs/visao/arquitetura/backend/guia-estrutura-e-tdd.md).**
 > O desenvolvimento é orientado a testes: teste primeiro, cobertura mínima de 80% por
 > arquivo nas regras de negócio e CI bloqueando o que não passar.
 
@@ -27,7 +27,7 @@ npm run start:dev
 > `npm run start:dev` ao mesmo tempo (os dois disputam a porta 3000). O compose
 > aplica read-only rootfs, `cap_drop: ALL`, limites de memória/pids, healthchecks
 > e rotação de logs.
-> O guia completo de onboarding/TDD está em [`docs/backend/guia-estrutura-e-tdd.md`](../docs/backend/guia-estrutura-e-tdd.md).
+> O guia completo de onboarding/TDD está em [`docs/visao/arquitetura/backend/guia-estrutura-e-tdd.md`](../docs/visao/arquitetura/backend/guia-estrutura-e-tdd.md).
 
 - API: http://localhost:3000/api/v1
 - Health liveness: http://localhost:3000/api/v1/health/live
@@ -71,6 +71,13 @@ src/
 ├── config/               # validação de env e montagem da URI do Mongo
 ├── common/               # código transversal (validadores, guards, decorators...)
 └── modules/              # um módulo por característica do produto
+    ├── auth/             # login e recuperação de acesso
+    ├── users/            # contas e cadastros
+    ├── producer-profile/ # perfil, trajetória e Pix da produtora
+    ├── products/
+    ├── experiences/
+    ├── bookings/         # pré-reservas e sinal por Pix
+    ├── search/
     ├── health/
     └── metrics/
 test/
@@ -78,18 +85,19 @@ test/
 ├── utils/test-app.ts     # createTestApp(): sobe a API para os e2e
 ├── factories/            # dados de teste válidos (makeCpf, makeCnpj...)
 └── *.e2e-spec.ts         # testes e2e
-../docs/backend/          # POC, guia TDD, operação e segurança (MkDocs)
+../docs/visao/arquitetura/  # documentação de engenharia (MkDocs)
 deploy/                   # compose de produção, Caddy, init do Mongo e backup
 ```
 
-## Deploy (OCI)
+## Deploy (VPS)
 
 ```bash
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
-# preencha domínio, CORS, root/app do Mongo e METRICS_TOKEN
+# preencha todas as variáveis obrigatórias, incluindo IMAGE_TAG (versão no GHCR)
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env config
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env pull
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
 ```
 
 O Compose **falha** se uma variável obrigatória estiver em branco. O Mongo não
@@ -116,6 +124,6 @@ sudo systemctl start cafuringa-backup.service
 ./deploy/backup/restore.sh /var/backups/cafuringa/<arquivo> cafuringa_restore_test
 ```
 
-Detalhes, criptografia `age`, upload OCI e drill mensal: [operação — backup](../docs/backend/operacao.md#7-backup-e-restore).
+Detalhes, criptografia `age`, upload OCI e drill mensal: [operação — backup](../docs/visao/arquitetura/backend/operacao.md#7-backup-e-restore).
 
 > Nunca use `docker compose down -v` em produção: apaga o volume nomeado.

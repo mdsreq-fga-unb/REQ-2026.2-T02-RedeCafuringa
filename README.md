@@ -48,12 +48,12 @@ O código da API (NestJS + MongoDB) fica em [`backend/`](backend/).
 Para rodar, testar, fazer deploy e operar:
 
 - [`backend/README.md`](backend/README.md) — setup, scripts e deploy.
-- [`docs/backend/operacao.md`](docs/backend/operacao.md) — deploy, health, logs, métricas, backup, incidentes.
-- [`docs/backend/seguranca.md`](docs/backend/seguranca.md) — reporte, controles, auditoria e riscos residuais.
-- [`docs/backend/poc.md`](docs/backend/poc.md) e [`docs/backend/guia-estrutura-e-tdd.md`](docs/backend/guia-estrutura-e-tdd.md) — decisões técnicas e TDD.
-- [`app/`](app/README.md) — frontend (PWA); [`docs/frontend/operacao.md`](docs/frontend/operacao.md) — operação, variáveis, imagens e segurança.
-- [`docs/shared/contratos.md`](docs/shared/contratos.md) — contrato OpenAPI entre backend e frontend; [`docs/shared/api.md`](docs/shared/api.md) — link para o Swagger UI com a referência dos endpoints.
-- [`docs/infra/visao-geral.md`](docs/infra/visao-geral.md) — CI/CD, imagens e registro de decisões; [`docs/contribuindo.md`](docs/contribuindo.md) — fluxo de branches e PRs.
+- [`docs/visao/arquitetura/backend/operacao.md`](docs/visao/arquitetura/backend/operacao.md) — deploy, health, logs, métricas, backup, incidentes.
+- [`docs/visao/arquitetura/backend/seguranca.md`](docs/visao/arquitetura/backend/seguranca.md) — reporte, controles, auditoria e riscos residuais.
+- [`docs/visao/arquitetura/backend/poc.md`](docs/visao/arquitetura/backend/poc.md) e [`docs/visao/arquitetura/backend/guia-estrutura-e-tdd.md`](docs/visao/arquitetura/backend/guia-estrutura-e-tdd.md) — decisões técnicas e TDD.
+- [`app/`](app/README.md) — frontend (PWA); [`docs/visao/arquitetura/frontend/operacao.md`](docs/visao/arquitetura/frontend/operacao.md) — operação, variáveis, imagens e segurança.
+- [`docs/visao/arquitetura/contrato_api/contratos.md`](docs/visao/arquitetura/contrato_api/contratos.md) — contrato OpenAPI entre backend e frontend; [`docs/visao/arquitetura/contrato_api/api.md`](docs/visao/arquitetura/contrato_api/api.md) — link para o Swagger UI com a referência dos endpoints.
+- [`docs/visao/arquitetura/engenharia/visao-geral.md`](docs/visao/arquitetura/engenharia/visao-geral.md) — CI/CD, imagens e registro de decisões; [`docs/visao/arquitetura/engenharia/contribuindo.md`](docs/visao/arquitetura/engenharia/contribuindo.md) — fluxo de branches e PRs.
 
 ---
 
