@@ -55,6 +55,7 @@ nav:
 
   - AUP - Iterações:
     - Governança AUP e Evidências: visao/evidencias/marcos_aup.md
+    - Protocolo de usabilidade (RNF01 e RNF02): visao/evidencias/protocolo_usabilidade.md
     - Concepção:
       - Iteração 1: visao/evidencias/iteracao1.md
       - Iteração 2: visao/evidencias/iteracao2.md
@@ -69,7 +70,24 @@ nav:
       - Iteração 9: visao/evidencias/iteracao9.md
     - Transição:
       - Iteração 10: visao/evidencias/iteracao10.md
-      
+
+  - Arquitetura:
+    - Backend:
+      - Prova de Conceito: visao/arquitetura/backend/poc.md
+      - Estrutura de Pastas e TDD: visao/arquitetura/backend/guia-estrutura-e-tdd.md
+      - Pré-reservas e Pix: visao/arquitetura/backend/reservas-e-pix.md
+      - Infraestrutura e Operação: visao/arquitetura/backend/operacao.md
+      - Segurança e Auditoria: visao/arquitetura/backend/seguranca.md
+    - Frontend:
+      - Operação: visao/arquitetura/frontend/operacao.md
+    - Engenharia:
+      - Visão Geral da Infraestrutura: visao/arquitetura/engenharia/visao-geral.md
+      - Como Contribuir: visao/arquitetura/engenharia/contribuindo.md
+      - Padrão de Pull Request: visao/arquitetura/engenharia/pull-requests.md
+    - Contrato da API:
+      - Referência da API (Swagger): visao/arquitetura/contrato_api/api.md
+      - Versionamento e Contrato: visao/arquitetura/contrato_api/contratos.md
+
   - Organização e Atualização:
       - Visão Geral: organizacao_atualizacao/index.md
       - Rastreabilidade: organizacao_atualizacao/rastreabilidade.md

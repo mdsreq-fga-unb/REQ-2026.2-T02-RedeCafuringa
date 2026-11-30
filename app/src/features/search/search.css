@@ -1,5 +1,8 @@
 .search-page .search-form {
     display: grid;
+    /* Sem o minmax, o Firefox dimensiona a coluna pela largura natural do
+       campo de busca e a linha passa da tela em 360 px (RNF05). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: 14px;
 }

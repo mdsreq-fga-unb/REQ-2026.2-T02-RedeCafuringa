@@ -20,7 +20,7 @@ export const API_PREFIX = 'api/v1';
 
 /**
  * Versão do contrato OpenAPI (SemVer), publicada em `info.version` e em
- * shared/openapi.json. Regras de quando subir cada número: docs/shared/contratos.md.
+ * shared/openapi.json. Regras de quando subir cada número: docs/visao/arquitetura/contrato_api/contratos.md.
  */
 export const OPENAPI_VERSION = '0.21.0';
 

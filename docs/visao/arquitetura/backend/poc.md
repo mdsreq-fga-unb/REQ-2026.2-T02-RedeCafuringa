@@ -113,6 +113,9 @@ A foto de perfil do produtor será armazenada diretamente no MongoDB, consideran
 
 ## 4. Arquitetura do backend
 
+!!! note "Situação atual"
+    Esta PoC registra as decisões **iniciais**. No que mudou: o app é servido por nginx no mesmo servidor da API, atrás do Caddy (sem Cloudflare Pages); as fotos ficam no MongoDB e os vídeos são links do YouTube (sem OCI Object Storage para arquivos, que continua opcional só para backup); os módulos atuais são `auth`, `users`, `producer-profile`, `products`, `experiences`, `bookings`, `search`, `health` e `metrics`. O estado vigente está em [operação e infraestrutura](operacao.md) e em [Pré-reservas e Pix](reservas-e-pix.md).
+
 ### 4.1 Visão geral da arquitetura
 
 A aplicação adotará uma arquitetura cliente-servidor, na qual o frontend será responsável pela interface e interação com os usuários, enquanto o backend concentrará as regras de negócio, autenticação, autorização e persistência dos dados.
@@ -121,7 +124,7 @@ A comunicação ocorrerá por meio de requisições HTTPS, utilizando JSON como 
 
 ```text
               PWA React
-          (Cloudflare Pages)
+        (nginx, mesma origem)
                   |
                   | HTTPS / JSON
                   v

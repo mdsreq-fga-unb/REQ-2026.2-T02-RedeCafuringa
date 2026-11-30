@@ -120,9 +120,7 @@ A tabela a seguir registra as principais decisões de infraestrutura, seus motiv
 
 As seguintes atividades ainda não foram implementadas:
 
-- Deploy do frontend e da API em produção, incluindo Cloudflare Pages;
-- Configuração de CORS para produção;
-- Estratégia de rollback;
+- Primeiro deploy em produção (o compose, o CORS e a reversão por versão já estão descritos em [operação e infraestrutura](../backend/operacao.md); falta executar e ensaiar);
 - Testes E2E em navegador no CI;
 - Lighthouse;
 - Detecção automática de breaking changes por meio do `oasdiff`.

@@ -80,3 +80,59 @@ jobs:
         run: |
           npm audit --audit-level=high || \
             echo "::warning::npm audit: vulnerabilidade alta em dependência de desenvolvimento (não vai para o bundle). Ver o log deste passo."
+
+  # Requisitos não funcionais em navegador real (Playwright): RNF12 nos três
+  # navegadores, RNF05 de 360 a 1920 px, RNF04 com contraste real e RNF14.
+  e2e-browsers:
+    name: e2e-browsers (Chrome, Firefox, Edge)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chrome firefox msedge
+
+      - name: Playwright (RNF04, RNF05, RNF12, RNF14 e tarefas do RNF01)
+        run: npx playwright test --grep-invert "RNF06"
+
+  # RNF06: carregamento em 1,5 Mbps e 300 ms, 10 medições por página. O tempo
+  # no runner compartilhado oscila, então o resultado é informativo e não
+  # bloqueia o PR; as medições ficam no log deste passo.
+  e2e-performance:
+    name: e2e-performance (RNF06, informativo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browser
+        run: npx playwright install --with-deps chrome
+
+      - name: Playwright (RNF06)
+        run: npx playwright test e2e/desempenho.spec.ts --project=chrome
