@@ -35,11 +35,21 @@
         card,
         title: normalize(title),
         id: code ? Number(code[1]) : null,
-        status: card.querySelector(".hu-status-execucao")
-          ? "execucao"
-          : card.querySelector(".hu-status-planejada")
-            ? "planejada"
-            : "",
+        status: (() => {
+          const badge = card.querySelector(".hu-card-status .hu-status");
+          const rotulo = normalize(badge?.textContent);
+
+          if (rotulo === "concluido" || rotulo === "concluida") {
+            badge.classList.remove("hu-status-planejada", "hu-status-execucao");
+            badge.classList.add("hu-status-concluida");
+            return "concluida";
+          }
+
+          if (rotulo === "em execucao") return "execucao";
+          if (rotulo === "planejado" || rotulo === "planejada") return "planejada";
+
+          return "";
+        })(),
         priority: normalize(card.querySelector(".hu-status-prioridade")?.textContent),
         mvp: Boolean(card.querySelector(".hu-status-mvp")),
         iteration: card.dataset.iteration || "",

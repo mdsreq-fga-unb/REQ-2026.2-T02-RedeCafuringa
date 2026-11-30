@@ -43,6 +43,20 @@ Uma característica pode contribuir para mais de um objetivo, sendo identificado
 
 
 
+### Alcance da primeira versão (MVP)
+
+As características do produto descrevem a visão de evolução da Rede Cafuringa, mas nem todas as capacidades estão integralmente contempladas na primeira entrega. O [recorte do MVP](mvp.md) é detalhado pelas histórias priorizadas.
+
+| Característica | O que o MVP contempla | Limitação ou evolução posterior |
+|---|---|---|
+| **CP2 — Catálogo e Disponibilidade de Produtos** | Cadastro e consulta de produtos, permitindo que consumidores conheçam as ofertas divulgadas. | A [HU18 — Informar disponibilidade de produto](historias/HU18.md) está fora do MVP. Portanto, não se deve considerar implementado o registro específico de disponibilidade e sazonalidade. A confirmação da oferta pode depender de contato com o produtor. |
+| **CP3 — Atrativos e Experiências Rurais** | A [HU24](historias/HU24.md) contempla o catálogo e a navegação até a experiência selecionada, conforme evidenciado no PR #78. | A [HU25](historias/HU25.md), com critérios próprios para a consulta detalhada, permanece fora do MVP. O acesso à página não comprova automaticamente todos os seus critérios. |
+| **CP5 — Conexão Direta** | A [HU39](historias/HU39.md) contempla o acesso ao WhatsApp para usuários autenticados, quando o responsável autorizou a divulgação do contato. | A negociação ocorre fora da plataforma. Não há garantia de resposta, disponibilidade comercial ou concretização de uma venda. |
+
+**Resultados esperados e limites de comprovação:** a implementação dessas funcionalidades pode apoiar a visibilidade da produção local, a aproximação entre produtores e consumidores e a divulgação das experiências. Entretanto, resultados como aumento de renda, redução de intermediários e preservação ambiental dependem também da adesão dos participantes, da atualização do catálogo e de condições externas ao software. A existência das funcionalidades não constitui, isoladamente, evidência de que esses impactos foram alcançados.
+
+---
+
 ## **2.4 Tecnologias a serem utilizadas**
 
 !!! info "1. Front-end & PWA"

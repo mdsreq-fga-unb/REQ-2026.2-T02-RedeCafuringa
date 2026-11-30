@@ -52,6 +52,24 @@ Essas funcionalidades representam uma etapa importante na construção da Rede C
 
 ---
 
+### Mapeamento dos protótipos da Iteração 6
+
+As HUs planejadas para esta iteração possuem referências visuais em suas fichas. A tabela permite consultar os protótipos sem confundir sua existência com a validação formal de cada história.
+
+| HU | Fluxo representado | Protótipo |
+|---|---|---|
+| [HU01](../historias/HU1.md) | Cadastro de consumidor | [Ver imagem](../../img/prototipo/HU1.png) |
+| [HU02](../historias/HU2.md) | Cadastro de produtor | [Ver imagem](../../img/prototipo/HU2.png) |
+| [HU09](../historias/HU9.md) | Autenticação | [Ver imagem](../../img/prototipo/HU09.png) |
+| [HU12](../historias/HU12.md) | Trajetória do produtor | [Ver imagem](../../img/prototipo/HU12.png) |
+| [HU03](../historias/HU3.md) | Cadastro de administrador | [Ver imagem](../../img/prototipo/HU3.png) |
+| [HU04](../historias/HU4.md) | Consulta administrativa | [Ver imagem](../../img/prototipo/HU4.png) |
+| [HU10](../historias/HU10.md) | Recuperação de acesso | [Ver imagem](../../img/prototipo/HU10.png) |
+
+---
+
 ## Vídeos Comprobatórios
+
+O vídeo abaixo está identificado como registro de validação do protótipo do MVP. Para comprovar validação formal por história, ainda é necessário identificar os participantes, os fluxos avaliados, os resultados e as decisões. O título do vídeo, isoladamente, não comprova aceite de todas as HUs.
 
 <iframe width="800" height="450" src="https://www.youtube.com/embed/Upym_cfxbUQ" title="Vídeo de Validação do Protótipo do MVP" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
