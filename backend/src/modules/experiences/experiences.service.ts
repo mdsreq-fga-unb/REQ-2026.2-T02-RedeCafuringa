@@ -1,4 +1,9 @@
 import {
+  experienceSessions,
+  readSchedule,
+  type ExperienceSchedule,
+} from './domain/schedule.js';
+import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -85,6 +90,7 @@ export class ExperiencesService {
       if (existing) return this.toResponse(existing, producer);
     }
 
+    const agenda = this.validateSchedule(dto.agenda, dto.duracao);
     const processed = await this.gallery.prepare(
       PhotoOwnerType.EXPERIENCIA,
       files,
@@ -104,6 +110,7 @@ export class ExperiencesService {
         valorCentavos: toCentavos(dto.valorPorPessoa),
         local: dto.local,
         duracao: dto.duracao,
+        agenda,
         fotos,
         exigeSinal: dto.exigeSinal ?? true,
         formasPagamentoNoDia: dto.formasPagamentoNoDia ?? [],
@@ -120,6 +127,38 @@ export class ExperiencesService {
       }
       throw error;
     }
+  }
+
+  private validateSchedule(value: unknown, duration: string) {
+    const agenda = readSchedule(value);
+    if (!agenda || !experienceSessions(agenda, duration).length) {
+      throw new BadRequestException(
+        'Informe os dias e um período que comporte a duração da experiência',
+      );
+    }
+    return agenda;
+  }
+
+  async updateSchedule(
+    userId: string,
+    id: string,
+    value: ExperienceSchedule,
+  ): Promise<void> {
+    if (!isObjectIdOrHexString(id))
+      throw new NotFoundException('Experiência não encontrada');
+    const filter = { _id: id, produtor: new Types.ObjectId(userId) };
+    const found = await this.experiences
+      .findOne(filter)
+      .select('duracao')
+      .lean()
+      .exec();
+    if (!found) throw new NotFoundException('Experiência não encontrada');
+    const agenda = this.validateSchedule(value, found.duracao);
+    const result = await this.experiences
+      .updateOne(filter, { $set: { agenda } })
+      .exec();
+    if (!result.matchedCount)
+      throw new NotFoundException('Experiência não encontrada');
   }
 
   /** Experiência visível ao público: disponível e com produtor ativo (CA08). */
@@ -257,6 +296,12 @@ export class ExperiencesService {
       valorPorPessoa: fromCentavos(experience.valorCentavos),
       local: experience.local,
       duracao: experience.duracao,
+      ...(experience.agenda
+        ? {
+            agenda: experience.agenda,
+            sessoes: experienceSessions(experience.agenda, experience.duracao),
+          }
+        : {}),
       fotos: experience.fotos.map((f) =>
         experiencePhotoPath(id, f.id.toString(), f.versao),
       ),

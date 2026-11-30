@@ -172,8 +172,8 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
 
         await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        expect(screen.getByText("Informe o e-mail.")).toBeTruthy();
-        expect(screen.getByText("Informe a senha.")).toBeTruthy();
+        expect(screen.getByText("Informe o e-mail")).toBeTruthy();
+        expect(screen.getByText("Informe a senha")).toBeTruthy();
         expect(login).not.toHaveBeenCalled();
         expect(onSignIn).not.toHaveBeenCalled();
     });
@@ -183,7 +183,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
 
         await fillAndSubmit(user, { email: "maria@", password: "senha123" });
 
-        expect(screen.getByText("E-mail com formato inválido.")).toBeTruthy();
+        expect(screen.getByText("E-mail com formato inválido")).toBeTruthy();
         expect(
             screen.getByLabelText("E-mail").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -242,7 +242,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ registered: true });
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Cadastro concluído. Entre com seu e-mail e sua senha.",
+            "Cadastro concluído. Entre com seu e-mail e sua senha",
         );
     });
 
@@ -283,7 +283,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ recovered: true });
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Senha redefinida. Entre com seu e-mail e a nova senha.",
+            "Senha redefinida. Entre com seu e-mail e a nova senha",
         );
     });
 
@@ -343,7 +343,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ profile: "producer" });
 
         expect(
-            screen.getByText("Entre para divulgar seus produtos e serviços."),
+            screen.getByText("Entre para divulgar seus produtos e serviços"),
         ).toBeTruthy();
     });
 
@@ -351,7 +351,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ profile: "consumer" });
 
         expect(
-            screen.getByText("Entre para acompanhar as novidades."),
+            screen.getByText("Entre para acompanhar as novidades"),
         ).toBeTruthy();
     });
 
@@ -359,12 +359,10 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ fromContact: true, profile: "consumer" });
 
         expect(
-            screen.getByText(
-                "Acesse sua conta para continuar para o WhatsApp.",
-            ),
+            screen.getByText("Acesse sua conta para continuar para o WhatsApp"),
         ).toBeTruthy();
         expect(
-            screen.queryByText("Entre para acompanhar as novidades."),
+            screen.queryByText("Entre para acompanhar as novidades"),
         ).toBeNull();
     });
 });

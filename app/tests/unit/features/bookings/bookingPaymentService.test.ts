@@ -103,7 +103,7 @@ describe("sinal por Pix — chamadas à API", () => {
         );
 
         await expect(confirmDeposit("b1", { client })).rejects.toEqual(
-            new BookingPaymentError("Pré-reserva não encontrada."),
+            new BookingPaymentError("Pré-reserva não encontrada"),
         );
     });
 

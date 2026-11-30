@@ -140,7 +140,7 @@ describe("excluir usuário pelo painel do administrador", () => {
             screen.getByRole("button", { name: "Excluir definitivamente" }),
         );
 
-        expect(screen.getByText("Escolha o motivo da exclusão.")).toBeTruthy();
+        expect(screen.getByText("Escolha o motivo da exclusão")).toBeTruthy();
         expect(deleteCalls()).toHaveLength(0);
         expect(document.activeElement).toBe(
             screen.getByRole("radio", { name: "Inatividade" }),
@@ -167,7 +167,7 @@ describe("excluir usuário pelo painel do administrador", () => {
         );
         expect(
             (await screen.findByText(/excluída com sucesso/)).textContent,
-        ).toBe(`A conta de ${consumer.nome} foi excluída com sucesso.`);
+        ).toBe(`A conta de ${consumer.nome} foi excluída com sucesso`);
         await screen.findByRole("heading", { name: producer.nome });
         expect(
             screen.queryByRole("heading", { name: consumer.nome }),
@@ -190,7 +190,7 @@ describe("excluir usuário pelo painel do administrador", () => {
         );
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Não foi possível excluir: a conta não existe mais ou já foi excluída.",
+            "Não foi possível excluir: a conta não existe mais ou já foi excluída",
         );
         expect(screen.getByRole("alertdialog")).toBeTruthy();
     });
@@ -246,7 +246,7 @@ describe("excluir usuário pelo painel do administrador", () => {
             screen.queryByRole("button", { name: "Excluir conta" }),
         ).toBeNull();
         expect(
-            screen.getByText("Você não pode excluir a sua própria conta."),
+            screen.getByText("Você não pode excluir a sua própria conta"),
         ).toBeTruthy();
     });
 

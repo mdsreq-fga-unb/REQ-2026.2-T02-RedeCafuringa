@@ -52,10 +52,10 @@ const NOT_DONE_ACCEPTED =
 function depositText(deposit: DepositOnCancel, before: boolean): string {
     const value = formatCentavos(deposit.cents);
     if (deposit.result === "devolver")
-        return `A produtora vai devolver o sinal de ${value} por Pix.`;
+        return `A produtora vai devolver o sinal de ${value} por Pix`;
     return before
-        ? `Faltam menos de 72 horas: o sinal de ${value} não será devolvido.`
-        : `O sinal de ${value} ficou com a produtora.`;
+        ? `Faltam menos de 72 horas: o sinal de ${value} não será devolvido`
+        : `O sinal de ${value} ficou com a produtora`;
 }
 
 function Summary({ booking }: { booking: BookingDetail }) {
@@ -181,7 +181,7 @@ export function BookingCancelPage({
                 <div role="alert" className="booking-list-alert">
                     <p>
                         Não foi possível carregar a pré-reserva. Verifique a
-                        conexão e tente novamente.
+                        conexão e tente novamente
                     </p>
                     <ActionButton
                         variant="outline"
@@ -200,7 +200,7 @@ export function BookingCancelPage({
                 <div role="alert" className="booking-list-alert">
                     <p>
                         Sua sessão expirou. Entre novamente para cancelar a
-                        pré-reserva.
+                        pré-reserva
                     </p>
                     <ActionButton
                         variant="orange"
@@ -215,7 +215,7 @@ export function BookingCancelPage({
             {view.kind === "missing" && (
                 <div className="booking-list-empty">
                     <h1>Pré-reserva não encontrada</h1>
-                    <p>Ela não existe ou não está vinculada à sua conta.</p>
+                    <p>Ela não existe ou não está vinculada à sua conta</p>
                     <ActionButton
                         variant="orange"
                         type="button"
@@ -230,7 +230,7 @@ export function BookingCancelPage({
                 <div className="booking-list-empty">
                     <h1>Não é possível cancelar</h1>
                     <p>
-                        {`Só é possível cancelar pré-reservas pendentes ou aceitas. Situação atual: ${bookingStatusLabel(view.booking.status)}.`}
+                        {`Só é possível cancelar pré-reservas pendentes ou aceitas. Situação atual: ${bookingStatusLabel(view.booking.status)}`}
                     </p>
                     <ActionButton
                         variant="outline"
@@ -265,7 +265,7 @@ export function BookingCancelPage({
                     <h2>{view.booking.experience.name}</h2>
                     <Summary booking={view.booking} />
                     <p className="booking-cancel-warning">
-                        {`Sua pré-reserva de ${formatBookingDate(view.booking.date)} será cancelada. A produtora verá a solicitação como cancelada.`}
+                        {`Sua pré-reserva de ${formatBookingDate(view.booking.date)} será cancelada. A produtora verá a solicitação como cancelada`}
                     </p>
                     <DepositPreview booking={view.booking} />
                     {view.failed && (
@@ -303,7 +303,7 @@ export function BookingCancelPage({
                     </div>
                     <h1>Solicitação cancelada</h1>
                     <p>
-                        {`Você cancelou a pré-reserva de ${view.booking.experience.name}.`}
+                        {`Você cancelou a pré-reserva de ${view.booking.experience.name}`}
                     </p>
                     {view.deposit && (
                         <p className="booking-cancel-warning">

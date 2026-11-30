@@ -32,6 +32,7 @@ Dessa forma, a Iteração 9 contribui para aproximar consumidores e produtores, 
 
     | HU | Funcionalidade | Descrição |
     |---|---|---|
+    | [HU36](../historias/HU36.md) | Buscar ofertas | Busca por produtos, produtores e experiências no escopo do MVP. |
     | [HU44](../historias/HU44.md) | Solicitar pré-reserva de experiência | Envio de solicitações de pré-reserva para experiências disponíveis. |
     | [HU45](../historias/HU45.md) | Consultar pré-reserva | Visualização das solicitações de pré-reserva realizadas. |
     | [HU46](../historias/HU46.md) | Cancelar pré-reserva | Cancelamento de solicitações de pré-reserva registradas. |
@@ -40,6 +41,14 @@ Dessa forma, a Iteração 9 contribui para aproximar consumidores e produtores, 
     | [HU49](../historias/HU49.md) | Pagar sinal da pré-reserva por Pix | Sinal de 50% pago por Pix diretamente ao produtor, com aviso do comprovante, confirmação e devolução no cancelamento. |
 
     O desenvolvimento dessas funcionalidades também contou com a estrutura técnica e as orientações descritas no [Guia do Backend — Estrutura de pastas e TDD](../arquitetura/backend/guia-estrutura-e-tdd.md). As práticas de integração e validação do projeto estão documentadas na [Visão Geral de Engenharia](../arquitetura/engenharia/visao-geral.md).
+
+### Situação documental e dependências da jornada
+
+Conforme confirmação retrospectiva da equipe, o trabalho foi acompanhado pelo cronograma atualizado e os responsáveis conferidos. A tabela anterior relaciona HUs trabalhadas na Iteração 9. O estado vigente de cada uma é mantido no [backlog](../historias_usuario.md) e a comprovação de conclusão depende dos PRs, testes, revisão e eventuais exceções do DoD registrados nas fichas individuais. A existência da funcionalidade, o marcador "Concluído" ou o vídeo disponibilizado nesta página **não substituem**, isoladamente, homologação com o cliente.
+
+A jornada de pré-reserva depende de experiência cadastrada/consultável (HU21/HU24), autenticação (HU09), solicitação (HU44), consulta (HU45) e resposta (HU47); cancelamento (HU46), notificação (HU48) e sinal por Pix (HU49) possuem verificações próprias. Consulte a [jornada do MVP e os RNFs](../mvp.md#104-jornada-do-mvp-e-alcance-das-evidencias) e os respectivos PRs antes de declarar o fluxo ponta a ponta integralmente aceito.
+
+---
 
 ### Organização e Atualização
 
@@ -50,3 +59,7 @@ Dessa forma, a Iteração 9 contribui para aproximar consumidores e produtores, 
 ---
 
 ## Vídeos Comprobatórios
+
+O registro audiovisual a seguir foi disponibilizado como evidência da Iteração 9. A gravação complementa a documentação da etapa; a aprovação individual de cada história de usuário depende das evidências de revisão, testes e aceite correspondentes.
+
+<iframe width="800" height="450" src="https://www.youtube.com/embed/y3h7H6YIyj8" title="Registro audiovisual — Iteração 9" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

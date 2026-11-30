@@ -13,6 +13,7 @@ const base = {
   valorPorPessoa: '45',
   local: 'Sítio Boa Vista',
   duracao: '2 horas',
+  agenda: '{"dias":[1],"inicio":"08:00","fim":"12:00"}',
 };
 
 async function check(extra: Record<string, unknown>) {

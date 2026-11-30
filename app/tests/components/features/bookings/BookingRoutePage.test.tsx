@@ -65,7 +65,7 @@ describe("BookingRoutePage (HU44 CA01 e CA07)", () => {
     it("avisa que a experiência não está disponível (CA07)", async () => {
         renderRoute(vi.fn().mockResolvedValue(null));
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Esta experiência não está disponível para pré-reserva.",
+            "Esta experiência não está disponível para pré-reserva",
         );
         expect(
             screen.queryByRole("heading", { name: "Planeje seu encontro" }),
@@ -82,7 +82,7 @@ describe("BookingRoutePage (HU44 CA01 e CA07)", () => {
     it("avisa quando não consegue carregar a experiência", async () => {
         renderRoute(vi.fn().mockRejectedValue(new Error("falhou")));
         const message =
-            "Não foi possível carregar a experiência. Tente novamente.";
+            "Não foi possível carregar a experiência. Tente novamente";
         expect((await screen.findByRole("alert")).textContent).toBe(message);
         expect(
             screen.getByRole("button", { name: "Tentar novamente" }),

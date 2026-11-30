@@ -36,7 +36,7 @@ describe("HU36 — validateSearchTerm (CA02, CA08)", () => {
                 expect(validateSearchTerm(valor)).toEqual({
                     ok: false,
                     reason: "VAZIO",
-                    message: "Informe o que você quer buscar.",
+                    message: "Informe o que você quer buscar",
                 });
             },
         );
@@ -46,7 +46,7 @@ describe("HU36 — validateSearchTerm (CA02, CA08)", () => {
             expect(validateSearchTerm(" a ")).toEqual({
                 ok: false,
                 reason: "CURTO",
-                message: "Digite pelo menos 2 caracteres para buscar.",
+                message: "Digite pelo menos 2 caracteres para buscar",
             });
         });
 
@@ -56,7 +56,7 @@ describe("HU36 — validateSearchTerm (CA02, CA08)", () => {
             ).toEqual({
                 ok: false,
                 reason: "LONGO",
-                message: "A busca deve ter no máximo 100 caracteres.",
+                message: "A busca deve ter no máximo 100 caracteres",
             });
         });
 
@@ -67,7 +67,7 @@ describe("HU36 — validateSearchTerm (CA02, CA08)", () => {
                     ok: false,
                     reason: "CARACTERES",
                     message:
-                        "Use apenas letras, números e pontuação simples. Remova símbolos especiais e tente de novo.",
+                        "Use apenas letras, números e pontuação simples. Remova símbolos especiais e tente de novo",
                 });
             },
         );

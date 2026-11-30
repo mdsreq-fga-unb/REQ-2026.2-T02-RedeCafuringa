@@ -1,7 +1,30 @@
 import { PaymentMethod } from '../../bookings/domain/booking.js';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ProductProducerResponse } from '../../products/dto/product.response.js';
 import { ExperienceCategory } from '../domain/experience.js';
+
+class ExperienceScheduleResponse {
+  @ApiProperty({
+    type: [Number],
+    example: [1, 2, 3, 4, 5],
+    description: 'Dias de 0 (domingo) a 6 (sábado)',
+  })
+  dias: number[];
+
+  @ApiProperty({ example: '08:00' })
+  inicio: string;
+
+  @ApiProperty({ example: '12:00' })
+  fim: string;
+}
+
+class ExperienceSessionResponse {
+  @ApiProperty({ example: '08:00' })
+  inicio: string;
+
+  @ApiProperty({ example: '09:00' })
+  fim: string;
+}
 
 /** Experiência como apresentada ao produtor e ao público (HU21). */
 export class ExperienceResponse {
@@ -30,6 +53,18 @@ export class ExperienceResponse {
 
   @ApiProperty({ example: '2 horas' })
   duracao: string;
+
+  @ApiPropertyOptional({
+    type: ExperienceScheduleResponse,
+    description: 'Dias e período no horário de Brasília',
+  })
+  agenda?: ExperienceScheduleResponse;
+
+  @ApiPropertyOptional({
+    type: [ExperienceSessionResponse],
+    description: 'Sessões completas do período configurado',
+  })
+  sessoes?: ExperienceSessionResponse[];
 
   @ApiProperty({
     type: [String],

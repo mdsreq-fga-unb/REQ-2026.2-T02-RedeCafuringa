@@ -54,6 +54,9 @@ export class Experience {
   @Prop({ required: true })
   duracao: string;
 
+  @Prop({ type: { _id: false, dias: [Number], inicio: String, fim: String } })
+  agenda?: import('../domain/schedule.js').ExperienceSchedule;
+
   @Prop({ type: [ExperiencePhotoRefSchema], required: true })
   fotos: ExperiencePhotoRef[];
 

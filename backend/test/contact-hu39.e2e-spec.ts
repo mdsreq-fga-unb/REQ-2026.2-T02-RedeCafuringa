@@ -22,6 +22,7 @@ const experience = {
   valorPorPessoa: '45',
   local: 'Sítio Boa Vista, Núcleo Rural Cafuringa',
   duracao: '2 horas',
+  agenda: JSON.stringify({ dias: [1], inicio: '08:00', fim: '18:00' }),
 };
 
 /**

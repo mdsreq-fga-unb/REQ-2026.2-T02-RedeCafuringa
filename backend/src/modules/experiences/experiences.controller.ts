@@ -8,6 +8,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Patch,
   Query,
   Res,
   StreamableFile,
@@ -21,6 +22,7 @@ import {
   ApiForbiddenResponse,
   ApiHeader,
   ApiNotFoundResponse,
+  ApiNoContentResponse,
   ApiNotModifiedResponse,
   ApiOkResponse,
   ApiOperation,
@@ -57,6 +59,7 @@ import {
   ExperienceListResponse,
   ExperienceResponse,
 } from './dto/experience.response.js';
+import { UpdateExperienceScheduleDto } from './dto/update-experience-schedule.dto.js';
 import { ListExperiencesQuery } from './dto/list-experiences.query.js';
 import { ExperiencesService } from './experiences.service.js';
 
@@ -71,6 +74,28 @@ const MB = 1024 * 1024;
 @Controller('experiences')
 export class ExperiencesController {
   constructor(private readonly experiences: ExperiencesService) {}
+
+  @Roles(Role.PRODUTOR)
+  @Patch(':id/agenda')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({
+    summary: 'Editar horários da experiência',
+    description:
+      'Altera os horários para novas solicitações da experiência do produtor autenticado.',
+  })
+  @ApiNoContentResponse({ description: 'Agenda atualizada' })
+  @ApiBadRequestResponse({ type: ErrorResponse })
+  @ApiUnauthorizedResponse({ type: ErrorResponse })
+  @ApiForbiddenResponse({ type: ErrorResponse })
+  @ApiNotFoundResponse({ type: ErrorResponse })
+  updateSchedule(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateExperienceScheduleDto,
+  ): Promise<void> {
+    return this.experiences.updateSchedule(user.id, id, dto.agenda);
+  }
 
   @Roles(Role.PRODUTOR)
   @Post()
@@ -110,6 +135,10 @@ export class ExperiencesController {
           type: 'string',
           example: '2 horas',
           description: 'Número inteiro seguido de minutos ou horas',
+        },
+        agenda: {
+          type: 'string',
+          description: 'Agenda JSON com dias, inicio e fim',
         },
         exigeSinal: {
           type: 'boolean',

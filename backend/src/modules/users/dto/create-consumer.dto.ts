@@ -1,3 +1,4 @@
+import { AcceptTermsDto } from './accept-terms.dto.js';
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
@@ -20,7 +21,7 @@ import {
  * formulário do protótipo); a data de nascimento segue obrigatória porque é
  * ela que afere a maioridade (RNF15).
  */
-export class CreateConsumerDto {
+export class CreateConsumerDto extends AcceptTermsDto {
   @ApiProperty({ example: 'Maria das Graças' })
   @IsString({ message: 'Nome deve ser um texto' })
   @IsNotEmpty({ message: 'Nome é obrigatório' })

@@ -59,51 +59,7 @@
 
 ---
 
-## 4. Relação com os Requisitos Não Funcionais
-
-**[RNF03 — Prevenção e Recuperação de Erros](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que o administrador receba mensagens claras durante o processo de atualização, incluindo orientações sobre dados inválidos e falhas no salvamento, permitindo identificar e corrigir problemas sem comprometer a operação.
-
-**[RNF07 — Resiliência à Perda de Conexão](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Contribui para que os dados preenchidos durante a atualização não sejam automaticamente apagados em caso de perda de conexão, permitindo que o administrador recupere as informações inseridas e tente concluir a operação novamente.
-
-**[RNF08 — Controle de Acesso por Perfil](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Contribui para que as funcionalidades sejam protegidas conforme as permissões dos perfis. Na atualização das informações institucionais, o acesso deve ser restrito ao administrador, impedindo que consumidores e produtores executem essa operação.
-
----
-
-## 5. Relação com as Regras de Negócio
-
-**[RN03 — Gestão administrativa](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Estabelece que consultas e intervenções administrativas sobre informações institucionais sejam realizadas exclusivamente por administradores, garantindo que a atualização dos conteúdos oficiais seja restrita aos usuários autorizados.
-
-**[RN13 — Informações institucionais e regionais](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina a disponibilização de informações institucionais e regionais na plataforma. A atualização desses conteúdos permite manter as informações sobre a Rede Cafuringa e a região corretas e atualizadas para consulta dos usuários.
-
----
-
-## 6. Relação com as Características de Produto
-
-**[CP3 — Divulgação e acesso à oferta local](../solucao.md#23-caracteristicas-do-produto)**
-
-A atualização das informações institucionais contribui para manter os conteúdos sobre a Rede Cafuringa e seu contexto regional corretos e atualizados, fortalecendo a comunicação da plataforma e apoiando a divulgação das iniciativas locais.
-
----
-
-## 7. Relação com os Objetivos Específicos
-
-**[OE2 — Visibilidade e oferta local](../solucao.md#22-objetivos-especificos-oe-do-produto)**
-
-A atualização das informações institucionais contribui para manter a apresentação da Rede Cafuringa e de seu contexto regional adequada e confiável. Dessa forma, a plataforma fortalece sua comunicação e oferece informações atualizadas aos consumidores, visitantes e demais interessados na oferta local.
-
----
-
-## 8. Atividades Relacionadas
+## 4. Atividades Relacionadas
 
 | ID | Atividade | Descrição |
 |---|---|---|
@@ -122,7 +78,7 @@ A atualização das informações institucionais contribui para manter a apresen
 
 ---
 
-## 9. Checklist do Definition of Ready (DoR)
+## 5. Checklist do Definition of Ready (DoR)
 
 Marque os itens conforme a história atender a cada condição.
 

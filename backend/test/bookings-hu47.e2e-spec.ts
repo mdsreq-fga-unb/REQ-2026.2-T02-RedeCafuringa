@@ -86,6 +86,7 @@ describe('HU47/RF47 — Responder pré-reserva de experiência (e2e)', () => {
       valorCentavos: 4550,
       local: 'Sítio Boa Vista',
       duracao: '2 horas',
+      agenda: { dias: [0, 1, 2, 3, 4, 5, 6], inicio: '09:00', fim: '23:00' },
       fotos: [],
     });
     return experience._id.toHexString();

@@ -16,13 +16,13 @@ describe("validateRecoveryRequest — HU10 CA02 e CA06", () => {
 
     it("exige o e-mail", () => {
         expect(validateRecoveryRequest({ email: "   " })).toEqual({
-            email: "Informe o e-mail.",
+            email: "Informe o e-mail",
         });
     });
 
     it("rejeita e-mail com formato inválido", () => {
         expect(validateRecoveryRequest({ email: "ana@" })).toEqual({
-            email: "E-mail com formato inválido.",
+            email: "E-mail com formato inválido",
         });
     });
 });

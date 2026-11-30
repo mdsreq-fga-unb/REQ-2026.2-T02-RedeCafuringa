@@ -45,6 +45,11 @@ describe('Pré-reserva sem sinal e pagamento no dia (e2e)', () => {
       valorPorPessoa: '45.5',
       local: 'Sítio',
       duracao: '2 horas',
+      agenda: JSON.stringify({
+        dias: [0, 1, 2, 3, 4, 5, 6],
+        inicio: '09:00',
+        fim: '23:00',
+      }),
       ...fields,
     }))
       req = req.field(name, value);

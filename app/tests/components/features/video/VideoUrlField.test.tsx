@@ -134,7 +134,7 @@ describe("VideoUrlField — link do vídeo no cadastro", () => {
 
 describe("VideoUrlField — descrição do motivo do vídeo", () => {
     const DESCRIPTION =
-        "Mostre seu produto em vídeo: como é feito, a colheita ou o preparo. O vídeo aparece na página do produto.";
+        "Mostre seu produto em vídeo: como é feito, a colheita ou o preparo. O vídeo aparece na página do produto";
 
     it("mostra a descrição antes da dica e associa as duas ao campo", () => {
         render(

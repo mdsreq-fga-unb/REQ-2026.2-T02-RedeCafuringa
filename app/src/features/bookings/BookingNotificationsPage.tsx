@@ -20,7 +20,7 @@ function UpdateList({
     updates: BookingUpdate[];
     onNavigate: (path: string) => void;
 }) {
-    if (!updates.length) return <p>Nenhuma atualização de pré-reserva.</p>;
+    if (!updates.length) return <p>Nenhuma atualização de pré-reserva</p>;
     const role =
         localStorage.getItem("cafuringa-role") === "producer"
             ? "producer"
@@ -30,7 +30,7 @@ function UpdateList({
         <>
             {updates.some((item) => item.nova) && (
                 <p className="booking-notice" role="status">
-                    Você tem novas atualizações de suas reservas.
+                    Você tem novas atualizações de suas reservas
                 </p>
             )}
             <ul className="booking-updates">
@@ -136,7 +136,7 @@ export function BookingNotificationsPage({
             ) : state === "error" ? (
                 <>
                     <p className="booking-notification-error" role="alert">
-                        Não foi possível carregar as notificações.
+                        Não foi possível carregar as notificações
                     </p>
                     <ActionButton
                         type="button"
@@ -152,7 +152,7 @@ export function BookingNotificationsPage({
             ) : state === "session" ? (
                 <p role="alert">
                     Sua sessão expirou. Entre novamente para consultar as
-                    notificações.
+                    notificações
                 </p>
             ) : (
                 <UpdateList updates={updates} onNavigate={onNavigate} />

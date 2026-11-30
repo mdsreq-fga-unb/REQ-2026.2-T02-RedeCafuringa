@@ -5,20 +5,20 @@ const apiError = (status: number) =>
     Object.assign(new Error(`HTTP ${status}`), { status });
 
 const SEND_FAILED =
-    "Não foi possível enviar a pré-reserva. Seus dados foram mantidos, tente novamente.";
+    "Não foi possível enviar a pré-reserva. Seus dados foram mantidos, tente novamente";
 
 describe("describeBookingError (HU44 CA08)", () => {
     it.each([
-        [400, "Confira os dados da pré-reserva e tente novamente."],
+        [400, "Confira os dados da pré-reserva e tente novamente"],
         [
             401,
-            "Sua sessão expirou. Entre novamente para solicitar a pré-reserva.",
+            "Sua sessão expirou. Entre novamente para solicitar a pré-reserva",
         ],
-        [403, "Seu perfil não pode solicitar pré-reservas."],
-        [404, "Esta experiência não está mais disponível para pré-reserva."],
+        [403, "Seu perfil não pode solicitar pré-reservas"],
+        [404, "Esta experiência não está mais disponível para pré-reserva"],
         [
             429,
-            "Muitas tentativas seguidas. Aguarde um instante e tente de novo.",
+            "Muitas tentativas seguidas. Aguarde um instante e tente de novo",
         ],
     ])("explica a falha %i", (status, message) => {
         expect(describeBookingError(apiError(status))).toBe(message);

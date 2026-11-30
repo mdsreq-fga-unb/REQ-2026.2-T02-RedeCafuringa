@@ -28,7 +28,7 @@ type DemoGroup = {
 const groups: DemoGroup[] = [
     {
         title: "Visitante",
-        description: "Catálogo, busca e detalhes públicos.",
+        description: "Catálogo, busca e detalhes públicos",
         role: null,
         screens: [
             { label: "Explorar", path: "/explorar" },
@@ -46,7 +46,7 @@ const groups: DemoGroup[] = [
     },
     {
         title: "Consumidora",
-        description: "Cadastro, conta e solicitação de pré-reserva.",
+        description: "Cadastro, conta e solicitação de pré-reserva",
         role: "consumer",
         email: "ana@exemplo.com",
         entry: { label: "Entrar como consumidora de teste", path: "/conta" },
@@ -63,7 +63,7 @@ const groups: DemoGroup[] = [
     },
     {
         title: "Produtora",
-        description: "Perfil, ofertas e resposta às pré-reservas.",
+        description: "Perfil, ofertas e resposta às pré-reservas",
         role: "producer",
         email: "produtor@exemplo.com",
         entry: { label: "Entrar como produtora de teste", path: "/conta" },
@@ -101,8 +101,7 @@ const groups: DemoGroup[] = [
     },
     {
         title: "Administradora",
-        description:
-            "Acesso, gestão de usuárias e cadastro de administradoras.",
+        description: "Acesso, gestão de usuárias e cadastro de administradoras",
         role: "admin",
         email: "admin@exemplo.com",
         entry: {
@@ -173,7 +172,7 @@ export function DemoNavigation({
                 onSignIn(auth);
             } catch {
                 setError(
-                    "Não foi possível iniciar a sessão de teste. Tente novamente.",
+                    "Não foi possível iniciar a sessão de teste. Tente novamente",
                 );
                 return;
             } finally {
@@ -262,8 +261,7 @@ export function DemoNavigation({
                     <details className="demo-tools">
                         <summary>Gerenciar dados de teste</summary>
                         <p>
-                            As alterações afetam os dados locais deste
-                            navegador.
+                            As alterações afetam os dados locais deste navegador
                         </p>
                         <div className="demo-tool-actions">
                             <button

@@ -52,7 +52,7 @@ export function CatalogPage({
                 </p>
                 <h1>Catálogo do perfil</h1>
                 <p className="catalog-intro">
-                    Produtos e experiências com a identidade de quem produz.
+                    Produtos e experiências com a identidade de quem produz
                 </p>
                 <p className="catalog-count">
                     {available.length}{" "}
@@ -87,12 +87,12 @@ export function CatalogPage({
                     <p role="status">Carregando ofertas…</p>
                 )}
                 {products.status === "error" && (
-                    <p role="status">Não foi possível atualizar os produtos.</p>
+                    <p role="status">Não foi possível atualizar os produtos</p>
                 )}
                 {!available.length && products.status === "ready" && (
                     <p role="status">
                         Você ainda não tem ofertas publicadas. Adicione sua
-                        primeira oferta.
+                        primeira oferta
                     </p>
                 )}
                 <OfferCards offers={available} onNavigate={onNavigate} />

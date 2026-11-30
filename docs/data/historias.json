@@ -1375,7 +1375,7 @@
   {
     "id": 39,
     "titulo": "Disponibilizar contato direto",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Alta",
     "mvp": true,
     "iteracao": 8,
@@ -1412,7 +1412,7 @@
       "HU02",
       "HU14"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   },
   {
@@ -1539,7 +1539,7 @@
   {
     "id": 44,
     "titulo": "Solicitar pré-reserva de experiência",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Média",
     "mvp": true,
     "iteracao": 9,
@@ -1578,13 +1578,13 @@
       "HU21",
       "HU24"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   },
   {
     "id": 45,
     "titulo": "Consultar pré-reserva",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Alta",
     "mvp": true,
     "iteracao": 9,
@@ -1619,13 +1619,13 @@
     "dependencias": [
       "HU44"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   },
   {
     "id": 46,
     "titulo": "Cancelar pré-reserva",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Alta",
     "mvp": true,
     "iteracao": 9,
@@ -1663,13 +1663,13 @@
       "HU44",
       "HU45"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   },
   {
     "id": 47,
     "titulo": "Responder pré-reserva de experiência",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Média",
     "mvp": true,
     "iteracao": 9,
@@ -1707,13 +1707,13 @@
       "HU02",
       "HU44"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   },
   {
     "id": 48,
     "titulo": "Notificar alteração de pré-reserva",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Média",
     "mvp": true,
     "iteracao": 9,
@@ -1749,13 +1749,13 @@
       "HU44",
       "HU47"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   },
   {
     "id": 49,
     "titulo": "Pagar sinal da pré-reserva por Pix",
-    "situacao": "Em execução",
+    "situacao": "Concluído",
     "prioridade": "Baixa",
     "mvp": true,
     "iteracao": 9,
@@ -1796,7 +1796,7 @@
       "HU21",
       "HU47"
     ],
-    "responsavel": null,
+    "responsavel": "Pedro Luiz, Lucas Gabriel, Pedro Augusto e Ítalo Alves",
     "revisor": "Equipe ByteLab"
   }
 ]

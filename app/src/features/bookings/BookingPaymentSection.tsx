@@ -24,7 +24,7 @@ const CANCELLATION_RULES = [
 ];
 
 const ACTION_FAILED =
-    "Não foi possível registrar agora. Verifique a conexão e tente novamente.";
+    "Não foi possível registrar agora. Verifique a conexão e tente novamente";
 
 type Action = () => Promise<void>;
 
@@ -54,11 +54,11 @@ const deadlineOf = (payment: BookingPayment) =>
 function consumerStatusText(payment: BookingPayment): string {
     switch (payment.status) {
         case "expirado":
-            return `O prazo para pagar o sinal terminou em ${deadlineOf(payment)}. A vaga foi liberada.`;
+            return `O prazo para pagar o sinal terminou em ${deadlineOf(payment)}. A vaga foi liberada`;
         case "comprovante-enviado":
-            return "Comprovante enviado. A produtora vai conferir o pagamento no banco.";
+            return "Comprovante enviado. A produtora vai conferir o pagamento no banco";
         case "sinal-confirmado":
-            return "Sinal confirmado. Sua vaga está garantida.";
+            return "Sinal confirmado. Sua vaga está garantida";
         case "dispensado":
             return `Esta experiência não pede sinal. Você paga ${formatCentavos(payment.totalCents)} no dia, com a produtora.`;
         case "pagamento-recebido":
@@ -72,17 +72,17 @@ function producerStatusText(payment: BookingPayment): string {
     const deposit = formatCentavos(payment.depositCents);
     switch (payment.status) {
         case "aguardando-sinal":
-            return `Sinal de ${deposit}: aguardando o pagamento da consumidora até ${deadlineOf(payment)}.`;
+            return `Sinal de ${deposit}: aguardando o pagamento da consumidora até ${deadlineOf(payment)}`;
         case "comprovante-enviado":
-            return `A consumidora avisou que pagou o sinal de ${deposit}.`;
+            return `A consumidora avisou que pagou o sinal de ${deposit}`;
         case "sinal-confirmado":
-            return `Sinal de ${deposit} confirmado.`;
+            return `Sinal de ${deposit} confirmado`;
         case "expirado":
-            return `O prazo do sinal terminou em ${deadlineOf(payment)} sem pagamento. A vaga foi liberada.`;
+            return `O prazo do sinal terminou em ${deadlineOf(payment)} sem pagamento. A vaga foi liberada`;
         case "dispensado":
-            return "Vaga garantida sem sinal. O pagamento é feito no dia.";
+            return "Vaga garantida sem sinal. O pagamento é feito no dia";
         case "pagamento-recebido":
-            return "Pagamento recebido.";
+            return "Pagamento recebido";
     }
 }
 
@@ -127,7 +127,7 @@ function ProducerActions({
         <div className="booking-payment-status">
             <p>{producerStatusText(payment)}</p>
             {reported && (
-                <p>Confira no extrato do seu banco antes de confirmar.</p>
+                <p>Confira no extrato do seu banco antes de confirmar</p>
             )}
             {open && (
                 <p>
@@ -234,7 +234,7 @@ function ReceiptSender({
             {!producerPhone && (
                 <p>
                     Envie o comprovante para a produtora pelo contato que vocês
-                    combinaram.
+                    combinaram
                 </p>
             )}
             <label className="field-label" htmlFor={`${id}-receipt`}>
@@ -275,14 +275,14 @@ function RefundStatus({
     const producer = role === "producer";
     const text = {
         pendente: producer
-            ? `Devolva o sinal de ${value} por Pix para a consumidora.`
-            : `A produtora vai devolver o sinal de ${value} por Pix.`,
+            ? `Devolva o sinal de ${value} por Pix para a consumidora`
+            : `A produtora vai devolver o sinal de ${value} por Pix`,
         feita: producer
-            ? `Devolução do sinal de ${value} registrada.`
-            : `A produtora registrou a devolução do sinal de ${value}.`,
+            ? `Devolução do sinal de ${value} registrada`
+            : `A produtora registrou a devolução do sinal de ${value}`,
         retido: producer
-            ? `O sinal de ${value} ficou com você.`
-            : `O sinal de ${value} ficou com a produtora.`,
+            ? `O sinal de ${value} ficou com você`
+            : `O sinal de ${value} ficou com a produtora`,
     }[payment.refund!];
     return (
         <div className="booking-payment-status">
@@ -391,7 +391,7 @@ export function BookingPaymentSection(props: Props) {
             ) : (
                 <p className="booking-notice">
                     A produtora ainda não liberou a chave Pix. Fale com ela para
-                    combinar o pagamento do sinal.
+                    combinar o pagamento do sinal
                 </p>
             )}
         </section>

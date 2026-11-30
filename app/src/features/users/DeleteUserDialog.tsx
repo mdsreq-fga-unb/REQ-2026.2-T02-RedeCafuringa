@@ -20,11 +20,11 @@ const FOCUSABLE =
 
 function failureMessage(error: unknown): string {
     if (error instanceof ApiHttpError && error.status === 404)
-        return "Não foi possível excluir: a conta não existe mais ou já foi excluída.";
+        return "Não foi possível excluir: a conta não existe mais ou já foi excluída";
     if (error instanceof ApiHttpError && error.status < 500)
         return `Não foi possível excluir: ${error.message}`;
     // RNF03: falha do sistema ou da conexão não é erro de quem opera.
-    return "Não foi possível excluir agora. Verifique a conexão e tente novamente; a conta não foi alterada.";
+    return "Não foi possível excluir agora. Verifique a conexão e tente novamente; a conta não foi alterada";
 }
 
 /**
@@ -163,7 +163,7 @@ export function DeleteUserDialog({
                     ))}
                     {reasonError && (
                         <p id={reasonErrorId} className="field-error">
-                            Escolha o motivo da exclusão.
+                            Escolha o motivo da exclusão
                         </p>
                     )}
                 </fieldset>

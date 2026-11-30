@@ -68,85 +68,13 @@ _Como produtor ou responsável por uma iniciativa, quero cadastrar meu perfil de
 
 ---
 
-## 4. Relação com os Requisitos Não Funcionais
-
-**[RNF03 — Prevenção e Recuperação de Erros](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que o produtor consiga identificar e corrigir erros no preenchimento do formulário, como campos obrigatórios vazios, CPF ou CNPJ inválidos e e-mail em formato incorreto, sem dificuldades desnecessárias.
-
-**[RNF04 — Acessibilidade Digital](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Permite que produtores com diferentes necessidades de acesso utilizem o formulário de cadastro, incluindo usuários que navegam por teclado ou utilizam tecnologias assistivas.
-
-**[RNF07 — Resiliência à Perda de Conexão](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Evita que o produtor precise preencher novamente todos os campos caso ocorra uma interrupção de conexão durante o cadastro, preservando os dados já preenchidos antes de uma nova tentativa de envio.
-
-**[RNF08 — Controle de Acesso por Perfil](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que a conta criada seja identificada como perfil de produtor e receba as permissões correspondentes, permitindo o acesso às funcionalidades de gerenciamento de produtos, experiências e demais ofertas.
-
-**[RNF11 — Proteção de Dados Pessoais](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Exige que a coleta de dados como CPF, CNPJ, e-mail e demais informações de identificação tenha finalidade funcional definida, garantindo que informações cadastrais privadas não sejam expostas publicamente no perfil do produtor.
-
-**[RNF15 — Proteção de Crianças e Adolescentes](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-O cadastro e o tratamento de dados de produtores menores de idade, caso sejam permitidos pela plataforma, devem observar as medidas legais de proteção, privacidade e consentimento aplicáveis, sem exposição indevida de informações pessoais.
-
----
-
-## 5. Relação com as Regras de Negócio
-
-**[RN01 — Perfis e permissões](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-O cadastro deve criar uma conta identificada como produtor, garantindo que as permissões atribuídas correspondam a esse perfil e permitam o gerenciamento das funcionalidades destinadas aos produtores.
-
-**[RN02 — Dados de cadastro](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Define que os dados solicitados devem corresponder ao perfil de produtor, incluindo as informações necessárias à identificação e apresentação da iniciativa, como responsável, CPF, CNPJ quando aplicável, localidade e categorias ofertadas.
-
-**[RN05 — Autenticação e recuperação de acesso](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Estabelece que o e-mail e a senha cadastrados serão utilizados para acesso à conta, enquanto CPF e CNPJ serão utilizados exclusivamente para identificação, não constituindo credenciais de autenticação.
-
-**[RN07 — Informações públicas do produtor](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina que o perfil público apresente somente informações destinadas à divulgação da iniciativa, como nome, categoria ofertada e demais informações autorizadas, impedindo a exposição de dados cadastrais privados, como CPF e CNPJ.
-
-**[RN08 — Proteção de dados de menores](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-O fluxo de cadastro deve considerar as medidas de proteção aplicáveis caso crianças ou adolescentes possam atuar como responsáveis ou participar de iniciativas cadastradas, observando os requisitos legais pertinentes ao tratamento de seus dados.
-
-**[RN09 — Responsabilidade pelas ofertas](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Garante que o perfil de produtor esteja vinculado a um responsável identificado, que será responsável pela manutenção das informações e das ofertas posteriormente cadastradas na plataforma.
-
----
-
-## 6. Relação com as Características de Produto
-
-**[CP1 — Perfis](../solucao.md#23-caracteristicas-do-produto)**
-
-O cadastro de produtores possibilita a criação de perfis de identificação e apresentação das propriedades, associações, comunidades e demais iniciativas da região da Cafuringa. Esses perfis permitem organizar as informações dos responsáveis e estabelecer a identificação necessária para a divulgação de produtos e experiências na plataforma.
-
----
-
-## 7. Relação com os Objetivos Específicos
-
-**[OE2 — Visibilidade e oferta local](../solucao.md#22-objetivos-especificos-oe-do-produto)**
-
-O cadastro de produtores contribui diretamente para ampliar a visibilidade das iniciativas locais, permitindo que agricultores familiares, propriedades, associações e comunidades apresentem suas atividades e disponibilizem informações sobre sua produção. Dessa forma, fortalece a divulgação das ofertas da região da Cafuringa e facilita sua descoberta pelos consumidores e visitantes.
-
----
-
-## 8. Protótipo
+## 4. Protótipo
 
 ![Protótipo HU02](../../img/prototipo/HU2.png)
 
 ---
 
-## 9. Atividades Relacionadas
+## 5. Atividades Relacionadas
 
 | ID   | Atividade                                   | Descrição                                                                                                                                                                                           |
 | ---- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -171,7 +99,7 @@ O cadastro de produtores contribui diretamente para ampliar a visibilidade das i
 
 ---
 
-## 10. Checklist do Definition of Ready (DoR)
+## 6. Checklist do Definition of Ready (DoR)
 
 Marque os itens conforme a história atender a cada condição.
 
@@ -189,7 +117,7 @@ Marque os itens conforme a história atender a cada condição.
 
 ---
 
-## 11. Checklist do Definition of Done (DoD)
+## 7. Checklist do Definition of Done (DoD)
 
 Marque os itens após a verificação da entrega.
 
@@ -220,3 +148,6 @@ Registre abaixo **uma linha por contribuição**. Cada integrante deve informar 
 | Italo Alves | Telefone do produtor na API e cadastro de produtor alinhado ao contrato (multisseleção de categorias e duração) | [PR #58](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/58) · [commit ba4848e7](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/commit/ba4848e7) · [commit bd441b89](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/commit/bd441b89) | 05/11/2026 |
 | Lucas Gabriel Gomes Aguiar | Integração e merge na `dev` do PR do cadastro de produtor | [PR #55](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/55) | 05/11/2026 |
 | Pedro Luiz (pedroluizfo) | Revisão do PR que integra frontend e backend do cadastro de consumidor e produtor, e merge na `dev` | [PR #57](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/57) (revisão aprovada) | 05/11/2026 |
+| Lucas Gabriel Gomes Aguiar | Padronizou os textos curtos de validação e retorno no cadastro de produtor. | [commit aab4e542](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/commit/aab4e542df204489f282719c6d00f5ffd3fb6439) | 28/11/2026 |
+| Lucas Gabriel Gomes Aguiar | Adicionou o aceite versionado ao cadastro de produtor e a verificação independente de maioridade pela API. O aceite é persistido com a criação da conta. | [commit 7355e873](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/commit/7355e873154b8b9ad44ea704a59878b5311055d6) | 28/11/2026 |
+| Lucas Gabriel Gomes Aguiar | Direcionou a confirmação de cadastro autenticado da produtora a Explorar. O teste de integração verifica o destino e o acesso posterior à Conta pelo menu. | [commit d2572ec2](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/commit/d2572ec226b1d26d31e5bdfed114852105685637) | 29/11/2026 |

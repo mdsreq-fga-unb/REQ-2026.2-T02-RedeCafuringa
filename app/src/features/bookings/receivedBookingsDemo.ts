@@ -100,7 +100,7 @@ function get(id: string): ReceivedBooking {
     if (!booking) {
         throw new ApiHttpError({
             status: 404,
-            message: "Solicitação não encontrada.",
+            message: "Solicitação não encontrada",
         });
     }
     return booking;
@@ -118,7 +118,7 @@ export const demoReceivedBookings = {
         if (booking.status !== "pendente") {
             throw new ApiHttpError({
                 status: 409,
-                message: "Solicitação já respondida.",
+                message: "Solicitação já respondida",
             });
         }
         const response = { status, mensagemResposta };

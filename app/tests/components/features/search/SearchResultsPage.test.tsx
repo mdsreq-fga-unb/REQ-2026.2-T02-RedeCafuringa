@@ -324,7 +324,7 @@ describe("HU36 — tela de resultados da busca", () => {
 
             const alert = screen.getByRole("alert");
             expect(alert.textContent).toBe(
-                "Digite pelo menos 2 caracteres para buscar.",
+                "Digite pelo menos 2 caracteres para buscar",
             );
             expect(field().getAttribute("aria-invalid")).toBe("true");
             expect(field().getAttribute("aria-describedby")).toBe(alert.id);
@@ -333,9 +333,9 @@ describe("HU36 — tela de resultados da busca", () => {
         });
 
         it.each([
-            ["", "Informe o que você quer buscar."],
+            ["", "Informe o que você quer buscar"],
             ["%%%", /Use apenas letras, números e pontuação simples/],
-            ["a".repeat(101), "A busca deve ter no máximo 100 caracteres."],
+            ["a".repeat(101), "A busca deve ter no máximo 100 caracteres"],
         ])("recusa %j com a orientação certa", async (valor, message) => {
             const user = userEvent.setup();
             const { search } = renderPage();

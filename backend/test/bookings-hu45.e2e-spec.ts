@@ -75,6 +75,7 @@ describe('HU45/RF45 — Consultar pré-reserva (e2e)', () => {
       valorCentavos: 4550,
       local: 'Sítio Boa Vista',
       duracao: '2 horas',
+      agenda: { dias: [0, 1, 2, 3, 4, 5, 6], inicio: '09:00', fim: '23:00' },
       fotos: [{ id: new Types.ObjectId(), versao: 'v1' }],
       ...overrides,
     });

@@ -190,7 +190,7 @@ describe("configurações de contato da conta", () => {
             screen.getByRole("button", { name: "Salvar dados da iniciativa" }),
         );
 
-        expect(await screen.findByText("Alterações salvas.")).toBeTruthy();
+        expect(await screen.findByText("Alterações salvas")).toBeTruthy();
         expect(screen.getByText("Sítio Raízes")).toBeTruthy();
         const [url, request] = fetchMock.mock.calls.find(
             ([, init]) => init?.method === "PUT",

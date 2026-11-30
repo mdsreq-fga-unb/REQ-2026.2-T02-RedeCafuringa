@@ -59,7 +59,7 @@ export function AdminUsersPage({ id, onNavigate, onUnauthorized }: Props) {
                 ) {
                     setResult({
                         key,
-                        error: "Entre com uma conta administrativa.",
+                        error: "Entre com uma conta administrativa",
                     });
                     onUnauthorized();
                     return;
@@ -69,7 +69,7 @@ export function AdminUsersPage({ id, onNavigate, onUnauthorized }: Props) {
                     error:
                         error instanceof ApiHttpError && error.status === 404
                             ? "Usuária não encontrada"
-                            : "Não foi possível carregar as usuárias. Verifique sua conexão e tente novamente.",
+                            : "Não foi possível carregar as usuárias. Verifique sua conexão e tente novamente",
                 });
             });
         return () => {
@@ -168,7 +168,7 @@ export function AdminUsersPage({ id, onNavigate, onUnauthorized }: Props) {
                     {list.itens.length === 0 ? (
                         <p className="admin-users-feedback" role="status">
                             Nenhuma usuária para exibir
-                            {busca ? " nesta busca" : ""}.
+                            {busca ? " nesta busca" : ""}
                         </p>
                     ) : (
                         <ul
@@ -225,7 +225,7 @@ export function AdminUsersPage({ id, onNavigate, onUnauthorized }: Props) {
                     onDeleted={() => {
                         sessionStorage.setItem(
                             DELETED_NOTICE,
-                            `A conta de ${accountLabel(detail)} foi excluída com sucesso.`,
+                            `A conta de ${accountLabel(detail)} foi excluída com sucesso`,
                         );
                         onNavigate("/admin/usuarios");
                     }}
@@ -286,7 +286,7 @@ function UserDetails({
             </dl>
             {own ? (
                 <p className="admin-user-delete-note">
-                    Você não pode excluir a sua própria conta.
+                    Você não pode excluir a sua própria conta
                 </p>
             ) : (
                 <button

@@ -106,7 +106,7 @@ describe("produtora — sem sinal e pagamento recebido", () => {
                 }),
             );
 
-            expect(await screen.findByText("Pagamento recebido.")).toBeTruthy();
+            expect(await screen.findByText("Pagamento recebido")).toBeTruthy();
             expect(received).toHaveBeenCalledWith("b1");
             expect(
                 screen.queryByRole("button", { name: "Pagamento recebido" }),

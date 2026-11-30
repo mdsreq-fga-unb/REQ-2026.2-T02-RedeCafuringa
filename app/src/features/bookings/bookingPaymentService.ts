@@ -56,7 +56,7 @@ async function act(
         if (error instanceof ApiHttpError) {
             if (error.status === 401) throw new BookingSessionError();
             if (error.status === 404)
-                throw new BookingPaymentError("Pré-reserva não encontrada.");
+                throw new BookingPaymentError("Pré-reserva não encontrada");
             if (error.status === 409 || error.status === 403)
                 throw new BookingPaymentError(
                     error.details[0] ?? error.message,

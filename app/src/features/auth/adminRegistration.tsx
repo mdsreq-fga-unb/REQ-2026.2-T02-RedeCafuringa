@@ -26,7 +26,7 @@ export function AdminAccessPage({
                 />
                 <h1>Funções da administradora</h1>
                 <p className="body-copy">
-                    Gerencie as usuárias e os acessos da plataforma.
+                    Gerencie as usuárias e os acessos da plataforma
                 </p>
                 <nav aria-label="Funções administrativas">
                     <a className="admin-users-entry" href="#/admin/usuarios">
@@ -50,18 +50,18 @@ export function AdminAccessPage({
                 onClick={() => onNavigate("/escolher-perfil")}
             />
             <h1>Entre em sua conta</h1>
-            <p className="body-copy">Escolha o tipo de perfil para começar.</p>
+            <p className="body-copy">Escolha o tipo de perfil para começar</p>
             <div className="profile-options" aria-label="Acesso administrativo">
                 {[
                     {
                         id: "login",
                         title: "Entrar como adm",
-                        copy: "Quero gerenciar os acessos e os perfis.",
+                        copy: "Quero gerenciar os acessos e os perfis",
                     },
                     {
                         id: "signup",
                         title: "Cadastrar adm",
-                        copy: "Quero cadastrar nova usuária como admin.",
+                        copy: "Quero cadastrar nova usuária como admin",
                     },
                 ].map((option) => (
                     <button
@@ -130,13 +130,13 @@ export function AdminSignupPage({
         if (pending.current) return;
         const next: typeof errors = {};
         for (const field of Object.keys(values) as (keyof typeof values)[]) {
-            if (!values[field].trim()) next[field] = "Campo obrigatório.";
+            if (!values[field].trim()) next[field] = "Campo obrigatório";
         }
         if (
             values.email.trim() &&
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
         )
-            next.email = "Informe um e-mail válido.";
+            next.email = "Informe um e-mail válido";
         if (
             values.senha.trim() &&
             (values.senha.length < 8 ||
@@ -144,12 +144,12 @@ export function AdminSignupPage({
                 !/\d/.test(values.senha))
         )
             next.senha =
-                "A senha precisa ter ao menos 8 caracteres, uma letra e um número.";
+                "A senha precisa ter ao menos 8 caracteres, uma letra e um número";
         if (values.confirmarSenha && values.senha !== values.confirmarSenha)
-            next.confirmarSenha = "As senhas não coincidem.";
+            next.confirmarSenha = "As senhas não coincidem";
         setErrors(next);
         if (Object.keys(next).length) {
-            setMessage("Revise os campos indicados.");
+            setMessage("Revise os campos indicados");
             document.getElementById(`admin-${Object.keys(next)[0]}`)?.focus();
             return;
         }
@@ -163,7 +163,7 @@ export function AdminSignupPage({
             setMessage(
                 error instanceof Error
                     ? error.message
-                    : "Não foi possível cadastrar. Tente novamente.",
+                    : "Não foi possível cadastrar. Tente novamente",
             );
         } finally {
             pending.current = false;
@@ -273,7 +273,7 @@ export function AdminSignupSuccessPage({ onNavigate }: NavigationProps) {
             <h1>Administradora cadastrada com sucesso!</h1>
             <p className="body-copy">
                 A nova usuária foi cadastrada como administradora e já poderá
-                entrar com suas credenciais.
+                entrar com suas credenciais
             </p>
             <ActionButton
                 variant="orange"
@@ -302,12 +302,12 @@ export function AdminLoginPage({
         event.preventDefault();
         setFormError("");
         const next: typeof errors = {};
-        if (!email.trim()) next.email = "Campo obrigatório.";
+        if (!email.trim()) next.email = "Campo obrigatório";
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-            next.email = "Informe um e-mail válido.";
-        if (!password.trim()) next.password = "Campo obrigatório.";
+            next.email = "Informe um e-mail válido";
+        if (!password.trim()) next.password = "Campo obrigatório";
         else if (password.length < 8)
-            next.password = "A senha precisa ter ao menos 8 caracteres.";
+            next.password = "A senha precisa ter ao menos 8 caracteres";
         setErrors(next);
         if (Object.keys(next).length) {
             document
@@ -330,19 +330,19 @@ export function AdminLoginPage({
                     ? "E-mail ou senha inválidos"
                     : cause instanceof ApiNetworkError ||
                         cause instanceof ApiTimeoutError
-                      ? "Não foi possível conectar ao servidor. Tente novamente em instantes."
+                      ? "Não foi possível conectar ao servidor. Tente novamente em instantes"
                       : cause instanceof ApiHttpError && cause.status === 429
-                        ? "Muitas tentativas de login. Aguarde alguns instantes e tente novamente."
+                        ? "Muitas tentativas de login. Aguarde alguns instantes e tente novamente"
                         : cause instanceof ApiHttpError && cause.status === 403
-                          ? "Esta conta está desativada. Entre em contato com a administração."
-                          : "Não foi possível entrar agora. Tente novamente em instantes.",
+                          ? "Esta conta está desativada. Entre em contato com a administração"
+                          : "Não foi possível entrar agora. Tente novamente em instantes",
             );
             setLoading(false);
             return;
         }
         setLoading(false);
         if (auth.user.role !== "admin") {
-            setFormError("Esta conta não é de administradora.");
+            setFormError("Esta conta não é de administradora");
             return;
         }
         onSignIn(auth);
@@ -357,7 +357,7 @@ export function AdminLoginPage({
             />
             <h1>Bem-vinda!</h1>
             <p className="body-copy">
-                Entre para acompanhar as usuárias cadastradas na plataforma.
+                Entre para acompanhar as usuárias cadastradas na plataforma
             </p>
             <form noValidate onSubmit={(event) => void submit(event)}>
                 {formError && (
@@ -367,7 +367,7 @@ export function AdminLoginPage({
                 )}
                 {Object.keys(errors).length > 0 && (
                     <p className="form-alert" role="alert">
-                        Revise os campos indicados.
+                        Revise os campos indicados
                     </p>
                 )}
                 <label className="field-label" htmlFor="demo-admin-email">

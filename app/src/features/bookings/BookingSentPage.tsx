@@ -22,7 +22,7 @@ export function BookingSentPage({
             <h1>Solicitação enviada</h1>
             <p>
                 Agora o produtor vai conferir a disponibilidade para receber
-                você.
+                você
             </p>
             <p className="booking-notice" role="status">
                 Você será avisado quando o status mudar. Ainda não há reserva

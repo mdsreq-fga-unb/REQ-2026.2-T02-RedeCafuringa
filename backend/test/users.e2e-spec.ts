@@ -34,6 +34,7 @@ describe('HU01 — Cadastrar perfil de consumidor (e2e)', () => {
       email: dto.email,
       telefone: dto.telefone,
       perfil: 'CONSUMIDOR',
+      termosAceitos: true,
       cpf: expect.stringMatching(/^\*\*\*\.\d{3}\.\d{3}-\*\*$/),
     });
   });
@@ -74,12 +75,13 @@ describe('HU01 — Cadastrar perfil de consumidor (e2e)', () => {
   });
 
   it('RF01: aceita cadastro sem telefone', async () => {
-    const { nome, cpf, email, senha, dataNascimento } = makeConsumer();
+    const { nome, cpf, email, senha, dataNascimento, versaoTermos } =
+      makeConsumer();
 
     const response = await t
       .request()
       .post(REGISTER)
-      .send({ nome, cpf, email, senha, dataNascimento })
+      .send({ nome, cpf, email, senha, dataNascimento, versaoTermos })
       .expect(201);
 
     expect(response.body).not.toHaveProperty('telefone');

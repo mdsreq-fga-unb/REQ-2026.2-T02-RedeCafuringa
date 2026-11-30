@@ -33,7 +33,7 @@ export function ProductPublishedPage({
                 </h1>
                 <p role="status">
                     O cadastro foi concluído e sua oferta está disponível para
-                    consulta.
+                    consulta
                 </p>
                 <button
                     className="product-submit"

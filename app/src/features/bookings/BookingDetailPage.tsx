@@ -230,7 +230,7 @@ export function BookingDetailPage({
                 <div role="alert" className="booking-list-alert">
                     <p>
                         Não foi possível carregar a pré-reserva. Verifique a
-                        conexão e tente novamente.
+                        conexão e tente novamente
                     </p>
                     <ActionButton
                         variant="outline"
@@ -249,7 +249,7 @@ export function BookingDetailPage({
                 <div role="alert" className="booking-list-alert">
                     <p>
                         Sua sessão expirou. Entre novamente para ver a
-                        pré-reserva.
+                        pré-reserva
                     </p>
                     <ActionButton
                         variant="orange"
@@ -273,7 +273,7 @@ export function BookingDetailPage({
             {state.status === "missing" && (
                 <div className="booking-list-empty" role="alert">
                     <h1>Pré-reserva não encontrada</h1>
-                    <p>Ela não existe ou não está vinculada à sua conta.</p>
+                    <p>Ela não existe ou não está vinculada à sua conta</p>
                     <ActionButton
                         variant="orange"
                         type="button"
@@ -311,7 +311,7 @@ export function BookingDetailPage({
                         </h2>
                         {!state.booking.experience.available && (
                             <p className="booking-notice">
-                                Esta experiência não está mais disponível.
+                                Esta experiência não está mais disponível
                             </p>
                         )}
                         <Details booking={state.booking} role={role} />

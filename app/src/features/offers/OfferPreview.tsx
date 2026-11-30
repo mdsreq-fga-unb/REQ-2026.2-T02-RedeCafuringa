@@ -37,7 +37,7 @@ export function OfferPreview({
             {status === "error" && (
                 <div>
                     <p role="status">
-                        Não foi possível carregar {category.toLowerCase()}.
+                        Não foi possível carregar {category.toLowerCase()}
                     </p>
                     <button className="text-action" onClick={retry}>
                         Tentar carregar {category.toLowerCase()}
@@ -45,7 +45,7 @@ export function OfferPreview({
                 </div>
             )}
             {status === "ready" && !visible.length && (
-                <p role="status">Nenhuma oferta encontrada nesta categoria.</p>
+                <p role="status">Nenhuma oferta encontrada nesta categoria</p>
             )}
             <OfferCards
                 offers={visible.map(productToOffer)}

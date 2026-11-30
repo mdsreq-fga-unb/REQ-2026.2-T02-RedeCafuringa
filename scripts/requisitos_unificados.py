@@ -161,7 +161,8 @@ def render_cards(data: list[dict]) -> str:
         rev = item.get('revisor') or 'A definir'
         attrs += f' data-dependencias="{escape(" ".join(dep or []),quote=True)}" data-dependencias-status="{dep_state}"'
         attrs += f' data-responsavel="{escape(dono,quote=True)}" data-revisor="{escape(rev,quote=True)}"'
-        parts.append(f'      <span class="hu-status hu-status-{ "execucao" if item["situacao"]=="Em execução" else "planejada" }">{escape(item["situacao"])}</span>')
+        classe = {"Em execução": "execucao", "Planejado": "planejada", "Concluído": "concluida"}[item["situacao"]]
+        parts.append(f'      <span class="hu-status hu-status-{classe}">{escape(item["situacao"])}</span>')
         if item['mvp']:
             parts.append('      <span class="hu-status hu-status-mvp">MVP</span>')
         parts.append(f'      <span class="hu-status hu-status-prioridade">{escape(item["prioridade"])}</span>')

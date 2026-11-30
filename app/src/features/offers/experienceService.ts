@@ -1,6 +1,15 @@
+import {
+    experienceSessions,
+    type ExperienceSchedule,
+    type ExperienceSession,
+} from "./experienceSchedule";
 import { ApiHttpError, getApiClient } from "@/shared/api";
 import { isMockAuthEnabled } from "@/features/auth/authMode";
-import { saveDemoOffer, notifyOffersChanged } from "./publishedOffers";
+import {
+    readDemoOffers,
+    saveDemoOffer,
+    notifyOffersChanged,
+} from "./publishedOffers";
 import { prepareProfilePhoto } from "@/features/trajectory/photoResize";
 import type { PaymentMethod } from "@/features/bookings/bookingTypes";
 import type { ApiProduct } from "./productTypes";
@@ -13,6 +22,7 @@ export type ExperienceDraft = {
     preco: string;
     local: string;
     duracao: string;
+    agenda: ExperienceSchedule;
     fotos: File[];
     /** Pagamento por Pix: pedir sinal de 50% no aceite (padrão: sim). */
     exigeSinal?: boolean;
@@ -28,6 +38,8 @@ export type RegisteredExperience = {
     categoria: string;
     descricao: string;
     valorPorPessoa: number;
+    agenda?: ExperienceSchedule;
+    sessoes?: ExperienceSession[];
     local: string;
     duracao: string;
     fotos: string[];
@@ -56,7 +68,7 @@ export async function registerExperience(
         throw new ApiHttpError({
             status: 401,
             message:
-                "Entre com seu perfil de produtora para cadastrar experiências.",
+                "Entre com seu perfil de produtora para cadastrar experiências",
         });
     }
     if (isMockAuthEnabled) {
@@ -69,7 +81,7 @@ export async function registerExperience(
                         reader.onerror = () =>
                             reject(
                                 new Error(
-                                    "Não foi possível ler a foto selecionada.",
+                                    "Não foi possível ler a foto selecionada",
                                 ),
                             );
                         reader.readAsDataURL(file);
@@ -84,6 +96,8 @@ export async function registerExperience(
             valorPorPessoa: Number(draft.preco.replace(",", ".")),
             local: draft.local.trim(),
             duracao: draft.duracao.trim(),
+            agenda: draft.agenda,
+            sessoes: experienceSessions(draft.agenda, draft.duracao.trim()),
             fotos,
             exigeSinal: draft.exigeSinal ?? true,
             formasPagamentoNoDia: draft.formasPagamentoNoDia ?? [],
@@ -107,6 +121,7 @@ export async function registerExperience(
     body.set("valorPorPessoa", String(Number(draft.preco.replace(",", "."))));
     body.set("local", draft.local.trim());
     body.set("duracao", draft.duracao.trim());
+    body.set("agenda", JSON.stringify(draft.agenda));
     body.set("exigeSinal", String(draft.exigeSinal ?? true));
     if (draft.formasPagamentoNoDia?.length)
         body.set("formasPagamentoNoDia", draft.formasPagamentoNoDia.join(","));
@@ -130,4 +145,31 @@ export async function registerExperience(
     );
     notifyOffersChanged();
     return experience;
+}
+
+export async function updateExperienceSchedule(
+    id: string,
+    agenda: ExperienceSchedule,
+) {
+    if (isMockAuthEnabled) {
+        const offer = readDemoOffers().find((item) => item.id === id);
+        if (
+            !offer ||
+            !("valorPorPessoa" in offer) ||
+            offer.produtor.id !== localStorage.getItem("cafuringa-user-id")
+        ) {
+            throw new Error("Experiência não encontrada");
+        }
+        saveDemoOffer({
+            ...offer,
+            agenda,
+            sessoes: experienceSessions(agenda, offer.duracao),
+        });
+    } else {
+        await getApiClient().patch(
+            `/experiences/${encodeURIComponent(id)}/agenda`,
+            { agenda },
+        );
+    }
+    notifyOffersChanged();
 }

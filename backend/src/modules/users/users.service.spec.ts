@@ -9,6 +9,7 @@ import type { Model } from 'mongoose';
 import { Types } from 'mongoose';
 import type { PasswordHasher } from '../../common/crypto/password-hasher.js';
 import type { PiiCipher } from '../../common/crypto/pii-cipher.js';
+import { TERMS_VERSION } from './domain/terms.js';
 import { Role } from './domain/role.js';
 import { type User, UserSchema } from './schemas/user.schema.js';
 import { UsersService } from './users.service.js';
@@ -309,9 +310,17 @@ describe('UsersService', () => {
 
     it('RF01: cadastra sem telefone', async () => {
       const { service, model } = setup();
-      const { nome, cpf, email, senha, dataNascimento } = makeConsumer();
+      const { nome, cpf, email, senha, dataNascimento, versaoTermos } =
+        makeConsumer();
 
-      await service.createConsumer({ nome, cpf, email, senha, dataNascimento });
+      await service.createConsumer({
+        nome,
+        cpf,
+        email,
+        senha,
+        dataNascimento,
+        versaoTermos,
+      });
 
       const saved = model.create.mock.calls[0][0];
       expect(saved.telefone).toBeUndefined();
@@ -631,6 +640,7 @@ describe('UsersService', () => {
         telefone: '61999990000',
         perfil: Role.CONSUMIDOR,
         cpf: '***.982.247-**',
+        termosAceitos: false,
       });
     });
   });
@@ -827,5 +837,57 @@ describe('UsersService', () => {
       );
       expect(model.findById).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('UsersService.acceptTerms', () => {
+  const id = new Types.ObjectId().toHexString();
+
+  it('grava uma nova versão com o horário do servidor', async () => {
+    const { service, model } = setup();
+    await service.acceptTerms(id, TERMS_VERSION);
+
+    expect(model.updateOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: id,
+        'aceitesTermos.versao': { $ne: TERMS_VERSION },
+      }),
+      {
+        $push: {
+          aceitesTermos: { versao: TERMS_VERSION, aceitoEm: expect.any(Date) },
+        },
+      },
+    );
+    expect(model.exists).not.toHaveBeenCalled();
+  });
+
+  it('aceita repetição da mesma versão sem gravar outro registro', async () => {
+    const { service, model } = setup();
+    model.updateOne.mockReturnValue(query({ matchedCount: 0 }));
+    model.exists.mockReturnValue(query({ _id: id }));
+
+    await expect(
+      service.acceptTerms(id, TERMS_VERSION),
+    ).resolves.toBeUndefined();
+    expect(model.exists).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: id,
+        'aceitesTermos.versao': TERMS_VERSION,
+      }),
+    );
+  });
+
+  it('recusa conta indisponível e versão inválida', async () => {
+    const { service, model } = setup();
+
+    await expect(service.acceptTerms(id, 'anterior')).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(model.updateOne).not.toHaveBeenCalled();
+
+    model.updateOne.mockReturnValue(query({ matchedCount: 0 }));
+    await expect(service.acceptTerms(id, TERMS_VERSION)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });

@@ -1,3 +1,4 @@
+import { acceptOpenTerms } from "../../../fixtures/terms";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +25,7 @@ async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
     await user.type(screen.getByLabelText("Senha"), "senha-segura-1");
     await user.type(screen.getByLabelText("Confirmar senha"), "senha-segura-1");
     await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await acceptOpenTerms(user);
 }
 
 describe("RegisterPage sem natureza — HU02", () => {

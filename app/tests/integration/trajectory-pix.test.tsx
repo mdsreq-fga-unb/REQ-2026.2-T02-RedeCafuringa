@@ -119,7 +119,7 @@ describe("trajetória — Pix para receber o sinal", () => {
         await user.click(screen.getByRole("button", { name: /salvar/i }));
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Chave Pix inválida para o tipo escolhido.",
+            "Chave Pix inválida para o tipo escolhido",
         );
         await waitFor(() => expect(document.activeElement).toBe(f.key));
         expect(f.key.getAttribute("aria-invalid")).toBe("true");
