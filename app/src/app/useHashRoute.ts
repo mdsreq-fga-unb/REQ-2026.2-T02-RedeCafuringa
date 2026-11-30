@@ -6,6 +6,7 @@ const getInitialRoute = () => {
     return [
         "/perfil",
         "/explorar",
+        "/termos",
         "/buscar",
         "/admin/acesso",
         "/admin/entrar",
@@ -50,13 +51,28 @@ export function useHashRoute() {
     const [route, setRoute] = useState(getInitialRoute);
 
     useEffect(() => {
-        const syncRoute = () => setRoute(getInitialRoute());
+        const syncRoute = () => {
+            const hash = window.location.hash;
+            if (!hash || hash === "#/") {
+                window.history.replaceState(
+                    window.history.state,
+                    "",
+                    "#/explorar",
+                );
+            }
+            setRoute(getInitialRoute());
+        };
+        syncRoute();
         window.addEventListener("hashchange", syncRoute);
         return () => window.removeEventListener("hashchange", syncRoute);
     }, []);
 
-    const navigate = useCallback((path: string) => {
-        window.location.hash = path;
+    const navigate = useCallback((path: string, { replace = false } = {}) => {
+        if (replace) {
+            window.history.replaceState(window.history.state, "", "#" + path);
+        } else {
+            window.location.hash = path;
+        }
         // Alterar para o mesmo hash não emite hashchange. Sincroniza também
         // o estado da tela para que Início/Explorar nunca preserve uma tela antiga.
         setRoute(getInitialRoute());

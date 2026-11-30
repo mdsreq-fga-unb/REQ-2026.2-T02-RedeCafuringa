@@ -25,6 +25,7 @@ export type AuthUser = {
     role: Role;
     email?: string;
     cpf?: string;
+    termsAccepted?: boolean;
 };
 
 export type AuthResult = {

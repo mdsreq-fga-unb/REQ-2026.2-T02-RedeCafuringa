@@ -99,6 +99,7 @@ describe('contrato OpenAPI', () => {
       'PATCH /api/v1/bookings/received/{id}/response',
       'PATCH /api/v1/bookings/{id}/cancel',
       'PATCH /api/v1/bookings/{id}/payment/sent',
+      'PATCH /api/v1/experiences/{id}/agenda',
       'POST /api/v1/auth/login',
       'POST /api/v1/auth/password-reset/confirm',
       'POST /api/v1/auth/password-reset/request',
@@ -113,6 +114,7 @@ describe('contrato OpenAPI', () => {
       'PUT /api/v1/producers/me/photo',
       'PUT /api/v1/producers/me/trajectory',
       'PUT /api/v1/users/consumers/me',
+      'PUT /api/v1/users/me/terms',
       'PUT /api/v1/users/producers/me',
     ]);
   });
@@ -136,7 +138,7 @@ describe('contrato OpenAPI', () => {
     }
   });
 
-  it('só /auth/me, rotas administrativas, trajetória e foto próprias, cadastros de oferta e rotas de pré-reserva exigem Bearer; o resto é público', () => {
+  it('só /auth/me, aceite dos termos, rotas administrativas, trajetória e foto próprias, cadastros de oferta e rotas de pré-reserva exigem Bearer; o resto é público', () => {
     const protectedOps = operations
       .filter((o) => o.op.security?.some((s) => 'bearer' in s))
       .map((o) => `${o.method} ${o.path}`);
@@ -162,6 +164,7 @@ describe('contrato OpenAPI', () => {
       'patch /api/v1/bookings/received/{id}/response',
       'patch /api/v1/bookings/{id}/cancel',
       'patch /api/v1/bookings/{id}/payment/sent',
+      'patch /api/v1/experiences/{id}/agenda',
       'post /api/v1/bookings',
       'post /api/v1/experiences',
       'post /api/v1/products',
@@ -170,6 +173,7 @@ describe('contrato OpenAPI', () => {
       'put /api/v1/producers/me/photo',
       'put /api/v1/producers/me/trajectory',
       'put /api/v1/users/consumers/me',
+      'put /api/v1/users/me/terms',
       'put /api/v1/users/producers/me',
     ]);
   });

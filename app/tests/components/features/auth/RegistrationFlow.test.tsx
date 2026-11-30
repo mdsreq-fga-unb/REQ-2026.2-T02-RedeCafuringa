@@ -1,3 +1,5 @@
+import { acceptOpenTerms } from "../../../fixtures/terms";
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -153,7 +155,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
 
         expect(
             await screen.findByText(
-                "É necessário ter 18 anos ou mais para se cadastrar.",
+                "É necessário ter 18 anos ou mais para se cadastrar",
             ),
         ).toBeTruthy();
         expect(createAccount).not.toHaveBeenCalled();
@@ -176,7 +178,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
 
         expect(
             await screen.findByText(
-                "Informe uma data válida no formato DD-MM-AAAA.",
+                "Informe uma data válida no formato DD-MM-AAAA",
             ),
         ).toBeTruthy();
         expect(createAccount).not.toHaveBeenCalled();
@@ -227,14 +229,58 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
         ).toBeTruthy();
     });
 
+    it("preserva os campos ao recusar os termos e requer um novo aceite explícito", async () => {
+        const { createAccount, user } = renderSignup();
+        await fillSignup(user);
+
+        await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        await user.click(screen.getByRole("button", { name: "Não aceitar" }));
+        expect(createAccount).not.toHaveBeenCalled();
+        expect(screen.getByLabelText("Nome completo")).toHaveProperty(
+            "value",
+            validSignup.nome,
+        );
+        await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        expect(
+            within(screen.getByRole("dialog")).getByRole("checkbox"),
+        ).toHaveProperty("checked", false);
+        expect(
+            screen.getByRole("button", { name: "Aceitar e continuar" }),
+        ).toHaveProperty("disabled", true);
+        await acceptOpenTerms(user);
+        expect(createAccount).toHaveBeenCalledTimes(1);
+    });
+
+    it("permite ler e marcar o aceite no formulário antes de criar a conta", async () => {
+        const { createAccount, user } = renderSignup();
+        const consent = screen.getByRole("checkbox", {
+            name: "Concordo com os termos de uso",
+        });
+        expect(consent).toHaveProperty("checked", false);
+        await user.click(
+            screen.getByRole("button", { name: "Ler os termos de uso" }),
+        );
+        await acceptOpenTerms(user);
+        expect(consent).toHaveProperty("checked", true);
+        expect(createAccount).not.toHaveBeenCalled();
+
+        await fillSignup(user);
+        await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        expect(createAccount).toHaveBeenCalledWith(
+            expect.objectContaining({ versaoTermos: TERMS_VERSION }),
+        );
+    });
+
     it("CA01/CA05: envia dados válidos e abre a confirmação de cadastro", async () => {
         const { createAccount, onNavigate, user } = renderSignup();
         await fillSignup(user);
 
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        await acceptOpenTerms(user);
 
         expect(createAccount).toHaveBeenCalledWith({
             ...validSignup,
+            versaoTermos: TERMS_VERSION,
             dataNascimento: "10-05-1990",
         });
         expect(onNavigate).toHaveBeenCalledWith("/conta-criada/consumer");
@@ -250,6 +296,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
             await user.click(
                 screen.getByRole("button", { name: "Criar conta" }),
             );
+            await acceptOpenTerms(user);
 
             expect((await screen.findByRole("alert")).textContent).toContain(
                 message,
@@ -267,6 +314,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
         await fillSignup(user);
 
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        await acceptOpenTerms(user);
 
         expect(await screen.findByRole("alert")).toBeTruthy();
         expect(screen.getByLabelText("Nome completo")).toHaveProperty(

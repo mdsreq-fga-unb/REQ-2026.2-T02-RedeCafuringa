@@ -90,7 +90,7 @@ export function ProducerCatalogPage({
                 </p>
                 <h1>Catálogo do perfil</h1>
                 <p className="catalog-intro">
-                    Conheça os sabores e as vivências desta iniciativa.
+                    Conheça os sabores e as vivências desta iniciativa
                 </p>
                 {!loading && !error && (
                     <p className="catalog-count">
@@ -104,8 +104,7 @@ export function ProducerCatalogPage({
                 {error && (
                     <div role="alert">
                         <p>
-                            Não foi possível carregar as ofertas desta
-                            produtora.
+                            Não foi possível carregar as ofertas desta produtora
                         </p>
                         <ActionButton
                             variant="outline"
@@ -121,12 +120,12 @@ export function ProducerCatalogPage({
                 )}
                 {!loading && !error && offerId && !selected && (
                     <p role="alert">
-                        Oferta indisponível ou não encontrada neste perfil.
+                        Oferta indisponível ou não encontrada neste perfil
                     </p>
                 )}
                 {!loading && !error && offers.length === 0 && (
                     <p role="status">
-                        Esta produtora ainda não tem ofertas disponíveis.
+                        Esta produtora ainda não tem ofertas disponíveis
                     </p>
                 )}
                 <OfferCards

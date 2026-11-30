@@ -28,12 +28,12 @@ function loginErrorMessage(error: unknown): string {
         return "E-mail ou senha inválidos";
     }
     if (error instanceof AccountDisabledError) {
-        return "Conta desativada. Procure a administração da Rede Cafuringa.";
+        return "Conta desativada. Procure a administração da Rede Cafuringa";
     }
     if (error instanceof TooManyAttemptsError) {
-        return `Muitas tentativas de login. Aguarde ${waitText(error.retryAfterSeconds)} e tente novamente.`;
+        return `Muitas tentativas de login. Aguarde ${waitText(error.retryAfterSeconds)} e tente novamente`;
     }
-    return "Não foi possível entrar agora. Tente novamente em instantes.";
+    return "Não foi possível entrar agora. Tente novamente em instantes";
 }
 
 type LoginPageProps = {
@@ -64,10 +64,10 @@ export function LoginPage({
         profile === "consumer" ? "/cadastro/consumidor" : "/cadastro";
 
     const subtitle = fromContact
-        ? "Acesse sua conta para continuar para o WhatsApp."
+        ? "Acesse sua conta para continuar para o WhatsApp"
         : profile === "consumer"
-          ? "Entre para acompanhar as novidades."
-          : "Entre para divulgar seus produtos e serviços.";
+          ? "Entre para acompanhar as novidades"
+          : "Entre para divulgar seus produtos e serviços";
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -104,13 +104,13 @@ export function LoginPage({
 
             {registered && (
                 <p className="form-notice" role="status">
-                    Cadastro concluído. Entre com seu e-mail e sua senha.
+                    Cadastro concluído. Entre com seu e-mail e sua senha
                 </p>
             )}
 
             {recovered && (
                 <p className="form-notice" role="status">
-                    Senha redefinida. Entre com seu e-mail e a nova senha.
+                    Senha redefinida. Entre com seu e-mail e a nova senha
                 </p>
             )}
 

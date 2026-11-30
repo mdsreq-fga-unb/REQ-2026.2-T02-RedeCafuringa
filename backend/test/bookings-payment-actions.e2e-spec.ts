@@ -71,6 +71,7 @@ describe('Pré-reserva — aviso e confirmação do sinal (e2e)', () => {
       valorCentavos: 4550,
       local: 'Sítio',
       duracao: '2 horas',
+      agenda: { dias: [0, 1, 2, 3, 4, 5, 6], inicio: '09:00', fim: '23:00' },
       fotos: [],
     });
     const consumerAuth = await consumer();

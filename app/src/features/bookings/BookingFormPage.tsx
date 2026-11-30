@@ -25,7 +25,7 @@ import type {
     BookingFormErrors,
     BookingFormValues,
 } from "./bookingTypes";
-import { validateBookingForm } from "./bookingValidation";
+import { availableSessions, validateBookingForm } from "./bookingValidation";
 import { depositNotice } from "./bookingDepositNotice";
 
 /** Pagamento por Pix: o que acontece com o pagamento se a produtora aceitar. */
@@ -54,7 +54,7 @@ import "./bookings.css";
 
 export type BookingExperience = Pick<
     Product,
-    "id" | "name" | "producerName" | "local" | "duracao"
+    "id" | "name" | "producerName" | "local" | "duracao" | "agenda" | "sessoes"
 > &
     Partial<Pick<Product, "price" | "requiresDeposit" | "dayPaymentMethods">>;
 
@@ -99,6 +99,15 @@ export function BookingFormPage({
     const [values, setValues] = useState<BookingFormValues>(
         () => loadBookingDraft(experience.id) ?? EMPTY_VALUES,
     );
+    const [now, setNow] = useState(() => new Date());
+    const hasDate = Boolean(values.data);
+    useEffect(() => {
+        if (!hasDate) return;
+        const timer = window.setInterval(() => setNow(new Date()), 15_000);
+        return () => window.clearInterval(timer);
+    }, [hasDate]);
+    const { agenda, sessoes } = experience;
+    const options = availableSessions(values.data, agenda, sessoes, now);
     const [errors, setErrors] = useState<BookingFormErrors>({});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
@@ -123,11 +132,22 @@ export function BookingFormPage({
         if (submitting) return;
         setSubmitError(null);
 
+        const currentTime = new Date();
         const validationErrors = validateBookingForm(
             values,
-            new Date(),
+            currentTime,
             acceptedPaymentMethods(experience),
         );
+        if (
+            !validationErrors.data &&
+            !validationErrors.horario &&
+            !availableSessions(values.data, agenda, sessoes, currentTime).some(
+                ({ inicio }) => inicio === values.horario,
+            )
+        ) {
+            validationErrors.horario =
+                "Escolha um horário disponível para a data";
+        }
         setErrors(validationErrors);
         const firstInvalid = FOCUS_ORDER.find(
             (field) => validationErrors[field],
@@ -181,15 +201,62 @@ export function BookingFormPage({
                     required
                     value={values.data}
                     error={errors.data}
-                    onChange={(value) => setField("data", value)}
+                    onChange={(data) => {
+                        const currentTime = new Date();
+                        setNow(currentTime);
+                        setValues((current) => ({
+                            ...current,
+                            data,
+                            horario: availableSessions(
+                                data,
+                                agenda,
+                                sessoes,
+                                currentTime,
+                            ).some(({ inicio }) => inicio === current.horario)
+                                ? current.horario
+                                : "",
+                        }));
+                        setErrors((current) => ({
+                            ...current,
+                            data: undefined,
+                            horario: undefined,
+                        }));
+                    }}
                 />
                 <BookingTimeField
+                    key={values.data}
                     id={FIELD_IDS.horario}
                     label="Horário"
                     required
-                    value={values.horario}
+                    value={
+                        options.some(({ inicio }) => inicio === values.horario)
+                            ? values.horario
+                            : ""
+                    }
+                    dateSelected={Boolean(values.data)}
+                    options={options.map(({ inicio, fim }) => ({
+                        value: inicio,
+                        label: `${inicio} – ${fim}`,
+                    }))}
                     error={errors.horario}
-                    onChange={(value) => setField("horario", value)}
+                    onChange={(value) => {
+                        const currentTime = new Date();
+                        setNow(currentTime);
+                        if (
+                            availableSessions(
+                                values.data,
+                                agenda,
+                                sessoes,
+                                currentTime,
+                            ).some(({ inicio }) => inicio === value)
+                        ) {
+                            setField("horario", value);
+                            setErrors((current) => ({
+                                ...current,
+                                horario: undefined,
+                            }));
+                        }
+                    }}
                 />
                 <BookingParticipantsField
                     id={FIELD_IDS.participantes}

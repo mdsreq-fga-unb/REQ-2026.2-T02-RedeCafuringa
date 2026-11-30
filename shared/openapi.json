@@ -715,6 +715,77 @@
         ]
       }
     },
+    "/api/v1/users/me/terms": {
+      "put": {
+        "description": "Registra a versão aceita pelo titular autenticado e o horário do servidor. Repetir o aceite da mesma versão preserva o primeiro registro.",
+        "operationId": "usersAcceptTerms",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Aceite registrado"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Exclusivo para: CONSUMIDOR, PRODUTOR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar o aceite da versão vigente dos termos",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/v1/users/consumers": {
       "post": {
         "description": "Cadastro público (HU01): nome completo, CPF, e-mail e senha (RF01). Data de nascimento é obrigatória e exige 18 anos ou mais (RNF15); telefone é opcional. O CPF é validado, normalizado e guardado cifrado; a resposta traz o CPF mascarado.",
@@ -2508,6 +2579,86 @@
         ]
       }
     },
+    "/api/v1/experiences/{id}/agenda": {
+      "patch": {
+        "description": "Altera os horários para novas solicitações da experiência do produtor autenticado.",
+        "operationId": "experiencesUpdateSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExperienceScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Agenda atualizada"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Exclusivo para: PRODUTOR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Editar horários da experiência",
+        "tags": [
+          "experiences"
+        ]
+      }
+    },
     "/api/v1/experiences": {
       "post": {
         "description": "HU21/RF21 (CA02-CA05, CA07): cadastra uma experiência, atividade ou atrativo do produtor autenticado, que fica vinculada à conta do token (RN09). Exclusivo do perfil PRODUTOR (RN01, RNF08). Textos são simples (sem HTML). As fotos (1 a 10) têm o formato conferido pelos bytes e são regravadas em WebP sem metadados (EXIF/GPS).",
@@ -2567,6 +2718,10 @@
                     "type": "string",
                     "example": "2 horas",
                     "description": "Número inteiro seguido de minutos ou horas"
+                  },
+                  "agenda": {
+                    "type": "string",
+                    "description": "Agenda JSON com dias, inicio e fim"
                   },
                   "exigeSinal": {
                     "type": "boolean",
@@ -4168,7 +4323,7 @@
   "info": {
     "title": "Rede Cafuringa API",
     "description": "API REST da plataforma **Rede Cafuringa**: produtores rurais da Cafuringa divulgam a produção, e consumidores e visitantes descobrem ofertas da região.\n\n### Primeiros passos\n\n1. **Entre:** em **auth › POST /auth/login**, clique em *Try it out* e envie e-mail e senha. A resposta traz `accessToken`.\n2. **Autorize:** clique em **Authorize** (botão com cadeado, logo abaixo desta apresentação), cole o token e confirme. Ele fica salvo neste navegador até você clicar em *Logout*.\n3. **Teste:** abra qualquer rota, *Try it out* e *Execute*. Rotas com cadeado exigem login; as demais são públicas.\n\nUse o campo de busca (*Filter by tag*) para ir direto a um grupo.\n\n### Perfis de acesso (RN01, RNF08)\n\n| Perfil | O que pode fazer |\n|---|---|\n| Visitante (sem login) | Ler perfis públicos, catálogo e produtos; cadastrar-se; recuperar acesso |\n| `CONSUMIDOR` | O mesmo que o visitante, com sessão; solicitar pré-reserva de experiências |\n| `PRODUTOR` | Registrar trajetória e foto de perfil; cadastrar produtos; consultar e responder pré-reservas recebidas |\n| `ADMINISTRADOR` | Consultar usuários e cadastrar outros administradores |\n\nToda rota exige login, exceto as marcadas como públicas (negação por padrão). Perfil sem permissão recebe **403**; sem token ou com token inválido, **401**.\n\n### Convenções\n\n| Tema | Como funciona |\n|---|---|\n| **Erros** | Corpo `ErrorResponse` (`statusCode`, `message`, `error`). Em validação (400), `message` é uma lista de orientações em português, prontas para exibir |\n| **Paginação** | Listas devolvem `{ itens, total, pagina, limite }`; use `?pagina=` e `?limite=` |\n| **Fotos** | Envio em `multipart/form-data`. PNG, JPEG ou WebP; a API regrava em WebP **sem metadados** (EXIF/GPS). Os caminhos devolvidos são relativos à base da API e levam a versão: podem ficar em cache para sempre |\n| **Reenvio seguro** | `POST /products` e `POST /experiences` aceitam `Idempotency-Key`: repetir com a mesma chave após uma queda de conexão não duplica o cadastro |\n| **Limites de uso** | Login, cadastro e recuperação de acesso têm limite de tentativas por IP: **429** com `Retry-After` (segundos) |\n| **Rastreio** | Envie `x-request-id` (1 a 128 caracteres de `A-Za-z0-9._-`); ele volta na resposta e nos logs. Sem ele, a API gera um UUID |\n| **Dados pessoais** | Respostas nunca trazem hash de senha nem CPF completo (vem mascarado). Perfis públicos só mostram dados de divulgação (RN07, RNF11) |\n| **Versão** | SemVer em `info.version`; regras em *docs/shared/contratos.md*. Tipos do front gerados a partir deste contrato (`./scripts/dev.sh contract`) |",
-    "version": "0.18.0",
+    "version": "0.20.0",
     "contact": {
       "name": "Equipe Bytelab",
       "url": "https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa",
@@ -4225,9 +4380,70 @@
       }
     },
     "schemas": {
+      "AcceptTermsDto": {
+        "type": "object",
+        "properties": {
+          "versaoTermos": {
+            "type": "string",
+            "enum": [
+              "1.0"
+            ],
+            "description": "Versão lida e aceita"
+          }
+        },
+        "required": [
+          "versaoTermos"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400,
+            "description": "Mesmo valor do status HTTP"
+          },
+          "message": {
+            "description": "Texto do erro. Nas falhas de validação (400) é uma lista, uma mensagem por campo inválido.",
+            "oneOf": [
+              {
+                "type": "string",
+                "example": "Unauthorized"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "CPF inválido",
+                  "Senha é obrigatória"
+                ]
+              }
+            ]
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request",
+            "description": "Nome do status HTTP"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "error"
+        ]
+      },
       "CreateConsumerDto": {
         "type": "object",
         "properties": {
+          "versaoTermos": {
+            "type": "string",
+            "enum": [
+              "1.0"
+            ],
+            "description": "Versão lida e aceita"
+          },
           "nome": {
             "type": "string",
             "example": "Maria das Graças"
@@ -4258,6 +4474,7 @@
           }
         },
         "required": [
+          "versaoTermos",
           "nome",
           "cpf",
           "email",
@@ -4268,6 +4485,10 @@
       "UserResponse": {
         "type": "object",
         "properties": {
+          "termosAceitos": {
+            "type": "boolean",
+            "description": "Indica o aceite da versão vigente pelo titular"
+          },
           "id": {
             "type": "string",
             "example": "665f1c2e9b1d4a0012ab34cd",
@@ -4308,45 +4529,6 @@
           "nome",
           "email",
           "perfil"
-        ]
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 400,
-            "description": "Mesmo valor do status HTTP"
-          },
-          "message": {
-            "description": "Texto do erro. Nas falhas de validação (400) é uma lista, uma mensagem por campo inválido.",
-            "oneOf": [
-              {
-                "type": "string",
-                "example": "Unauthorized"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "example": [
-                  "CPF inválido",
-                  "Senha é obrigatória"
-                ]
-              }
-            ]
-          },
-          "error": {
-            "type": "string",
-            "example": "Bad Request",
-            "description": "Nome do status HTTP"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "error"
         ]
       },
       "UpdateConsumerNameDto": {
@@ -4422,6 +4604,18 @@
       "CreateProducerDto": {
         "type": "object",
         "properties": {
+          "versaoTermos": {
+            "type": "string",
+            "enum": [
+              "1.0"
+            ],
+            "description": "Versão lida e aceita"
+          },
+          "dataNascimento": {
+            "type": "string",
+            "example": "1990-05-10",
+            "description": "AAAA-MM-DD. Exige 18 anos ou mais"
+          },
           "nomeIniciativa": {
             "type": "string",
             "example": "Horta Comunitária Cafuringa"
@@ -4481,6 +4675,8 @@
           }
         },
         "required": [
+          "versaoTermos",
+          "dataNascimento",
           "nomeIniciativa",
           "nomeResponsavel",
           "cpf",
@@ -5291,6 +5487,97 @@
           "limite"
         ]
       },
+      "ExperienceScheduleDto": {
+        "type": "object",
+        "properties": {
+          "dias": {
+            "example": [
+              1,
+              2
+            ],
+            "description": "Dias de funcionamento: 0 (domingo) a 6 (sábado)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "inicio": {
+            "type": "string",
+            "example": "08:00",
+            "description": "Início do atendimento (HH:MM)"
+          },
+          "fim": {
+            "type": "string",
+            "example": "12:00",
+            "description": "Fim do atendimento (HH:MM)"
+          }
+        },
+        "required": [
+          "dias",
+          "inicio",
+          "fim"
+        ]
+      },
+      "UpdateExperienceScheduleDto": {
+        "type": "object",
+        "properties": {
+          "agenda": {
+            "$ref": "#/components/schemas/ExperienceScheduleDto"
+          }
+        },
+        "required": [
+          "agenda"
+        ]
+      },
+      "ExperienceScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "dias": {
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "description": "Dias de 0 (domingo) a 6 (sábado)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "inicio": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "fim": {
+            "type": "string",
+            "example": "12:00"
+          }
+        },
+        "required": [
+          "dias",
+          "inicio",
+          "fim"
+        ]
+      },
+      "ExperienceSessionResponse": {
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "fim": {
+            "type": "string",
+            "example": "09:00"
+          }
+        },
+        "required": [
+          "inicio",
+          "fim"
+        ]
+      },
       "ExperienceResponse": {
         "type": "object",
         "properties": {
@@ -5325,6 +5612,21 @@
           "duracao": {
             "type": "string",
             "example": "2 horas"
+          },
+          "agenda": {
+            "description": "Dias e período no horário de Brasília",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceScheduleResponse"
+              }
+            ]
+          },
+          "sessoes": {
+            "description": "Sessões completas do período configurado",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExperienceSessionResponse"
+            }
           },
           "fotos": {
             "example": [
@@ -5567,33 +5869,7 @@
           "horario": {
             "type": "string",
             "example": "09:00",
-            "enum": [
-              "00:00",
-              "01:00",
-              "02:00",
-              "03:00",
-              "04:00",
-              "05:00",
-              "06:00",
-              "07:00",
-              "08:00",
-              "09:00",
-              "10:00",
-              "11:00",
-              "12:00",
-              "13:00",
-              "14:00",
-              "15:00",
-              "16:00",
-              "17:00",
-              "18:00",
-              "19:00",
-              "20:00",
-              "21:00",
-              "22:00",
-              "23:00"
-            ],
-            "description": "Horário de início, de hora em hora (00:00 a 23:00). Não pode ter começado."
+            "description": "Início de uma sessão da experiência, em HH:MM no horário de Brasília."
           },
           "participantes": {
             "type": "number",

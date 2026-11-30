@@ -50,7 +50,7 @@ describe("ResetPasswordPage — HU10 Recuperar acesso à conta", () => {
             screen.getByRole("heading", { name: "Crie uma nova senha" }),
         ).toBeTruthy();
         expect(
-            screen.getByText("Etapa acessada pelo link de recuperação."),
+            screen.getByText("Etapa acessada pelo link de recuperação"),
         ).toBeTruthy();
         expect(screen.getByLabelText("Nova senha")).toBeTruthy();
         expect(screen.getByLabelText("Confirmar nova senha")).toBeTruthy();
@@ -86,8 +86,8 @@ describe("ResetPasswordPage — HU10 Recuperar acesso à conta", () => {
             screen.getByRole("button", { name: "Salvar e entrar" }),
         );
 
-        expect(screen.getByText("Informe a nova senha.")).toBeTruthy();
-        expect(screen.getByText("Confirme a nova senha.")).toBeTruthy();
+        expect(screen.getByText("Informe a nova senha")).toBeTruthy();
+        expect(screen.getByText("Confirme a nova senha")).toBeTruthy();
         expect(resetPassword).not.toHaveBeenCalled();
     });
 
@@ -97,7 +97,7 @@ describe("ResetPasswordPage — HU10 Recuperar acesso à conta", () => {
         await fillAndSubmit(user, { password: "abc123", confirm: "abc123" });
 
         expect(
-            screen.getByText("A senha deve ter no mínimo 8 caracteres."),
+            screen.getByText("A senha deve ter no mínimo 8 caracteres"),
         ).toBeTruthy();
         expect(
             screen.getByLabelText("Nova senha").getAttribute("aria-invalid"),
@@ -114,7 +114,7 @@ describe("ResetPasswordPage — HU10 Recuperar acesso à conta", () => {
         });
 
         expect(
-            screen.getByText("A senha deve ter letras e números."),
+            screen.getByText("A senha deve ter letras e números"),
         ).toBeTruthy();
         expect(resetPassword).not.toHaveBeenCalled();
     });
@@ -127,7 +127,7 @@ describe("ResetPasswordPage — HU10 Recuperar acesso à conta", () => {
             confirm: "novaSenha2",
         });
 
-        expect(screen.getByText("As senhas não conferem.")).toBeTruthy();
+        expect(screen.getByText("As senhas não conferem")).toBeTruthy();
         expect(
             screen
                 .getByLabelText("Confirmar nova senha")
@@ -256,7 +256,7 @@ describe("ResetPasswordPage — HU10 Recuperar acesso à conta", () => {
         });
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Tente novamente em 60 segundos.",
+            "Muitas tentativas. Tente novamente em 60 segundos",
         );
         expect(screen.getByLabelText("Nova senha")).toBeTruthy();
         expect(onNavigate).not.toHaveBeenCalled();

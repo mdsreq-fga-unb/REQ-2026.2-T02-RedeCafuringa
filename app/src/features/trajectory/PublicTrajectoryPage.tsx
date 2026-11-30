@@ -44,8 +44,8 @@ export function PublicTrajectoryPage({
                 setRetryable(!notFound);
                 setError(
                     notFound
-                        ? "Perfil indisponível ou não encontrado."
-                        : "Não foi possível carregar este perfil. Verifique a conexão e tente novamente.",
+                        ? "Perfil indisponível ou não encontrado"
+                        : "Não foi possível carregar este perfil. Verifique a conexão e tente novamente",
                 );
             })
             .finally(() => {

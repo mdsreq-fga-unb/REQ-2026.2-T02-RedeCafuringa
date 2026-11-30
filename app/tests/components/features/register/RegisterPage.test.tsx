@@ -1,3 +1,5 @@
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
+import { acceptOpenTerms } from "../../../fixtures/terms";
 import {
     cleanup,
     render,
@@ -89,6 +91,7 @@ async function fillForm(user: User, input: FormInput = {}) {
 
 async function submit(user: User) {
     await user.click(screen.getByRole("button", { name: "Continuar" }));
+    if (screen.queryByRole("dialog")) await acceptOpenTerms(user);
 }
 
 describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
@@ -190,7 +193,7 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         await submit(user);
 
         const message = await screen.findByText(
-            "Selecione ao menos uma forma de pagamento.",
+            "Selecione ao menos uma forma de pagamento",
         );
         expect(group.getAttribute("aria-describedby")).toBe(message.id);
         expect(group.getAttribute("aria-invalid")).toBe("true");
@@ -314,15 +317,15 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         await submit(user);
 
         for (const message of [
-            "Informe o nome.",
-            "Informe o responsável.",
-            "Informe o CPF.",
-            "Informe a data de nascimento.",
-            "Informe o telefone.",
-            "Informe o e-mail.",
-            "Informe o endereço.",
-            "Informe a senha.",
-            "Confirme a senha.",
+            "Informe o nome",
+            "Informe o responsável",
+            "Informe o CPF",
+            "Informe a data de nascimento",
+            "Informe o telefone",
+            "Informe o e-mail",
+            "Informe o endereço",
+            "Informe a senha",
+            "Confirme a senha",
         ]) {
             expect(screen.getByText(message)).toBeTruthy();
         }
@@ -337,7 +340,7 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         expect(name.getAttribute("aria-invalid")).toBe("true");
         const errorId = name.getAttribute("aria-describedby") ?? "";
         expect(document.getElementById(errorId)?.textContent).toBe(
-            "Informe o nome.",
+            "Informe o nome",
         );
     });
 
@@ -352,11 +355,11 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         });
         await submit(user);
 
-        expect(screen.getByText("CPF inválido.")).toBeTruthy();
+        expect(screen.getByText("CPF inválido")).toBeTruthy();
         expect(
-            screen.getByText("Telefone inválido. Informe o DDD e o número."),
+            screen.getByText("Telefone inválido. Informe o DDD e o número"),
         ).toBeTruthy();
-        expect(screen.getByText("E-mail inválido.")).toBeTruthy();
+        expect(screen.getByText("E-mail inválido")).toBeTruthy();
     });
 
     it("HU02 CA05: rejeita CNPJ inválido no cadastro de MEI", async () => {
@@ -365,7 +368,7 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         await fillForm(user, { cnpj: "11222333000182" });
         await submit(user);
 
-        expect(screen.getByText("CNPJ inválido.")).toBeTruthy();
+        expect(screen.getByText("CNPJ inválido")).toBeTruthy();
     });
 
     // CA04
@@ -379,7 +382,7 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         await submit(user);
 
         expect(
-            screen.getByText("A senha deve ter no mínimo 8 caracteres."),
+            screen.getByText("A senha deve ter no mínimo 8 caracteres"),
         ).toBeTruthy();
     });
 
@@ -389,14 +392,14 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         await fillForm(user, { confirmPassword: "senha-segura-2" });
         await submit(user);
 
-        expect(screen.getByText("As senhas não conferem.")).toBeTruthy();
+        expect(screen.getByText("As senhas não conferem")).toBeTruthy();
     });
 
     it("não mostra erros quando o formulário está válido, e limpa os erros anteriores", async () => {
         const { user } = renderRegister();
 
         await submit(user);
-        expect(screen.getByText("Informe o nome.")).toBeTruthy();
+        expect(screen.getByText("Informe o nome")).toBeTruthy();
 
         await fillForm(user);
         await submit(user);
@@ -409,22 +412,30 @@ describe("RegisterPage — HU02 Cadastrar perfil de produtor", () => {
         const { onNavigate, user } = renderRegister();
 
         await fillForm(user);
+        const consent = screen.getByRole("checkbox", {
+            name: "Concordo com os termos de uso",
+        });
+        expect(consent).toHaveProperty("checked", false);
+        await user.click(consent);
         await submit(user);
 
         await waitFor(() =>
             expect(onNavigate).toHaveBeenCalledWith("/conta-criada/producer"),
         );
-        expect(registerProducer).toHaveBeenCalledWith({
-            name: "Horta da Maria",
-            responsible: "Maria da Silva",
-            document: "52998224725",
-            category: "Produtos",
-            paymentMethods: ["Pix", "Cartão de crédito"],
-            phone: "61912345678",
-            email: "maria@exemplo.com",
-            address: "Chácara 12, Núcleo Rural, Brasília - DF",
-            password: "senha-segura-1",
-        });
+        expect(registerProducer).toHaveBeenCalledWith(
+            {
+                name: "Horta da Maria",
+                responsible: "Maria da Silva",
+                document: "52998224725",
+                category: "Produtos",
+                paymentMethods: ["Pix", "Cartão de crédito"],
+                phone: "61912345678",
+                email: "maria@exemplo.com",
+                address: "Chácara 12, Núcleo Rural, Brasília - DF",
+                password: "senha-segura-1",
+            },
+            { version: TERMS_VERSION, birthDate: "10-05-1990" },
+        );
     });
 
     it("não chama o serviço nem navega quando o formulário é inválido", async () => {
@@ -508,7 +519,7 @@ describe("RegisterPage — falhas ao cadastrar", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert.textContent).toBe(
-            "CPF/CNPJ ou e-mail já cadastrado. Entre na sua conta ou recupere o acesso.",
+            "CPF/CNPJ ou e-mail já cadastrado. Entre na sua conta ou recupere o acesso",
         );
 
         await user.click(
@@ -536,9 +547,9 @@ describe("RegisterPage — falhas ao cadastrar", () => {
     });
 
     it.each([
-        [30, "Muitas tentativas. Tente novamente em 30 segundos."],
-        [1, "Muitas tentativas. Tente novamente em 1 segundo."],
-        [undefined, "Muitas tentativas. Tente novamente em instantes."],
+        [30, "Muitas tentativas. Tente novamente em 30 segundos"],
+        [1, "Muitas tentativas. Tente novamente em 1 segundo"],
+        [undefined, "Muitas tentativas. Tente novamente em instantes"],
     ] as const)(
         "avisa o limite de tentativas (espera: %s)",
         async (seconds, message) => {
@@ -569,7 +580,7 @@ describe("RegisterPage — falhas ao cadastrar", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert.textContent).toBe(
-            "Não foi possível concluir o cadastro agora. Tente novamente em instantes.",
+            "Não foi possível concluir o cadastro agora. Tente novamente em instantes",
         );
     });
 
@@ -582,7 +593,7 @@ describe("RegisterPage — falhas ao cadastrar", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert.textContent).toBe(
-            "Não foi possível concluir o cadastro agora. Tente novamente em instantes.",
+            "Não foi possível concluir o cadastro agora. Tente novamente em instantes",
         );
     });
 
@@ -638,6 +649,7 @@ it("mantém o produtor na primeira etapa quando o CPF já existe", async () => {
     const user = userEvent.setup();
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "Continuar" }));
+    if (screen.queryByRole("dialog")) await acceptOpenTerms(user);
 
     const cpf = screen.getByLabelText("CPF");
     await waitFor(() => expect(document.activeElement).toBe(cpf));

@@ -38,7 +38,7 @@ describe('HU44/RF44 — Solicitar pré-reserva de experiência (e2e)', () => {
   async function seedExperience(
     overrides: Partial<Record<string, unknown>> = {},
   ) {
-    const { user: producer } = await seedProducer(t);
+    const { user: producer, dto } = await seedProducer(t);
     const experience = await experiences().create({
       produtor: producer._id,
       nome: 'Trilha guiada da nascente',
@@ -47,12 +47,14 @@ describe('HU44/RF44 — Solicitar pré-reserva de experiência (e2e)', () => {
       valorCentavos: 4550,
       local: 'Sítio Boa Vista',
       duracao: '2 horas',
+      agenda: { dias: [0, 1, 2, 3, 4, 5, 6], inicio: '09:00', fim: '23:00' },
       fotos: [{ id: new Types.ObjectId(), versao: 'v1' }],
       ...overrides,
     });
     return {
       experienceId: experience._id.toHexString(),
       producerId: producer._id.toHexString(),
+      credentials: { email: dto.email, senha: dto.senha },
     };
   }
 
@@ -118,6 +120,59 @@ describe('HU44/RF44 — Solicitar pré-reserva de experiência (e2e)', () => {
       expect(res.body).not.toHaveProperty('produtor');
       expect(JSON.stringify(res.body)).not.toMatch(/email|cpf|telefone/i);
     });
+  });
+
+  it('reflete mudanças do produtor nas sessões novas sem ocupar a vaga com solicitações pendentes', async () => {
+    const { experienceId, credentials } = await seedExperience({
+      duracao: '90 minutos',
+    });
+    const consumer = await loginAs(t, Role.CONSUMIDOR);
+    const login = await t
+      .request()
+      .post('/api/v1/auth/login')
+      .send(credentials)
+      .expect(200);
+    const experiencePath = '/api/v1/experiences/' + experienceId;
+    const booking = makeBooking({ experienciaId: experienceId });
+    const weekday = new Date(booking.data + 'T00:00:00Z').getUTCDay();
+    const agenda = { dias: [weekday], inicio: '09:00', fim: '12:30' };
+    const update = (token: string, value: typeof agenda) =>
+      t
+        .request()
+        .patch(experiencePath + '/agenda')
+        .set('Authorization', 'Bearer ' + token)
+        .send({ agenda: value });
+    await update(await loginAs(t, Role.PRODUTOR), agenda).expect(404);
+    await update(login.body.accessToken, { ...agenda, fim: '10:00' }).expect(
+      400,
+    );
+    await update(login.body.accessToken, agenda).expect(204);
+    const details = await t.request().get(experiencePath).expect(200);
+    expect(details.body.sessoes).toEqual([
+      { inicio: '09:00', fim: '10:30' },
+      { inicio: '10:30', fim: '12:00' },
+    ]);
+    await post(
+      consumer,
+      Object.assign({}, booking, { horario: '12:00' }),
+    ).expect(400);
+    await update(login.body.accessToken, {
+      ...agenda,
+      dias: [(weekday + 1) % 7],
+    }).expect(204);
+    await post(
+      consumer,
+      Object.assign({}, booking, { horario: '10:30' }),
+    ).expect(400);
+    await update(login.body.accessToken, agenda).expect(204);
+    await post(
+      consumer,
+      Object.assign({}, booking, { horario: '10:30' }),
+    ).expect(201);
+    await post(
+      consumer,
+      Object.assign({}, booking, { horario: '10:30' }),
+    ).expect(201);
   });
 
   describe('CA04: valida os dados antes de registrar', () => {

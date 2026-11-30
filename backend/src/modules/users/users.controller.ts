@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -28,6 +29,8 @@ import {
   ErrorResponse,
   RETRY_AFTER_HEADER,
 } from '../../common/dto/error.response.js';
+import { AllowWithoutTerms } from '../auth/decorators/allow-without-terms.decorator.js';
+import { AcceptTermsDto } from './dto/accept-terms.dto.js';
 import { AuthThrottle } from '../auth/decorators/auth-throttle.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Public } from '../auth/decorators/public.decorator.js';
@@ -62,6 +65,29 @@ export class UsersController {
     private readonly deletion: AccountDeletionService,
   ) {}
 
+  @AllowWithoutTerms()
+  @Roles(Role.CONSUMIDOR, Role.PRODUTOR)
+  @Put('me/terms')
+  @Header('Cache-Control', 'no-store')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({
+    summary: 'Registrar o aceite da versão vigente dos termos',
+    description:
+      'Registra a versão aceita pelo titular autenticado e o horário do servidor. Repetir o aceite da mesma versão preserva o primeiro registro.',
+  })
+  @ApiNoContentResponse({ description: 'Aceite registrado' })
+  @ApiBadRequestResponse({ type: ErrorResponse })
+  @ApiUnauthorizedResponse({ type: ErrorResponse })
+  @ApiForbiddenResponse({ type: ErrorResponse })
+  @ApiNotFoundResponse({ type: ErrorResponse })
+  acceptTerms(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: AcceptTermsDto,
+  ) {
+    return this.users.acceptTerms(user.id, dto.versaoTermos);
+  }
+
   /** HU01 — cadastro público de consumidor. */
   @Public()
   @AuthThrottle()
@@ -90,6 +116,7 @@ export class UsersController {
   }
 
   @Roles(Role.CONSUMIDOR)
+  @AllowWithoutTerms()
   @Put('consumers/me')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth('bearer')
@@ -133,6 +160,7 @@ export class UsersController {
   }
 
   @Roles(Role.PRODUTOR)
+  @AllowWithoutTerms()
   @Get('producers/me')
   @ApiBearerAuth('bearer')
   @ApiOperation({
@@ -147,6 +175,7 @@ export class UsersController {
   }
 
   @Roles(Role.PRODUTOR)
+  @AllowWithoutTerms()
   @Put('producers/me')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth('bearer')

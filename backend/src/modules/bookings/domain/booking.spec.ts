@@ -1,6 +1,5 @@
 import {
   acceptedPaymentMethods,
-  BOOKING_HOURS,
   BookingStatus,
   INITIAL_BOOKING_STATUS,
   isBookingInPast,
@@ -84,13 +83,6 @@ describe('HU44 — regras da pré-reserva', () => {
   it('CA03 — participantes vão de 1 a 50, como no formulário', () => {
     expect(PARTICIPANTES_MIN).toBe(1);
     expect(PARTICIPANTES_MAX).toBe(50);
-  });
-
-  it('CA03 — horários de hora em hora, de 00:00 a 23:00', () => {
-    expect(BOOKING_HOURS).toHaveLength(24);
-    expect(BOOKING_HOURS[0]).toBe('00:00');
-    expect(BOOKING_HOURS[9]).toBe('09:00');
-    expect(BOOKING_HOURS[23]).toBe('23:00');
   });
 
   describe('CA04 — isValidBookingDate', () => {

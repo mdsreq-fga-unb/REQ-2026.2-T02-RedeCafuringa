@@ -198,7 +198,7 @@ describe("HU45 — consultar pré-reservas no app", () => {
 
         expect(
             await screen.findByText(
-                "O perfil de administradora não tem pré-reservas.",
+                "O perfil de administradora não tem pré-reservas",
             ),
         ).toBeTruthy();
         expect(bookingCalls(fetchMock)).toHaveLength(0);

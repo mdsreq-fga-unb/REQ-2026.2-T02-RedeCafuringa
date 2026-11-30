@@ -20,11 +20,18 @@ function makeContext(headers: Record<string, string> = {}) {
 
 function setup({
   isPublic = false,
+  allowedWithoutTerms = false,
   payload = { sub: 'user-id', perfil: Role.CONSUMIDOR, iat: 1000 } as unknown,
-  account = { ativo: true, perfil: Role.CONSUMIDOR } as unknown,
+  account = {
+    ativo: true,
+    perfil: Role.CONSUMIDOR,
+    termosAceitos: true,
+  } as unknown,
 } = {}) {
   const reflector = {
-    getAllAndOverride: vi.fn().mockReturnValue(isPublic),
+    getAllAndOverride: vi.fn((key: string) =>
+      key === 'allowWithoutTerms' ? allowedWithoutTerms : isPublic,
+    ),
   } as unknown as Reflector;
   const jwt = {
     verifyAsync:
@@ -88,6 +95,24 @@ describe('JwtAuthGuard (RNF08 — negação por padrão)', () => {
     );
   });
 
+  it.each([false, true])(
+    'respeita a exceção de aceite da rota (%s)',
+    async (allowedWithoutTerms) => {
+      const { guard } = setup({
+        allowedWithoutTerms,
+        account: { ativo: true, perfil: Role.CONSUMIDOR, termosAceitos: false },
+      });
+      const check = guard.canActivate(
+        makeContext({ authorization: 'Bearer abc' }).context,
+      );
+      if (allowedWithoutTerms) await expect(check).resolves.toBe(true);
+      else
+        await expect(check).rejects.toThrow(
+          'Aceite os termos de uso para continuar',
+        );
+    },
+  );
+
   it('anexa o usuário autenticado à requisição', async () => {
     const { guard, jwt } = setup();
     const { context, request } = makeContext({
@@ -145,6 +170,7 @@ describe('JwtAuthGuard (RNF08 — negação por padrão)', () => {
           ativo: true,
           perfil: Role.CONSUMIDOR,
           credenciaisAlteradasEm: new Date(500 * 1000),
+          termosAceitos: true,
         },
       });
       const { context } = makeContext({ authorization: 'Bearer abc' });

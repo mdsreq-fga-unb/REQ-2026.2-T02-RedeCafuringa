@@ -133,7 +133,7 @@
     const state = document.createElement("td");
     state.className = "hu-table__stack";
     appendBadge(state,card,".hu-status-prioridade");
-    appendBadge(state,card,".hu-status-execucao, .hu-status-planejada");
+    appendBadge(state,card,".hu-status-execucao, .hu-status-planejada, .hu-status-concluida");
     tr.appendChild(state);
     return tr;
   }

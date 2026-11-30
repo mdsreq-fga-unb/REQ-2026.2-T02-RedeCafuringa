@@ -132,7 +132,7 @@ describe("pré-reserva aceita — sinal por Pix (consumidora)", () => {
 
         expect(
             screen.getByText(
-                "A produtora ainda não liberou a chave Pix. Fale com ela para combinar o pagamento do sinal.",
+                "A produtora ainda não liberou a chave Pix. Fale com ela para combinar o pagamento do sinal",
             ),
         ).toBeTruthy();
         expect(screen.queryByRole("checkbox")).toBeNull();
@@ -141,13 +141,13 @@ describe("pré-reserva aceita — sinal por Pix (consumidora)", () => {
     it.each([
         [
             "expirado",
-            "O prazo para pagar o sinal terminou em 22/11/2026 às 10h30. A vaga foi liberada.",
+            "O prazo para pagar o sinal terminou em 22/11/2026 às 10h30. A vaga foi liberada",
         ],
         [
             "comprovante-enviado",
-            "Comprovante enviado. A produtora vai conferir o pagamento no banco.",
+            "Comprovante enviado. A produtora vai conferir o pagamento no banco",
         ],
-        ["sinal-confirmado", "Sinal confirmado. Sua vaga está garantida."],
+        ["sinal-confirmado", "Sinal confirmado. Sua vaga está garantida"],
         [
             "dispensado",
             "Esta experiência não pede sinal. Você paga R$ 182,00 no dia, com a produtora.",
@@ -196,7 +196,7 @@ describe("pré-reserva aceita — sinal (produtora)", () => {
 
         expect(
             await screen.findByText(
-                "Sinal de R$ 91,00: aguardando o pagamento da consumidora até 22/11/2026 às 10h30.",
+                "Sinal de R$ 91,00: aguardando o pagamento da consumidora até 22/11/2026 às 10h30",
             ),
         ).toBeTruthy();
         expect(

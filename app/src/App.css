@@ -112,6 +112,25 @@ select option {
     background: var(--paper);
 }
 
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.topbar-actions .explore-login {
+    padding-inline: clamp(0.5rem, 4vw, 1.5rem);
+}
+
+.topbar-terms {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 0.875rem;
+    text-underline-offset: 0.2em;
+}
+
 .brand,
 .back-row button,
 .bottom-nav button,

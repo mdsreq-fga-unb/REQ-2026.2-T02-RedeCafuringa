@@ -121,7 +121,7 @@ describe("consumidora — avisar o pagamento do sinal", () => {
         fireEvent.click(sendButton());
 
         await screen.findByText(
-            "Comprovante enviado. A produtora vai conferir o pagamento no banco.",
+            "Comprovante enviado. A produtora vai conferir o pagamento no banco",
         );
         expect(openSpy).toHaveBeenCalledWith(
             `https://wa.me/5561999998888?text=${encodeURIComponent(MESSAGE)}`,
@@ -140,7 +140,7 @@ describe("consumidora — avisar o pagamento do sinal", () => {
         fireEvent.click(sendButton());
 
         await screen.findByText(
-            "Comprovante enviado. A produtora vai conferir o pagamento no banco.",
+            "Comprovante enviado. A produtora vai conferir o pagamento no banco",
         );
         expect(share).toHaveBeenCalledWith({ files: [file], text: MESSAGE });
         expect(openSpy).not.toHaveBeenCalled();
@@ -173,7 +173,7 @@ describe("consumidora — avisar o pagamento do sinal", () => {
 
         expect(
             await screen.findByText(
-                "Envie o comprovante para a produtora pelo contato que vocês combinaram.",
+                "Envie o comprovante para a produtora pelo contato que vocês combinaram",
             ),
         ).toBeTruthy();
         fireEvent.click(sendButton());
@@ -188,7 +188,7 @@ describe("consumidora — avisar o pagamento do sinal", () => {
                 .fn()
                 .mockRejectedValue(
                     new BookingPaymentError(
-                        "O prazo para pagar o sinal terminou. Fale com a produtora.",
+                        "O prazo para pagar o sinal terminou. Fale com a produtora",
                     ),
                 ),
         });
@@ -197,7 +197,7 @@ describe("consumidora — avisar o pagamento do sinal", () => {
         fireEvent.click(sendButton());
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "O prazo para pagar o sinal terminou. Fale com a produtora.",
+            "O prazo para pagar o sinal terminou. Fale com a produtora",
         );
     });
 });
@@ -233,7 +233,7 @@ describe("produtora — confirmar ou contestar o sinal", () => {
 
         expect(
             await screen.findByText(
-                "Confira no extrato do seu banco antes de confirmar.",
+                "Confira no extrato do seu banco antes de confirmar",
             ),
         ).toBeTruthy();
         fireEvent.click(
@@ -241,7 +241,7 @@ describe("produtora — confirmar ou contestar o sinal", () => {
         );
 
         expect(
-            await screen.findByText("Sinal de R$ 91,00 confirmado."),
+            await screen.findByText("Sinal de R$ 91,00 confirmado"),
         ).toBeTruthy();
         expect(confirm).toHaveBeenCalledWith("b1");
     });
@@ -257,7 +257,7 @@ describe("produtora — confirmar ou contestar o sinal", () => {
 
         expect(
             await screen.findByText(
-                "Sinal de R$ 91,00: aguardando o pagamento da consumidora até 22/11/2026 às 10h30.",
+                "Sinal de R$ 91,00: aguardando o pagamento da consumidora até 22/11/2026 às 10h30",
             ),
         ).toBeTruthy();
         expect(notFound).toHaveBeenCalledWith("b1");

@@ -10,17 +10,17 @@ describe("validateLogin", () => {
 
     it("sinaliza e-mail e senha vazios", () => {
         expect(validateLogin({ email: "", password: "" })).toEqual({
-            email: "Informe o e-mail.",
-            password: "Informe a senha.",
+            email: "Informe o e-mail",
+            password: "Informe a senha",
         });
     });
 
     it("sinaliza e-mail com formato inválido", () => {
         expect(validateLogin({ email: "ana@", password: "x" })).toEqual({
-            email: "E-mail com formato inválido.",
+            email: "E-mail com formato inválido",
         });
         expect(validateLogin({ email: "sem-arroba", password: "x" })).toEqual({
-            email: "E-mail com formato inválido.",
+            email: "E-mail com formato inválido",
         });
     });
 });

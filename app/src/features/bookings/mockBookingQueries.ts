@@ -61,49 +61,49 @@ function paymentActionError(
     if (record.status !== "aceita")
         return {
             "enviar-comprovante":
-                "Só é possível avisar o pagamento de uma pré-reserva aceita.",
+                "Só é possível avisar o pagamento de uma pré-reserva aceita",
             "confirmar-sinal":
-                "Só é possível confirmar o sinal de uma pré-reserva aceita.",
+                "Só é possível confirmar o sinal de uma pré-reserva aceita",
             "nao-encontrado":
-                "Só é possível contestar o pagamento de uma pré-reserva aceita.",
+                "Só é possível contestar o pagamento de uma pré-reserva aceita",
             "dispensar-sinal":
-                "Só é possível dispensar o sinal de uma pré-reserva aceita.",
+                "Só é possível dispensar o sinal de uma pré-reserva aceita",
             "registrar-pagamento":
-                "Só é possível registrar o pagamento de uma pré-reserva aceita.",
+                "Só é possível registrar o pagamento de uma pré-reserva aceita",
         }[action];
     if (!payment)
         return action === "registrar-pagamento"
-            ? "Esta pré-reserva não tem pagamento registrado."
-            : "Esta pré-reserva não pede sinal.";
+            ? "Esta pré-reserva não tem pagamento registrado"
+            : "Esta pré-reserva não pede sinal";
     if (payment.situacao === "pagamento-recebido")
-        return "O pagamento desta pré-reserva já foi registrado.";
+        return "O pagamento desta pré-reserva já foi registrado";
     if (action === "registrar-pagamento")
         return payment.situacao === "sinal-confirmado" ||
             payment.situacao === "dispensado"
             ? null
-            : "Confirme ou dispense o sinal antes de registrar o pagamento.";
+            : "Confirme ou dispense o sinal antes de registrar o pagamento";
     if (payment.situacao === "dispensado")
         return action === "dispensar-sinal"
-            ? "O sinal desta pré-reserva já foi dispensado."
-            : "Esta pré-reserva não pede sinal.";
+            ? "O sinal desta pré-reserva já foi dispensado"
+            : "Esta pré-reserva não pede sinal";
     if (payment.situacao === "sinal-confirmado")
-        return "O sinal desta pré-reserva já foi confirmado.";
+        return "O sinal desta pré-reserva já foi confirmado";
     if (action === "enviar-comprovante") {
         if (payment.situacao === "expirado")
-            return "O prazo para pagar o sinal terminou. Fale com a produtora.";
+            return "O prazo para pagar o sinal terminou. Fale com a produtora";
         if (payment.situacao === "comprovante-enviado")
-            return "Você já avisou que pagou o sinal. A produtora vai conferir.";
+            return "Você já avisou que pagou o sinal. A produtora vai conferir";
     }
     if (
         action === "dispensar-sinal" &&
         payment.situacao === "comprovante-enviado"
     )
-        return "A consumidora avisou que pagou: confira o extrato e confirme o sinal.";
+        return "A consumidora avisou que pagou: confira o extrato e confirme o sinal";
     if (
         action === "nao-encontrado" &&
         payment.situacao !== "comprovante-enviado"
     )
-        return "A consumidora ainda não avisou que pagou o sinal.";
+        return "A consumidora ainda não avisou que pagou o sinal";
     return null;
 }
 
@@ -145,18 +145,18 @@ export async function updateMockPayment(
         !canView(record, experience, viewer) ||
         producerAction !== (viewer.role === "producer")
     )
-        return { ok: false, message: "Pré-reserva não encontrada." };
+        return { ok: false, message: "Pré-reserva não encontrada" };
     if (action === "sinal-devolvido") {
         const refund = record.pagamentoCancelado?.devolucao;
         if (refund === "feita")
             return {
                 ok: false,
-                message: "A devolução do sinal já foi registrada.",
+                message: "A devolução do sinal já foi registrada",
             };
         if (record.status !== "cancelada" || refund !== "pendente")
             return {
                 ok: false,
-                message: "Não há sinal a devolver nesta pré-reserva.",
+                message: "Não há sinal a devolver nesta pré-reserva",
             };
         const payment: DemoPayment = {
             ...record.pagamentoCancelado!,
@@ -179,9 +179,9 @@ export async function updateMockPayment(
 /** Por que a produtora não cancela: a pendente se responde (HU47). */
 const PRODUCER_NOT_CANCELLABLE: Record<string, string> = {
     pendente:
-        "Esta pré-reserva ainda está pendente: responda aceitando ou recusando.",
-    recusada: "Esta pré-reserva foi recusada e não pode ser cancelada.",
-    cancelada: "Esta pré-reserva já foi cancelada.",
+        "Esta pré-reserva ainda está pendente: responda aceitando ou recusando",
+    recusada: "Esta pré-reserva foi recusada e não pode ser cancelada",
+    cancelada: "Esta pré-reserva já foi cancelada",
 };
 
 type DemoCancelled = MockBookingRecord & {
@@ -215,7 +215,7 @@ export async function cancelMockAccepted(
             message:
                 (by === "produtora"
                     ? PRODUCER_NOT_CANCELLABLE[record.status]
-                    : undefined) ?? "Esta pré-reserva não pode ser cancelada.",
+                    : undefined) ?? "Esta pré-reserva não pode ser cancelada",
         };
     const payment = demoPayment(record, experience);
     const outcome = payment

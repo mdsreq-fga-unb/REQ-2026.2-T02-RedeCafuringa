@@ -69,7 +69,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
             screen.getByRole("button", { name: "Enviar instruções" }),
         );
 
-        expect(screen.getByText("Informe o e-mail.")).toBeTruthy();
+        expect(screen.getByText("Informe o e-mail")).toBeTruthy();
         expect(requestAccessRecovery).not.toHaveBeenCalled();
     });
 
@@ -78,7 +78,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
 
         await sendEmail(user, "ana@");
 
-        expect(screen.getByText("E-mail com formato inválido.")).toBeTruthy();
+        expect(screen.getByText("E-mail com formato inválido")).toBeTruthy();
         expect(
             screen.getByLabelText("E-mail").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -123,7 +123,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
 
         expect(
             await screen.findByText(
-                "Se houver uma conta com esse endereço, você receberá as instruções para recuperar o acesso.",
+                "Se houver uma conta com esse endereço, você receberá as instruções para recuperar o acesso",
             ),
         ).toBeTruthy();
     });
@@ -137,7 +137,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
             screen.getByRole("button", { name: "Reenviar e-mail" }),
         );
 
-        expect(await screen.findByText("E-mail reenviado.")).toBeTruthy();
+        expect(await screen.findByText("E-mail reenviado")).toBeTruthy();
         expect(requestAccessRecovery).toHaveBeenCalledTimes(2);
         expect(requestAccessRecovery).toHaveBeenLastCalledWith(
             "ana@exemplo.com",
@@ -158,12 +158,12 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         );
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Aguarde alguns instantes e tente novamente.",
+            "Muitas tentativas. Aguarde alguns instantes e tente novamente",
         );
         expect(
             screen.getByRole("heading", { name: "Confira seu e-mail" }),
         ).toBeTruthy();
-        expect(screen.queryByText("E-mail reenviado.")).toBeNull();
+        expect(screen.queryByText("E-mail reenviado")).toBeNull();
     });
 
     it("volta para a entrada pelo botão Voltar para entrar", async () => {
@@ -205,7 +205,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         await sendEmail(user);
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Tente novamente em 30 segundos.",
+            "Muitas tentativas. Tente novamente em 30 segundos",
         );
         expect(
             screen.getByRole("heading", { name: "Vamos recuperar seu acesso" }),
@@ -222,7 +222,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         await sendEmail(user);
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Aguarde alguns instantes e tente novamente.",
+            "Muitas tentativas. Aguarde alguns instantes e tente novamente",
         );
     });
 
@@ -296,7 +296,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         await user.click(
             screen.getByRole("button", { name: "Reenviar e-mail" }),
         );
-        const resent = await screen.findByText("E-mail reenviado.");
+        const resent = await screen.findByText("E-mail reenviado");
         expect(resent.className).not.toContain("recovery-sent");
     });
 });

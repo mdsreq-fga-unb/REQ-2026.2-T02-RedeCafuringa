@@ -59,8 +59,8 @@ export function ProducerCancel({
         >
             <p className="booking-cancel-warning">
                 {deposit
-                    ? `A consumidora verá a pré-reserva como cancelada, e você devolve o sinal de ${formatCentavos(deposit.cents)} por Pix.`
-                    : "A consumidora verá a pré-reserva como cancelada."}
+                    ? `A consumidora verá a pré-reserva como cancelada, e você devolve o sinal de ${formatCentavos(deposit.cents)} por Pix`
+                    : "A consumidora verá a pré-reserva como cancelada"}
             </p>
             {error && (
                 <p className="form-alert" role="alert">

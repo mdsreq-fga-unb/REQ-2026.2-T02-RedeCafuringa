@@ -168,7 +168,7 @@ it("CA02: mantém textos, ordem dos campos e navegação do protótipo", async (
     mockExperienceApi();
     await openExperience();
     expect(
-        screen.getByText("Convide as pessoas a conhecer sua iniciativa."),
+        screen.getByText("Convide as pessoas a conhecer sua iniciativa"),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Voltar" })).toBeTruthy();
     const ordered = Object.values(fields());
@@ -287,6 +287,11 @@ it("RNF04: permite percorrer o formulário por teclado", async () => {
         f.local,
         f.duracao,
         f.unidade,
+        ...within(
+            screen.getByRole("group", { name: "Horários de pré-reserva" }),
+        ).getAllByRole("checkbox"),
+        screen.getByLabelText("Início do atendimento"),
+        screen.getByLabelText("Fim do atendimento"),
         f.preco,
     ]) {
         await user.tab();
@@ -363,6 +368,34 @@ it.each(["nome", "descricao", "local", "duracao", "preco"] as const)(
     },
 );
 
+it("CA04: exige dias e período de atendimento para publicar a experiência", async () => {
+    session();
+    const api = mockExperienceApi();
+    const { user } = await openExperience();
+    await fillExperience(user, { agenda: false });
+    submit();
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+        /dias e o período de atendimento/i,
+    );
+    expect(submissions(api)).toHaveLength(0);
+    expect(screen.queryByText(/apenas para consulta/i)).toBeNull();
+});
+
+it("CA04: recusa período que não comporta a duração da experiência", async () => {
+    session();
+    const api = mockExperienceApi();
+    const { user } = await openExperience();
+    await fillExperience(user);
+    fireEvent.change(screen.getByLabelText("Fim do atendimento"), {
+        target: { value: "0900" },
+    });
+    submit();
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+        /comporte a duração/i,
+    );
+    expect(submissions(api)).toHaveLength(0);
+});
+
 it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifica responsável", async () => {
     session();
     const api = mockExperienceApi();
@@ -381,6 +414,11 @@ it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifi
     expect(body.get("categoria")).toBe("Experiência");
     expect(body.get("local")).toBe(experience.local);
     expect(body.get("duracao")).toBe(experience.duracao);
+    expect(JSON.parse(String(body.get("agenda")))).toEqual({
+        dias: [1],
+        inicio: "08:00",
+        fim: "12:00",
+    });
     expect(body.get("valorPorPessoa")).toBe("45");
     expect(body.getAll("fotos")).toHaveLength(1);
     for (const key of [
@@ -392,7 +430,7 @@ it("CA03/CA05/CA08: publica dados e fotos sem escolher dono, confirma e identifi
     ])
         expect(body.has(key)).toBe(false);
     expect(screen.getByRole("status").textContent).toBe(
-        "O cadastro foi concluído e sua oferta está disponível para consulta.",
+        "O cadastro foi concluído e sua oferta está disponível para consulta",
     );
     expect(
         screen.queryByRole("navigation", { name: /navegação principal/i }),

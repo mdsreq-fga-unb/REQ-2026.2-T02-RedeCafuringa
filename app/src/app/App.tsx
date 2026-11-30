@@ -1,3 +1,4 @@
+import { TermsDialog, TermsText } from "@/features/terms/TermsDialog";
 import { useCallback, useEffect, useState } from "react";
 import { BrandHeader, BottomNavigation } from "@/components";
 import { AccountPage } from "@/features/account";
@@ -25,7 +26,7 @@ import { ProfilePage } from "@/features/profile";
 import { demoPublicProfiles } from "@/features/profile/publicProfileDemo";
 import { ExplorePage } from "@/features/profile/ExplorePage";
 import { SearchResultsPage } from "@/features/search/SearchResultsPage";
-import type { AuthResult } from "@/shared/types";
+import type { AuthResult, Role } from "@/shared/types";
 import {
     offerDetailsRoute,
     rememberOfferOrigin,
@@ -84,6 +85,18 @@ import {
     parseBookingRoute,
 } from "@/features/bookings/bookingRoutes";
 
+function signInDestination(
+    route: string,
+    role: Role,
+    contactSubject: string | null,
+): string {
+    return (
+        bookingConsultationReturnRoute(route, role) ??
+        bookingReturnRoute(route, role) ??
+        postLoginRoute(role, contactSubject)
+    );
+}
+
 export function App() {
     const [exploreCategory, setExploreCategory] = useState("Produtos");
     const [exploreSearch, setExploreSearch] = useState("");
@@ -107,7 +120,17 @@ export function App() {
         signIn,
         signOut,
         saveConsumerName,
+        termsAccepted,
+        acceptTerms,
+        sessionToken,
     } = useDemoSession();
+    const [declinedTermsFor, setDeclinedTermsFor] = useState<string | null>(
+        null,
+    );
+    const requiresTerms =
+        (role === "consumer" || role === "producer") && termsAccepted === false;
+    const showTerms = requiresTerms && declinedTermsFor !== sessionToken;
+    const canManageCatalog = role === "producer" && !requiresTerms;
     const signup = useProducerSignup(
         (auth) => {
             signIn(auth);
@@ -123,10 +146,31 @@ export function App() {
         useContactSettings();
 
     const path = route.split("?")[0];
+    const termsBlocked =
+        requiresTerms &&
+        ![
+            "/explorar",
+            "/catalogo",
+            "/buscar",
+            "/perfil",
+            "/produtos",
+            "/experiencias",
+            "/conta",
+            "/termos",
+            "/recuperar-acesso",
+            "/nova-senha",
+        ].includes(path) &&
+        !path.startsWith("/produtor/") &&
+        !path.startsWith("/oferta/");
+    const declineTerms = () => {
+        setDeclinedTermsFor(sessionToken);
+        if (termsBlocked) navigate("/explorar");
+    };
     // Rotas administrativas não consultam pré-reservas: o titular de outro
     // perfil só pode consultar o próprio cadastro antes da autorização (HU04).
     const notificationsToken =
         (role === "consumer" || role === "producer") &&
+        !requiresTerms &&
         !path.startsWith("/admin")
             ? localStorage.getItem("cafuringa-token")
             : null;
@@ -201,17 +245,32 @@ export function App() {
             resetSignup();
     }, [path, signupDetails, resetSignup]);
     const query = new URLSearchParams(route.split("?")[1] || "");
-    const contactSubject =
-        path === "/entrar" || path.startsWith("/login/")
-            ? query.get("contato")
-            : null;
+    const isLoginRoute = path === "/entrar" || path.startsWith("/login/");
+    const contactSubject = isLoginRoute ? query.get("contato") : null;
     const fromContact = Boolean(contactSubject);
-    useEffect(() => {
-        if (role && contactSubject)
-            changeRoute(postLoginRoute(role, contactSubject));
-    }, [role, contactSubject, changeRoute]);
     const justRegistered = query.get("cadastro") === "ok";
     const justRecovered = query.get("recuperacao") === "ok";
+    const canResumeLogin = fromContact || (!justRegistered && !justRecovered);
+    useEffect(() => {
+        if (
+            role &&
+            isLoginRoute &&
+            canResumeLogin &&
+            (sessionToken || contactSubject)
+        ) {
+            changeRoute(signInDestination(route, role, contactSubject), {
+                replace: true,
+            });
+        }
+    }, [
+        role,
+        sessionToken,
+        isLoginRoute,
+        canResumeLogin,
+        route,
+        contactSubject,
+        changeRoute,
+    ]);
     const recoveryToken = query.get("token");
     // RN03/RNF08: cadastro e consulta são exclusivos de administradores.
     const usersRoute =
@@ -371,21 +430,36 @@ export function App() {
 
     const handleSignIn = (auth: AuthResult) => {
         signIn(auth);
-        const consultationReturn = bookingConsultationReturnRoute(
-            route,
-            auth.user.role,
-        );
-        if (consultationReturn) {
-            changeRoute(consultationReturn);
-            return;
-        }
-        const bookingReturn = bookingReturnRoute(route, auth.user.role);
-        if (bookingReturn) {
-            changeRoute(bookingReturn);
-            return;
-        }
-        changeRoute(postLoginRoute(auth.user.role, contactSubject));
+        changeRoute(signInDestination(route, auth.user.role, contactSubject), {
+            replace: true,
+        });
     };
+
+    const termsDialog = showTerms && (
+        <TermsDialog onAccept={acceptTerms} onDecline={declineTerms} />
+    );
+    if (termsBlocked) {
+        return (
+            <div className="app-shell">
+                <BrandHeader onHome={() => navigate("/explorar")} />
+                {termsDialog}
+                <main className="main-content">
+                    <section className="login-page">
+                        <h1>Aceite os termos para continuar</h1>
+                        <button
+                            type="button"
+                            className="button button-orange"
+                            onClick={() => setDeclinedTermsFor(null)}
+                        >
+                            Ler os termos
+                        </button>
+                        <a href="#/explorar">Voltar para Explorar</a>
+                        <a href="#/conta">Minha conta</a>
+                    </section>
+                </main>
+            </div>
+        );
+    }
 
     return (
         <div
@@ -393,6 +467,7 @@ export function App() {
         >
             <BrandHeader
                 onHome={() => navigate("/explorar")}
+                showTermsLink={path === "/explorar" || path === "/conta"}
                 onLogin={
                     path === "/explorar" && !role
                         ? () => navigate("/escolher-perfil")
@@ -407,7 +482,23 @@ export function App() {
                     onSignOut={signOut}
                 />
             )}
+            {termsDialog}
             <main className="main-content">
+                {path === "/termos" && (
+                    <section className="login-page">
+                        <h1>Termos de uso da Rede Cafuringa</h1>
+                        <TermsText />
+                        {requiresTerms && (
+                            <button
+                                type="button"
+                                className="button button-orange"
+                                onClick={() => setDeclinedTermsFor(null)}
+                            >
+                                Revisar e aceitar os termos
+                            </button>
+                        )}
+                    </section>
+                )}
                 {path === "/explorar" && (
                     <ExplorePage
                         onNavigate={navigate}
@@ -463,7 +554,7 @@ export function App() {
                 {path === "/catalogo" && (
                     <CatalogPage
                         offers={
-                            role === "producer"
+                            canManageCatalog
                                 ? catalogOffers.filter((offer) =>
                                       publishedProducts.some(
                                           (item) => item.id === offer.id,
@@ -472,10 +563,7 @@ export function App() {
                                 : catalogOffers
                         }
                         onNavigate={navigate}
-                        canRegisterProduct={
-                            role === "producer" &&
-                            !!localStorage.getItem("cafuringa-token")
-                        }
+                        canRegisterProduct={canManageCatalog && !!sessionToken}
                     />
                 )}
                 {isOfferRegisterRoute && !productBlocked && (
@@ -548,6 +636,11 @@ export function App() {
                         key={route}
                         canViewContact={canViewContact}
                         bookingAvailable={canRequestBooking(role)}
+                        scheduleEditorOwnerId={
+                            role === "producer" && !requiresTerms
+                                ? (userId ?? undefined)
+                                : undefined
+                        }
                         experience={query.get("tipo") === "experiencia"}
                         backPath={offerReturnRoute(
                             route,
@@ -625,8 +718,8 @@ export function App() {
                         initialValues={signup.details ?? undefined}
                         initialFailure={signup.duplicate}
                         onNavigate={navigate}
-                        onContinue={(values) => {
-                            signup.start(values);
+                        onContinue={(values, version) => {
+                            signup.start(values, version);
                             navigate("/cadastro/trajetoria");
                         }}
                     />
@@ -694,7 +787,7 @@ export function App() {
                         <section className="booking-page">
                             <h1>Pré-reservas</h1>
                             <p>
-                                O perfil de administradora não tem pré-reservas.
+                                O perfil de administradora não tem pré-reservas
                             </p>
                         </section>
                     ))}

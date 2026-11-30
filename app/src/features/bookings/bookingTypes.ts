@@ -15,12 +15,6 @@ export const BOOKING_MESSAGE_MAX = 500;
 
 export const MAX_PARTICIPANTS = 50;
 
-/** Horários de hora em hora, cobrindo o dia todo: 00:00 a 23:00. */
-export const BOOKING_HOURS: readonly string[] = Array.from(
-    { length: 24 },
-    (_, hour) => `${String(hour).padStart(2, "0")}:00`,
-);
-
 export const BOOKING_STATUSES: readonly BookingStatus[] = [
     "pendente",
     "aceita",

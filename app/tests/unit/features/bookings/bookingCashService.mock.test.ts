@@ -64,7 +64,7 @@ describe("sem sinal e pagamento recebido — demonstração", () => {
 
         await expect(reportPaymentReceived(id)).rejects.toEqual(
             new BookingPaymentError(
-                "Confirme ou dispense o sinal antes de registrar o pagamento.",
+                "Confirme ou dispense o sinal antes de registrar o pagamento",
             ),
         );
     });
@@ -78,7 +78,7 @@ describe("sem sinal e pagamento recebido — demonstração", () => {
         );
         await expect(waiveDeposit(id)).rejects.toEqual(
             new BookingPaymentError(
-                "O pagamento desta pré-reserva já foi registrado.",
+                "O pagamento desta pré-reserva já foi registrado",
             ),
         );
     });

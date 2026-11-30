@@ -54,7 +54,7 @@ describe("App — rotas da recuperação de acesso (HU10)", () => {
 
         expect(
             await screen.findByText(
-                "Senha redefinida. Entre com seu e-mail e a nova senha.",
+                "Senha redefinida. Entre com seu e-mail e a nova senha",
             ),
         ).toBeTruthy();
     });

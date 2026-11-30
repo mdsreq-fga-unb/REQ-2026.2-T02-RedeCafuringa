@@ -53,51 +53,50 @@ export function validateRegisterForm(
 
     const isMei = values.documentType === "cnpj";
 
-    if (!values.name.trim()) errors.name = "Informe o nome.";
+    if (!values.name.trim()) errors.name = "Informe o nome";
     if (!(values.responsible ?? "").trim())
-        errors.responsible = "Informe o responsável.";
+        errors.responsible = "Informe o responsável";
 
-    if (!document) errors.document = "Informe o CPF.";
-    else if (!isValidCpf(document)) errors.document = "CPF inválido.";
+    if (!document) errors.document = "Informe o CPF";
+    else if (!isValidCpf(document)) errors.document = "CPF inválido";
 
     if (isMei) {
-        if (!cnpj) errors.cnpj = "Informe o CNPJ.";
-        else if (!isValidCnpj(cnpj)) errors.cnpj = "CNPJ inválido.";
+        if (!cnpj) errors.cnpj = "Informe o CNPJ";
+        else if (!isValidCnpj(cnpj)) errors.cnpj = "CNPJ inválido";
     }
 
-    if (!phone) errors.phone = "Informe o telefone.";
+    if (!phone) errors.phone = "Informe o telefone";
     else if (!isValidPhone(phone))
-        errors.phone = "Telefone inválido. Informe o DDD e o número.";
+        errors.phone = "Telefone inválido. Informe o DDD e o número";
 
-    if (!email) errors.email = "Informe o e-mail.";
-    else if (!isValidEmail(email)) errors.email = "E-mail inválido.";
+    if (!email) errors.email = "Informe o e-mail";
+    else if (!isValidEmail(email)) errors.email = "E-mail inválido";
 
-    if (!values.address.trim()) errors.address = "Informe o endereço.";
+    if (!values.address.trim()) errors.address = "Informe o endereço";
 
     if (values.paymentMethods.length === 0)
-        errors.paymentMethods = "Selecione ao menos uma forma de pagamento.";
+        errors.paymentMethods = "Selecione ao menos uma forma de pagamento";
 
-    if (!values.password) errors.password = "Informe a senha.";
+    if (!values.password) errors.password = "Informe a senha";
     else if (values.password.length < 8) {
-        errors.password = "A senha deve ter no mínimo 8 caracteres.";
+        errors.password = "A senha deve ter no mínimo 8 caracteres";
     } else if (values.password.length > 128) {
-        errors.password = "A senha deve ter no máximo 128 caracteres.";
+        errors.password = "A senha deve ter no máximo 128 caracteres";
     } else if (!isValidPassword(values.password)) {
-        errors.password = "A senha deve ter letras e números.";
+        errors.password = "A senha deve ter letras e números";
     }
 
-    if (!values.confirmPassword) errors.confirmPassword = "Confirme a senha.";
+    if (!values.confirmPassword) errors.confirmPassword = "Confirme a senha";
     else if (!passwordsMatch(values.password, values.confirmPassword)) {
-        errors.confirmPassword = "As senhas não conferem.";
+        errors.confirmPassword = "As senhas não conferem";
     }
 
     if (!values.birthDate.trim()) {
-        errors.birthDate = "Informe a data de nascimento.";
+        errors.birthDate = "Informe a data de nascimento";
     } else if (!parseBirthDate(values.birthDate)) {
-        errors.birthDate = "Informe uma data válida no formato DD-MM-AAAA.";
+        errors.birthDate = "Informe uma data válida no formato DD-MM-AAAA";
     } else if (!isAdultBirthDate(values.birthDate)) {
-        errors.birthDate =
-            "É necessário ter 18 anos ou mais para se cadastrar.";
+        errors.birthDate = "É necessário ter 18 anos ou mais para se cadastrar";
     }
 
     return errors;

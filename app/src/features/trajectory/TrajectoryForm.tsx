@@ -146,7 +146,7 @@ export function TrajectoryForm({
                 {backDisabled && (
                     <p className="body-copy">
                         Sua conta já foi criada. Conclua o registro da
-                        trajetória nesta etapa.
+                        trajetória nesta etapa
                     </p>
                 )}
                 {error && (
@@ -176,12 +176,12 @@ export function TrajectoryForm({
                             [
                                 "story",
                                 "Minha Trajetória",
-                                "Conte como sua iniciativa começou, quem participa e sua relação com a região.",
+                                "Conte como sua iniciativa começou, quem participa e sua relação com a região",
                             ],
                             [
                                 "activities",
                                 "Produção / Experiências / Eventos",
-                                "Ex.: cultivo de hortaliças, venda de cestas e visitas guiadas à propriedade.",
+                                "Ex.: cultivo de hortaliças, venda de cestas e visitas guiadas à propriedade",
                             ],
                         ] as const
                     ).map(([key, label, placeholder]) => (
@@ -602,7 +602,7 @@ export function TrajectoryForm({
                     </h2>
                     <p id={`${id}-success-description`} role="status">
                         Suas alterações foram salvas. Sua história e suas
-                        informações já estão atualizadas no perfil público.
+                        informações já estão atualizadas no perfil público
                     </p>
                     <div className="trajectory-success-actions">
                         {publicUrl && onNavigate && (

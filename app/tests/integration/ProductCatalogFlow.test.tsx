@@ -87,7 +87,7 @@ describe("catálogo de produtos no app", () => {
         render(<App />);
 
         expect((await screen.findByRole("alert")).textContent).toContain(
-            "Não foi possível carregar os produtos.",
+            "Não foi possível carregar os produtos",
         );
         await user.click(
             screen.getByRole("button", { name: "Tentar novamente" }),

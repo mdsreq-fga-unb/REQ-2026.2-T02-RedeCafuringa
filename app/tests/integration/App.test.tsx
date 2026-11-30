@@ -110,7 +110,7 @@ it("edita apenas o nome da consumidora e atualiza sua sessão", async () => {
         await user.click(screen.getByRole("button", { name: "Salvar nome" }));
 
         await screen.findByRole("heading", { name: "Olá, Ana" });
-        expect(screen.getByText("Nome atualizado.")).toBeTruthy();
+        expect(screen.getByText("Nome atualizado")).toBeTruthy();
         expect(screen.getByText("***.982.247-**")).toBeTruthy();
         expect(localStorage.getItem("cafuringa-name")).toBe("Ana Gabriela");
         const update = fetchMock.mock.calls.find(
@@ -264,13 +264,13 @@ describe("entrada e acesso público", () => {
         ).toBeTruthy();
         await user.click(
             screen.getByRole("button", {
-                name: "Produtos Alimentos artesanais e muito mais.",
+                name: "Produtos Alimentos artesanais e muito mais",
             }),
         );
         expect(
             screen
                 .getByRole("button", {
-                    name: "Produtos Alimentos artesanais e muito mais.",
+                    name: "Produtos Alimentos artesanais e muito mais",
                 })
                 .getAttribute("aria-pressed"),
         ).toBe("true");

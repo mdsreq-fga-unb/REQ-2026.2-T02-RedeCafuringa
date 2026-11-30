@@ -106,7 +106,7 @@ describe("HU46 — cancelBooking (API real)", () => {
         expect(error).toBeInstanceOf(BookingCancelError);
         expect((error as BookingCancelError).reason).toBe("nao-encontrada");
         expect((error as BookingCancelError).message).toBe(
-            "Pré-reserva não encontrada.",
+            "Pré-reserva não encontrada",
         );
     });
 

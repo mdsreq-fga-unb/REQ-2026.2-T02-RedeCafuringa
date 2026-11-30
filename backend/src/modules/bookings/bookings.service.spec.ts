@@ -75,9 +75,18 @@ function setup() {
     findById: vi
       .fn()
       .mockReturnValue(query({ nome: 'Trilha', valorCentavos: 4550 })),
-    findOne: vi
-      .fn()
-      .mockReturnValue(query({ _id: experienceId, produtor: producerId })),
+    findOne: vi.fn().mockReturnValue(
+      query({
+        _id: experienceId,
+        produtor: producerId,
+        duracao: '2 horas',
+        agenda: {
+          dias: [0, 1, 2, 3, 4, 5, 6],
+          inicio: '09:00',
+          fim: '17:00',
+        },
+      }),
+    ),
   };
   const users = {
     find: vi.fn().mockReturnValue(query([{ _id: consumerId, nome: 'Maria' }])),
@@ -119,6 +128,21 @@ describe('BookingsService (HU44/RF44)', () => {
   });
 
   describe('create', () => {
+    it('recusa com mensagem própria a experiência que ainda não tem agenda', async () => {
+      const { service, experiences, bookings } = setup();
+      experiences.findOne.mockReturnValue(
+        query({ _id: experienceId, produtor: producerId, duracao: '2 horas' }),
+      );
+
+      const failure = await service.create(consumerId, dto).catch((e) => e);
+
+      expect(failure).toBeInstanceOf(BadRequestException);
+      expect(failure.getResponse().message).toEqual([
+        'Esta experiência ainda não tem horários configurados',
+      ]);
+      expect(bookings.create).not.toHaveBeenCalled();
+    });
+
     it('CA05, RN19: registra a solicitação pendente do consumidor, ligada à experiência e ao produtor', async () => {
       const { service, bookings } = setup();
 

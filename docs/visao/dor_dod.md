@@ -66,6 +66,20 @@ Os requisitos devem ser sempre inseridos e adequados aos protóptipos e devem se
 
 ---
 
+### Auditoria de prontidão — Issue #95
+
+Os checklists nas fichas mostram o **estado declarado** das histórias. Um item marcado não registra automaticamente **quando** foi verificado, **quem** autorizou a entrada na iteração ou se uma exceção foi aceita.
+
+| História | Situação documental | Pendência para comprovação histórica |
+|---|---|---|
+| [HU24](historias/HU24.md) | Responsáveis e protótipo estão informados e o checklist vigente está marcado. | Identificar, se disponível, revisão do protótipo e decisão de prontidão **antes** do início da Iteração 8. |
+| [HU39](historias/HU39.md) | O cadastro central identifica responsáveis e existe implementação documentada no PR #77. | Relacionar a decisão de prontidão prévia ao trabalho com a autorização de contato e o fluxo de autenticação posteriormente refinados. |
+| [HU44](historias/HU44.md) | A matriz vigente atribui **ES = 4**, enquanto o acordo de DoR pede divisão de histórias com esse esforço. | A equipe confirma autorização prévia para desenvolvimento e conferência do checklist. Recuperar o registro específico que identifique se houve divisão da história ou exceção ao ES = 4, com data e responsável. |
+
+Sem esses registros, a conclusão técnica posterior pode ser demonstrada pelos PRs, mas a aderência histórica ao **gate de entrada do DoR** permanece não comprovada. Mudanças de escopo, esforço ou responsável devem ocorrer na [fonte única de HUs](../organizacao_atualizacao/atualizacao.md#fonte-unica-de-metadados-e-atualizacao-automatica), após decisão documentada.
+
+---
+
 ## 8.2 Definition of Done (DoD)
 
 O DoD é um acordo que demonstra a qualidade da HU produzida, indicando que *"Done"* comprova que o trabalho realizado está em conformidade com o que foi especificado. Assim como o DoR, trata-se de um critério de verificação, aplicado nas iterações da fase de Construção. Se uma HU não atende ao *"Done"*, ela não deve ser liberada nem apresentada ao cliente na demonstração do incremento. Os itens verificados para determinar se uma HU está *"Done"* são:
@@ -134,3 +148,16 @@ O status da HU no backlog, a matriz de rastreabilidade e as evidências da itera
 | ☐ | Trata os erros do usuário? |
 | ☐ | Está livre de defeitos críticos? |
 | ☐ | Está documentado? |
+
+### Auditoria da conclusão e limites de evidência — Issue #96
+
+A equipe informou retrospectivamente que os checklists foram conferidos e as atividades tiveram autorização prévia. O campo **Situação** do backlog e o checklist **DoD** devem ser lidos juntamente com as evidências datadas; a confirmação retrospectiva não substitui a identificação de testes e de responsáveis por cada critério. Os registros abaixo não alteram automaticamente um estado definido pela equipe.
+
+| História | O que está documentado | Verificação ainda necessária |
+|---|---|---|
+| [HU01](historias/HU1.md) | PRs #51 e #57 e contribuições posteriores documentam implementação e revisão. | Associar, por RNF aplicável, os testes de recuperação de formulário (RNF07) e de navegadores (RNF12), quando disponíveis. |
+| [HU24](historias/HU24.md) | PR #78 e checklist DoD marcado; testes por CA, axe e Lighthouse registrados. | Distinguir os indicadores medidos da conformidade integral ao RNF06 e da homologação pelo cliente. |
+| [HU39](historias/HU39.md) | PR #77 e checklist DoD marcado; autorização de contato e login cobertos por testes. | RNF12 foi verificado no PR em Chrome/Chromium; outros navegadores dependem de execução específica. O protótipo ainda requer conferência frente ao fluxo vigente. |
+| [HU44](historias/HU44.md) | PR #80 documenta teste do rascunho do formulário após falha no envio. | A evidência de um fluxo não comprova automaticamente a cobertura do RNF07 em todos os formulários do MVP. |
+
+**Se a equipe concluir que um critério do DoD não foi integralmente atendido**, deve avaliar o impacto, documentar exceção com responsável e acompanhamento, ou atualizar o estado da HU conforme a [fonte única](../organizacao_atualizacao/atualizacao.md#fonte-unica-de-metadados-e-atualizacao-automatica). Não alterar checklists marcados apenas com base na ausência de evidência nesta revisão documental.

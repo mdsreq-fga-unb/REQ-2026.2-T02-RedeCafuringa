@@ -6,7 +6,7 @@ export type CreateProducerBody = components["schemas"]["CreateProducerDto"];
 /** Monta o corpo de POST /users/producers (contrato CreateProducerDto, HU02). */
 export function toCreateProducerBody(
     payload: RegisterPayload,
-): CreateProducerBody {
+): Omit<CreateProducerBody, "versaoTermos" | "dataNascimento"> {
     return {
         nomeIniciativa: payload.name,
         nomeResponsavel: payload.responsible,
