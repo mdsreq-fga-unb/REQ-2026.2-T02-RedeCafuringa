@@ -158,7 +158,7 @@ describe("HU39 — contato direto pelo WhatsApp", () => {
                     `https://wa.me/55${AUTHORIZED}`,
                 );
                 expect(url.searchParams.get("text")).toMatch(
-                    /^Olá! Encontrei .+ na Rede Cafuringa/,
+                    /^Olá! Encontrei .+ na Cafuringa Network/,
                 );
                 expect(url.searchParams.get("text")).toContain(
                     `Link: ${new URL(hash, window.location.href).href}`,

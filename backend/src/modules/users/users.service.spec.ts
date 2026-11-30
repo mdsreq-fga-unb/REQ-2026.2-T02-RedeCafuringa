@@ -154,7 +154,7 @@ describe('UsersService', () => {
 
   describe('banimento impede novo cadastro', () => {
     const BANNED =
-      'Não foi possível concluir o cadastro. Procure a administração da Rede Cafuringa.';
+      'Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.';
 
     it('consumidor banido (CPF ou e-mail) não volta', async () => {
       const { service, model, bans, cipher } = setup();

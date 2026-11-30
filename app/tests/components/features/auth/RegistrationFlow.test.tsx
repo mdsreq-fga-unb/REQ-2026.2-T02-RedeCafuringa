@@ -334,7 +334,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         await user.click(

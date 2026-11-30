@@ -63,7 +63,9 @@ describe("navegação da navbar", () => {
             const user = userEvent.setup();
             render(<App />);
             await user.click(
-                screen.getByRole("button", { name: "Cafuringa, início" }),
+                screen.getByRole("button", {
+                    name: "Cafuringa Network, início",
+                }),
             );
             expect(
                 await screen.findByRole("heading", {
@@ -93,7 +95,7 @@ describe("navegação da navbar", () => {
         // replaceState não emite hashchange: reproduz endereço e tela fora de sincronia.
         act(() => window.history.replaceState(null, "", "#/explorar"));
         await user.click(
-            screen.getByRole("button", { name: "Cafuringa, início" }),
+            screen.getByRole("button", { name: "Cafuringa Network, início" }),
         );
         expect(
             await screen.findByRole("heading", {

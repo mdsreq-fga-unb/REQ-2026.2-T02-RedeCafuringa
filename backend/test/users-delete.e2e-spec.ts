@@ -181,7 +181,7 @@ describe('Exclusão administrativa de contas (e2e)', () => {
 
   describe('Novo cadastro depois da exclusão', () => {
     const BANNED =
-      'Não foi possível concluir o cadastro. Procure a administração da Rede Cafuringa.';
+      'Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.';
 
     it('inatividade: a mesma pessoa pode se cadastrar de novo com CPF e e-mail', async () => {
       const admin = await adminLogin();

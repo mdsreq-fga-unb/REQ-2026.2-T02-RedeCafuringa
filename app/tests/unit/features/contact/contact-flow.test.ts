@@ -33,7 +33,7 @@ describe("regras de contato pelo WhatsApp", () => {
 
         expect(url.origin + url.pathname).toBe("https://wa.me/5561999999999");
         expect(url.searchParams.get("text")).toBe(
-            "Olá! Encontrei Visita e Degustação de Queijos na Rede Cafuringa e gostaria de tirar uma dúvida.",
+            "Olá! Encontrei Visita e Degustação de Queijos na Cafuringa Network e gostaria de tirar uma dúvida.",
         );
     });
 });
@@ -61,7 +61,7 @@ describe("HU39 — número E.164 a partir do telefone público (CA02)", () => {
 
         expect(url).toBe(
             `https://wa.me/5561999998888?text=${encodeURIComponent(
-                "Olá! Encontrei Mel & Café #1 na Rede Cafuringa e gostaria de tirar uma dúvida.",
+                "Olá! Encontrei Mel & Café #1 na Cafuringa Network e gostaria de tirar uma dúvida.",
             )}`,
         );
     });

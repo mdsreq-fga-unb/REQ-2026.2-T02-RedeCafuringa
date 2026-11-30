@@ -5,11 +5,11 @@ import { TERMS_VERSION } from "@/features/terms/termsVersion";
 
 afterEach(cleanup);
 
-it("publica a versão 1.0, sem o aviso de minuta", () => {
+it("publica a versão 1.1, sem o aviso de minuta", () => {
     render(<TermsText />);
 
-    expect(TERMS_VERSION).toBe("1.0");
-    expect(screen.getByText("Versão 1.0")).toBeTruthy();
+    expect(TERMS_VERSION).toBe("1.1");
+    expect(screen.getByText("Versão 1.1")).toBeTruthy();
     expect(screen.queryByText(/minuta/i)).toBeNull();
 });
 
