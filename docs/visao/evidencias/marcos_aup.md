@@ -18,6 +18,28 @@
 
 O cronograma registra o encerramento **planejado** da Elaboração na Iteração 4 (10/10/2026) e o início da Construção na Iteração 5 (11/10/2026). A [Iteração 5](iteracao5.md) relata impedimentos de comunicação e ausência de aprovação do protótipo durante esse período; a evidência audiovisual de validação disponível é posterior, na [Iteração 6](iteracao6.md#videos-comprobatorios). **Não há evidência documental suficiente para afirmar aprovação formal incondicional do gate na Iteração 4 nem para afirmar replanejamento formal desse marco.** O registro deve ser interpretado como passagem de período no cronograma, com ressalvas de validação ainda pendentes. A data, participantes, versão, decisão e eventuais condições do gate devem ser acrescentados apenas quando houver fonte verificável.
 
+### Evidências recuperáveis por incremento — revisão da Unidade 3
+
+Esta relação identifica entregas que possuem **referências técnicas verificáveis**, sem reclassificar retroativamente a situação dos marcos do AUP nem declarar homologação pelo cliente.
+
+| Referência de planejamento | História/incremento | Evidência técnica recuperável | Limite da conclusão |
+|---|---|---|---|
+| Iteração 6 | [HU01 — Cadastro de consumidor](../historias/HU1.md) | [PR #51](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/51) e [PR #57](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/57), com contribuições registradas nas fichas em novembro | O trabalho e as revisões posteriores à janela planejada não demonstram, isoladamente, conclusão durante o período original da iteração. |
+| Iteração 8 | [HU24 — Catálogo de experiências](../historias/HU24.md) | [PR #78](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/78), integrado em 18/11/2026, com testes e capturas vinculados à HU | A integração posterior ao término planejado da iteração não equivale a aceite do cliente ou à conclusão de toda a HU25. |
+| Iteração 8 | [HU39 — Contato por WhatsApp](../historias/HU39.md) | [PR #77](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/77), integrado em 19/11/2026, com critérios, testes e revisão da RN17 | A implementação foi verificada tecnicamente; a aprovação formal dos comportamentos pelo cliente não foi identificada nesta documentação. |
+
+Para as demais histórias das Iterações 6 a 8, as fichas individuais e os [PRs do repositório](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pulls) são as fontes de inspeção. **Somente associar PR, revisão e execução a uma história quando o vínculo estiver demonstrado.**
+
+O [PR #107](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/107) registra a correção documental posterior e sua integração à `dev` em 30/11/2026; **não** deve ser apresentado como a baseline aprovada no gate histórico da Iteração 4.
+
+### Esclarecimento retrospectivo sobre a passagem de fase
+
+A equipe apresentou o protótipo do MVP na [Iteração 4](iteracao4.md#videos-comprobatorios). A reunião de validação vinculada à página da [Iteração 6](iteracao6.md#videos-comprobatorios) tem o título **“Reunião Requisitos 16/10 Grupo ByteLab Validação do MVP”**, com participação do cliente **Jefferson Sooma**. Na gravação, o cliente avalia positivamente o material (00:04), concorda em seguir o cronograma proposto (05:25) e participa da discussão do protótipo e do escopo (09:44 em diante). [Vídeo da reunião de 16/10](https://www.youtube.com/watch?v=Upym_cfxbUQ).
+
+**Interpretação temporal:** embora o vídeo esteja incorporado à página da Iteração 6, seu título identifica a reunião como **16/10/2026**, na janela planejada da **Iteração 5**. O cronograma já classificava a Iteração 5 como Construção, mas o respectivo registro documenta impedimentos e avanço limitado. Conforme relato da equipe, a implementação avançou efetivamente após o diálogo e a concordância do cliente nessa reunião; a Iteração 6 começou posteriormente, em 19/10. Trata-se de evidência de **alinhamento para prosseguir**, não de ata de aprovação de uma baseline técnica ou identificação de tag/commit aprovado no gate original da Iteração 4.
+
+---
+
 ## 2. Riscos técnicos da Elaboração e evidências existentes
 
 | Risco/hipótese | Referência consultável | O que é possível concluir | O que falta demonstrar |

@@ -61,6 +61,14 @@ A Iteração 4 registra a construção e a apresentação de um protótipo naveg
 
 ---
 
+### Papel da apresentação do protótipo no marco de Elaboração
+
+O [vídeo de apresentação do protótipo do MVP](https://www.youtube.com/watch?v=DCNR_vjC-uk), incorporado nesta página, registra a apresentação do trabalho de representação. A revisão com o cliente ocorreu em uma reunião intitulada **16/10/2026**, cujo vídeo foi posteriormente incorporado à [página da Iteração 6](iteracao6.md). A reunião tratou do protótipo, do cronograma e de decisões sobre o escopo de pagamentos. Essas são duas evidências distintas: **apresentação das representações** e **validação/discussão com o cliente**.
+
+A equipe informa que o conjunto das telas do MVP foi apresentado ao cliente e que observações foram incorporadas. Para comprovar cada modificação no protótipo, ainda é necessário vincular apontamento, HU, versão e commit; o vídeo da Iteração 4, isoladamente, não prova aceite formal de cada tela.
+
+---
+
 ## Vídeos Comprobatórios
 
 A equipe ByteLab reuniu-se a 1 de outubro de 2026 para debater atualizações no cronograma, processos de desenvolvimento e validação de requisitos.
