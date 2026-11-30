@@ -151,7 +151,9 @@ O time responde em até 5 dias úteis.
    - **Histórico do navegador:** o fragmento fica no histórico local até o front limpá-lo; o front deve chamar `history.replaceState` logo após ler o token.
    - **Reinício no meio do reenvio:** o desligamento normal (SIGTERM, deploy) espera os pedidos em andamento; um encerramento forçado (OOM, `kill -9`) ainda pode perder o e-mail, caso coberto pelo item da fila persistente acima.
 
-10. **Docs:** `mkdocs build` tem warnings de links quebrados pré-existentes; não bloqueiam o build, mas devem ser corrigidos à parte.
+10. **Chave Pix sem criptografia:** a chave da produtora (`pixChave`) é gravada em texto puro, inclusive quando é CPF ou CNPJ, ao contrário do CPF e do CNPJ do cadastro (cifrados com AES-256-GCM). A exibição é restrita (ver [Pré-reservas e Pix](reservas-e-pix.md)), mas um vazamento do banco ou de um backup não cifrado a exporia. **Pendente:** decidir se passa a ser cifrada.
+
+11. **Auditoria desatualizada:** a seção 4 e os números de CVE do item 2 são de 2026-10-24 (Mongo `8.0.34`; hoje o projeto usa `8.0.38`) e não cobrem reservas, Pix e busca. **Pendente:** nova varredura antes de abrir a plataforma a usuários reais.
 
 ---
 

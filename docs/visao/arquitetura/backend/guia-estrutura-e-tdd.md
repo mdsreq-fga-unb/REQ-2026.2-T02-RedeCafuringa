@@ -132,7 +132,7 @@ backend/
 │   └── *.e2e-spec.ts            # Testes de integração por módulo ou história
 │
 ├── deploy/                     # Configurações de produção
-├── ../docs/backend/            # Documentação técnica no MkDocs
+├── ../docs/visao/arquitetura/  # Documentação técnica no MkDocs
 ├── Dockerfile                  # Imagem da API
 └── docker-compose.yml          # MongoDB local e API opcional
 ```
@@ -543,7 +543,7 @@ forgeToken(
 );
 ```
 
-Produtores e administradores ainda não possuem cadastro público (HU02/HU03). Por isso, a função `seedUser()` cria essas contas diretamente por meio do `UsersService`.
+Consumidores e produtores têm cadastro público; administradores, não. A função `seedUser()` cria contas diretamente por meio do `UsersService`, o que dispensa o fluxo HTTP e permite criar qualquer perfil. Para um produtor completo, use `seedProducer()`.
 
 ### 5.3 Fábricas de dados de teste
 
@@ -764,6 +764,6 @@ Este guia deve ser utilizado em conjunto com os demais documentos técnicos e de
 | [Prova de Conceito (PoC)](poc.md) | Decisões arquiteturais, tecnologias e análise de riscos técnicos. |
 | [Como Contribuir](../engenharia/contribuindo.md) | Orientações sobre branches, commits e Pull Requests. |
 | [Operação](operacao.md) | Configuração, execução e manutenção do ambiente. |
-| [Documentação de implementação](implementacao/) | Detalhamento técnico das histórias de usuário implementadas. |
+| [Pré-reservas e Pix](reservas-e-pix.md) | Regras do módulo de pré-reservas e do pagamento do sinal. |
 
 **Orientação final:** todos os integrantes devem seguir as convenções deste guia para garantir consistência, qualidade, rastreabilidade e facilidade de manutenção do backend da Rede Cafuringa.

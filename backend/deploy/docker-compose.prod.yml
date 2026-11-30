@@ -85,7 +85,7 @@ services:
       THROTTLE_TTL: ${THROTTLE_TTL:-60}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
-      # Swagger UI desligado por padrão; para ligar, veja docs/backend/operacao.md.
+      # Swagger UI desligado por padrão; para ligar, veja docs/visao/arquitetura/backend/operacao.md.
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET é obrigatório}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-900}

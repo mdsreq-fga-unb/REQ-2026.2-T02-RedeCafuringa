@@ -99,7 +99,7 @@ A recuperação de senha envia um link de uso único ao e-mail cadastrado. Em pr
 
 | Variável | Exemplo | Observação |
 |---|---|---|
-| `APP_PUBLIC_URL` | `https://rede-cafuringa.pages.dev` | Origem do front, somente HTTPS, sem caminho. O link vai para `<APP_PUBLIC_URL>/#/nova-senha?token=...` (rota por hash do app; o token fica no fragmento, que não chega ao servidor do front). |
+| `APP_PUBLIC_URL` | `https://cafuringa.com.br` | Origem do front (o mesmo `APP_DOMAIN`), somente HTTPS, sem caminho. O link vai para `<APP_PUBLIC_URL>/#/nova-senha?token=...` (rota por hash do app; o token fica no fragmento, que não chega ao servidor do front). |
 | `MAIL_FROM` | `Rede Cafuringa <nao-responda@dominio>` | Remetente autorizado no provedor (SPF/DKIM do domínio). |
 | `SMTP_HOST`, `SMTP_PORT` | `smtp-relay.brevo.com`, `587` | A porta 587 exige STARTTLS; a 465 usa TLS direto. |
 | `SMTP_USER`, `SMTP_PASSWORD` | — | Segredos: mesmo cuidado dos demais (`.env` com permissão `600`). |

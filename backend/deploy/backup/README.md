@@ -3,7 +3,7 @@
 A documentação operacional (instalação do timer, `age`, OCI Object Storage,
 drill de restore, migração 8.3→8.0 e criação do usuário de app) está em:
 
-**[`docs/backend/operacao.md` → Backup e restore](../../../docs/backend/operacao.md#7-backup-e-restore)**
+**[`docs/visao/arquitetura/backend/operacao.md` → Backup e restore](../../../docs/visao/arquitetura/backend/operacao.md#7-backup-e-restore)**
 
 Scripts deste diretório:
 
