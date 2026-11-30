@@ -62,13 +62,16 @@ describe("contraste dos tokens de cor (WCAG 2.1 AA)", () => {
         );
     });
 
-    it("o botão principal preserva a combinação exata do protótipo", () => {
+    it("o botão principal mantém a laranja da marca com texto escuro legível", () => {
+        // O protótipo usava texto branco (2,3:1). O teste em navegador real
+        // (e2e/acessibilidade.spec.ts) reprovou e a cor do texto passou a --ink.
         const rules = css.split("}").map((r) => r.trim());
         const orangeButton = rules.find((r) => r.startsWith(".button-orange"));
 
         expect(orange).toBe("#ff8d28");
         expect(orangeButton).toMatch(/background:\s*var\(--orange\)/);
-        expect(orangeButton).toMatch(/color:\s*#fff/);
+        expect(orangeButton).toMatch(/color:\s*var\(--ink\)/);
+        expect(contrast(ink, orange)).toBeGreaterThanOrEqual(AA_TEXT);
         expect(contrast("#ffffff", orange)).toBeLessThan(AA_TEXT);
     });
 
