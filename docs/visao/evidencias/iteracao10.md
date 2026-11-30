@@ -26,3 +26,12 @@ Ao final da iteração, foram consolidados os registros de entrega e encerrament
 
 ## Vídeos Comprobatórios
 
+Os registros audiovisuais abaixo foram disponibilizados como evidências da Iteração 10. Eles complementam os artefatos documentados e não substituem registros específicos de aceite, teste ou implantação em produção.
+
+### Registro audiovisual 1
+
+<iframe width="800" height="450" src="https://www.youtube.com/embed/64xK2KP661A" title="Registro audiovisual 1 — Iteração 10" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+### Registro audiovisual 2
+
+<iframe width="800" height="450" src="https://www.youtube.com/embed/AXdi9LYqt8Y" title="Registro audiovisual 2 — Iteração 10" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

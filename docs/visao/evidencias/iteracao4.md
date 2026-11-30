@@ -47,6 +47,20 @@ Ao final da iteração, o projeto passou a contar com um MVP formalmente estrutu
 A [síntese dos vídeos e das decisões de ER](registro_er.md) separa apresentação do protótipo, decisão de escopo e validação de comportamento. Testes de usabilidade com participantes e aceite específico dependem de evidência verificável.
 <!-- ISSUE11_ER_FIM -->
 
+### Correspondência entre representações e histórias
+
+A Iteração 4 registra a construção e a apresentação de um protótipo navegável, abrangendo jornadas de visitantes, produtores e administradores. As fichas das HUs oferecem as seguintes referências visuais:
+
+| Jornada | HUs com representação disponível | Limite da evidência da apresentação |
+|---|---|---|
+| Cadastro e acesso | [HU01](../historias/HU1.md), [HU02](../historias/HU2.md), [HU09](../historias/HU9.md) | Existem protótipos nas fichas, mas o registro da apresentação não individualiza as telas exibidas e o resultado da avaliação de cada fluxo. |
+| Perfil do produtor | [HU12](../historias/HU12.md), [HU14](../historias/HU14.md) | Há representações associadas às histórias; não se deve presumir validação específica de cada critério. |
+| Experiências e contato | [HU24](../historias/HU24.md), [HU39](../historias/HU39.md) | Existem protótipos de referência. O fluxo de autenticação da HU39 precisa ser comparado à decisão técnica do PR #77. |
+| Administração | [HU03](../historias/HU3.md), [HU04](../historias/HU4.md) | Há representações das funcionalidades administrativas, sem comprovação individual de aceite na sessão. |
+
+
+---
+
 ## Vídeos Comprobatórios
 
 A equipe ByteLab reuniu-se a 1 de outubro de 2026 para debater atualizações no cronograma, processos de desenvolvimento e validação de requisitos.
