@@ -87,9 +87,10 @@ deploy/                   # compose de produção, Caddy, init do Mongo e backup
 ```bash
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
-# preencha domínio, CORS, root/app do Mongo e METRICS_TOKEN
+# preencha todas as variáveis obrigatórias, incluindo IMAGE_TAG (versão no GHCR)
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env config
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env pull
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
 ```
 
 O Compose **falha** se uma variável obrigatória estiver em branco. O Mongo não

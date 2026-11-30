@@ -14,6 +14,13 @@ function deployFile(name: string): string {
   );
 }
 
+function repoFile(path: string): string {
+  return readFileSync(
+    fileURLToPath(new URL(`../../../${path}`, import.meta.url)),
+    'utf8',
+  );
+}
+
 type Service = {
   image?: string;
   build?: { context?: string; target?: string; args?: Record<string, string> };
@@ -52,15 +59,37 @@ const site = block(caddyfile, '\n{$APP_DOMAIN} {');
 const apiRoute = block(site, 'handle /api/* {');
 const appRoute = block(site, 'handle {');
 
+describe('deploy de produção — imagens versionadas do GHCR', () => {
+  it.each(['api', 'web'])(
+    '%s baixa a imagem publicada pelo CI, sem compilar no servidor',
+    (name) => {
+      const image = name === 'web' ? 'app' : name;
+      const service = compose.services[name];
+      expect(service?.build).toBeUndefined();
+      expect(service?.image).toBe(
+        `ghcr.io/mdsreq-fga-unb/rede-cafuringa-${image}:\${IMAGE_TAG:?IMAGE_TAG é obrigatório}`,
+      );
+    },
+  );
+
+  it('o exemplo de configuração fixa uma versão, nunca uma tag móvel', () => {
+    expect(/^IMAGE_TAG=(.*)$/m.exec(envExample)?.[1]).toMatch(
+      /^\d+\.\d+\.\d+$/,
+    );
+  });
+});
+
 describe('deploy de produção — serviço do app', () => {
   const web = compose.services.web;
 
-  it('constrói a imagem de produção do app com a API na mesma origem', () => {
-    expect(web?.build).toEqual({
-      context: '../../app',
-      target: 'prod',
-      args: { VITE_API_URL: '', VITE_USE_MOCK_AUTH: 'false' },
-    });
+  it('a imagem publicada usa a API na mesma origem e o login falso desligado', () => {
+    // O CI publica sem build-args, então valem os padrões do Dockerfile.
+    const dockerfile = repoFile('app/Dockerfile');
+    expect(dockerfile).toContain('ARG VITE_API_URL=""');
+    expect(dockerfile).toContain('ARG VITE_USE_MOCK_AUTH="false"');
+    expect(repoFile('.github/workflows/docker-ci.yml')).not.toContain(
+      'build-args',
+    );
   });
 
   it('roda com as mesmas restrições dos outros serviços', () => {

@@ -123,7 +123,7 @@ O time responde em até 5 dias úteis.
 
 3. **Mongo `cap_drop: ALL`:** não aplicado porque o entrypoint oficial precisa de `setuid/setgid`. Aplicados read-only, no-new-privileges, mem/pids e rede isolada.
 
-4. **Deploy:** manual (`build` + `up -d`). Não há registry/rollback por tag nesta fase; rollback é por commit. Se isso mudar, versionar imagem e testar rollback.
+4. **Deploy:** manual (`pull` + `up -d`) de imagens versionadas do GHCR (`IMAGE_TAG`); o rollback é pela versão anterior e não reverte dados nem índices. Falta ensaiar o rollback entre duas versões publicadas.
 
 5. **Migrations/índices:** `autoIndex` off em produção; os índices reais dependem do primeiro schema. Adotar `migrate-mongo` quando a primeira coleção existir.
 
