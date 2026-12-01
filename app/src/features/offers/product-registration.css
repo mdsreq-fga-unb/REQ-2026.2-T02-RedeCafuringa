@@ -253,8 +253,12 @@
     }
     .product-field:has(textarea),
     .product-field:has(.video-url-field),
-    .product-photos {
+    .product-photos,
+    .product-schedule {
         grid-column: 1 / -1;
+    }
+    .product-schedule .experience-schedule {
+        margin-block: 0;
     }
     .product-field textarea {
         min-height: 140px;

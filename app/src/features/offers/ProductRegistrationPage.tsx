@@ -419,6 +419,8 @@ export function ProductRegistrationPage({
                                 </div>
                                 {errorFor("duracao")}
                                 {errorFor("duracaoUnidade")}
+                            </div>
+                            <div className="product-field product-schedule">
                                 <ExperienceScheduleFields
                                     value={draft.agenda}
                                     onChange={(agenda) =>
