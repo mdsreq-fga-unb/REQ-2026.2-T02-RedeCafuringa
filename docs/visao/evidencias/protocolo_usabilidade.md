@@ -2,7 +2,7 @@
 
 O [RNF01](../requisitos_software.md#72-requisitos-nao-funcionais) e o [RNF02](../requisitos_software.md#72-requisitos-nao-funcionais) só podem ser verificados com pessoas usando a plataforma. Este protocolo define como o grupo aplica o teste e registra o resultado. A parte automática (cada tarefa possível em poucos passos a partir da página inicial) fica em `app/e2e/usabilidade.spec.ts`.
 
-## 1. Critérios a verificar
+## 1. Critérios a Verificar
 
 | Requisito | Critério |
 |---|---|
@@ -40,7 +40,7 @@ Se o teste for feito no site publicado, troque os nomes pelos de ofertas e produ
 
 A T1 e a T2 cobrem também o RNF02, quando feitas por pessoas em primeiro acesso.
 
-## 5. Registro dos resultados
+## 5. Registro dos Resultados
 
 Preencha uma linha por pessoa e por tarefa:
 
@@ -58,6 +58,6 @@ Depois, calcule por perfil e por tarefa:
 
 O RNF01 é atendido quando todas as células de porcentagem ficam em 80% ou mais. O RNF02 é atendido quando as pessoas em primeiro acesso concluem a T1 e a T2 em até 60 segundos.
 
-## 6. O que fazer com os problemas encontrados
+## 6. O Que Fazer Com os Problemas Encontrados
 
 Cada observação que se repetir em duas ou mais pessoas vira uma issue, com a tarefa, o perfil, o tempo e o que a pessoa tentou fazer. As correções seguem o fluxo normal de TDD, e o teste é refeito com novos participantes.

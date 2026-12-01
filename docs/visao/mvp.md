@@ -4,7 +4,7 @@
 
 A priorização do MVP considera **valor de negócio (VN)** e **custo técnico estimado (ET)**. As notas abaixo são uma **reavaliação técnica proposta pela equipe para a Issue #18**, sujeita a validação; a ordem e as classes anteriores estão preservadas somente no [histórico de Organização e Atualização](../organizacao_atualizacao/atualizacao.md#historico-da-repriorizacao-do-mvp-issue-18).
 
-### 10.1.1 Escalas utilizadas
+### 10.1.1 Escalas Utilizadas
 
 As quatro variáveis usam notas inteiras de **1 a 4**. Para VN, quanto maior o número, maior o valor esperado. Para os fatores técnicos, quanto maior a nota, maior o custo estimado. A correspondência com MoSCoW é uma referência de valor, não um aceite automático de escopo.
 
@@ -15,7 +15,7 @@ As quatro variáveis usam notas inteiras de **1 a 4**. Para VN, quanto maior o n
 | **CX** | Complexidade técnica e de integração | 1 = muito baixa; 2 = baixa; 3 = alta; 4 = muito alta |
 | **CP** | **Demanda de capacidade técnica**, como habilidades, recursos e coordenação necessários; não é disponibilidade da equipe | 1 = muito baixa; 2 = baixa; 3 = alta; 4 = muito alta |
 
-### 10.1.2 Cálculo do custo técnico
+### 10.1.2 Cálculo do Custo Técnico
 
 O custo técnico médio é calculado por:
 
@@ -23,7 +23,7 @@ O custo técnico médio é calculado por:
 
 Assim, **ET varia de 1 a 4**: valores maiores representam maior custo estimado.
 
-### 10.1.3 Cálculo do índice de prioridade
+### 10.1.3 Cálculo do Índice de Prioridade
 
 `IPA = (VN + (5 - ET)) / 2`
 
@@ -31,7 +31,7 @@ O termo `5 - ET` **inverte o peso do esforço**: duas HUs com VN igual não rece
 
 **Exemplo real da reavaliação:** HU01 usa VN = 4, ES = 2, CX = 2 e CP = 1. Logo, `ET = (2 + 2 + 1) / 3 = 1,67` e `IPA = (4 + 5 - 1,67) / 2 = 3,67` (prioridade **Alta**). Os valores completos estão na tabela da seção 10.2 e suas justificativas, no histórico.
 
-### 10.1.4 Faixas de prioridade e ordem de implementação
+### 10.1.4 Faixas de Prioridade e Ordem de Implementação
 
 | IPA | Prioridade |
 |---|---|
@@ -71,7 +71,7 @@ A **classificação** vem do IPA. A **ordem de implementação** considera prime
 
 **Limites da primeira entrega:** o recorte acima não inclui a funcionalidade específica de disponibilidade e sazonalidade da [HU18](historias/HU18.md). O acesso à página de detalhes previsto na [HU24](historias/HU24.md) também não significa conclusão integral da [HU25](historias/HU25.md), que permanece fora do MVP. Consulte a [delimitação das características do produto](solucao.md#23-caracteristicas-do-produto).
 
-## 10.3 Requisitos não funcionais transversais do MVP
+## 10.3 Requisitos Não Funcionais Transversais do MVP
 
 As verificações automatizadas, resultados e limitações estão registrados no [Relatório de testes dos RNFs](evidencias/evidencias_testes_nao_funcionais.md).
 
@@ -81,7 +81,7 @@ As verificações automatizadas, resultados e limitações estão registrados no
 | [RNF14 — Aplicação Web Progressiva](requisitos_software.md#72-requisitos-nao-funcionais) | Aplicável à entrega web; manifesto e instalabilidade onde suportados. |
 | [RNF15 — Proteção de Crianças e Adolescentes](requisitos_software.md#72-requisitos-nao-funcionais) | Aplicável aos cadastros e tratamento de dados; verificação de maioridade e proteção de informações. |
 
-## 10.4 Jornada do MVP e alcance das evidências
+## 10.4 Jornada do MVP e Alcance das Evidências
 
 A equipe confirmou que a jornada integrada foi apresentada ao cliente **Jefferson Sooma** na [Reunião de Validação da Aplicação (26/11)](evidencias/iteracao10.md#reuniao-de-validacao-da-aplicacao-confirmacao-da-equipe), com demonstração local dos fluxos de cadastro, catálogo, contato via WhatsApp, pré-reserva e Pix. O cliente fez observações de interface e evolução, e a equipe relata ajustes posteriores. Essa reunião é evidência de **avaliação do MVP funcional pelo cliente**, mas não substitui testes individuais por HU nem um documento de aceite formal de toda a implementação.
 
@@ -91,7 +91,7 @@ Uma jornada representativa do produto conecta [cadastro do produtor (HU02)](hist
 
 Esse encadeamento descreve **capacidades e dependências do MVP**, não um teste ponta a ponta aprovado do produto inteiro. Cada etapa deve ser confrontada com seus critérios, PRs, resultados de teste e eventuais impedimentos. A [HU25](historias/HU25.md) permanece fora do MVP mesmo quando a HU24 permite navegar a uma página de experiência. A priorização revisada permanece proposta técnica, sujeita a validação do recorte com o cliente.
 
-### Aplicabilidade e cobertura dos RNFs — Issue #91
+### Aplicabilidade e Cobertura dos RNFs — Issue #91
 
 A tabela da seção 10.3 destaca alguns RNFs transversais, mas **não é uma lista exaustiva**: outros RNFs (como RNF04, RNF05, RNF06, RNF07, RNF08 e RNF11) aplicam-se de acordo com o fluxo, ambiente e dados tratados. A fonte de associação por história é o [backlog](historias_usuario.md) e sua ficha.
 

@@ -16,7 +16,7 @@
 
 ---
 
-## Sobre o projeto
+## Sobre o Projeto
 
 O **Cafuringa** é uma plataforma web desenvolvida para apoiar a **preservação e regeneração ambiental da APA de Cafuringa**, promovendo a agricultura familiar, práticas agroecológicas e o fortalecimento econômico dos produtores locais.
 
@@ -42,7 +42,7 @@ A plataforma busca aproximar **produtores e comunidade**, valorizando a produç�
 
 ---
 
-## Backend e infraestrutura
+## Backend e Infraestrutura
 
 O código da API (NestJS + MongoDB) fica em [`backend/`](backend/).
 Para rodar, testar, fazer deploy e operar:
@@ -57,7 +57,7 @@ Para rodar, testar, fazer deploy e operar:
 
 ---
 
-## Como começar
+## Como Começar
 
 Para executar a documentação localmente, instale as dependências do projeto:
 
@@ -79,7 +79,7 @@ http://localhost:8000
 
 ---
 
-## Ambiente de desenvolvimento
+## Ambiente de Desenvolvimento
 
 Pré-requisitos: Git (com Git Bash no Windows), Node (versão do [`.nvmrc`](.nvmrc)) e Docker. Os comandos de rotina ficam em `scripts/dev.sh`:
 
@@ -94,9 +94,9 @@ Pré-requisitos: Git (com Git Bash no Windows), Node (versão do [`.nvmrc`](.nvm
 
 ---
 
-## Padrões de contribuição
+## Padrões de Contribuição
 
-**Branches** — crie a partir da `dev` (`./scripts/dev.sh branch feat/cadastro-produtor`), no formato `<tipo>/<descricao>`, e abra o PR para a `dev`:
+**Branches** — a `dev` aceita commit direto; a `main` só recebe PR vindo da `dev`, com os checks verdes e 1 aprovação. Para um trabalho longo ou arriscado, crie uma branch curta a partir da `dev` (`./scripts/dev.sh branch feat/cadastro-produtor`), no formato `<tipo>/<descricao>`:
 
 ```text
 docs/atualiza-requisitos
@@ -117,6 +117,16 @@ docs: atualiza requisitos da unidade 2
 feat: adiciona cadastro de produtor
 fix: corrige links das USs
 ```
+
+---
+
+## Documentação Técnica
+
+- [Como contribuir](visao/arquitetura/engenharia/contribuindo.md): fluxo de branches, commits e checks.
+- [Padrão de Pull Request](visao/arquitetura/engenharia/pull-requests.md): modelo único para todos os PRs, com o que preencher em cada seção.
+- [Infraestrutura: visão geral](visao/arquitetura/engenharia/visao-geral.md): CI/CD, imagens e registro de decisões.
+- [Backend](visao/arquitetura/backend/operacao.md) e [Frontend](visao/arquitetura/frontend/operacao.md): operação.
+- [Referência da API](visao/arquitetura/contrato_api/api.md) e [contrato](visao/arquitetura/contrato_api/contratos.md).
 
 ---
 

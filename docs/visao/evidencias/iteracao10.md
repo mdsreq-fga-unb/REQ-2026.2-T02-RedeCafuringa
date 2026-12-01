@@ -16,15 +16,7 @@ Ao final da iteração, foram consolidados os registros de entrega e encerrament
 
 ---
 
-## Evidências
-
-### Organização e Atualização
-
-??? info "Registro da Entrega e Encerramento dos Requisitos"
-
----
-
-### Reunião de Validação da Aplicação — confirmação da equipe
+### Reunião de Validação da Aplicação — Confirmação da Equipe
 
 Os registros audiovisuais desta iteração têm objetos distintos:
 
@@ -47,10 +39,10 @@ Os registros audiovisuais desta iteração têm objetos distintos:
 
 Os registros audiovisuais abaixo foram disponibilizados como evidências da Iteração 10. Eles complementam os artefatos documentados e não substituem registros específicos de aceite, teste ou implantação em produção.
 
-### Registro audiovisual 1
+### Registro Audiovisual 1
 
 <iframe width="800" height="450" src="https://www.youtube.com/embed/64xK2KP661A" title="Registro audiovisual 1 — Iteração 10" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
-### Registro audiovisual 2
+### Registro Audiovisual 2
 
 <iframe width="800" height="450" src="https://www.youtube.com/embed/AXdi9LYqt8Y" title="Registro audiovisual 2 — Iteração 10" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

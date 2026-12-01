@@ -1,4 +1,4 @@
-# Evidências dos testes dos requisitos não funcionais
+# Evidências dos Testes dos Requisitos Não Funcionais
 
 **Data da execução:** 30/11/2026 · **Branch de origem:** `feat/testes-nao-funcionais`
 **Evidência de implementação e testes:** [PR #113 — testes automatizados dos RNFs](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/113), integrado à branch `dev`. [Workflow Frontend CI — execução do PR #113](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/actions/runs/46534612607) (job `e2e-browsers` concluído com sucesso no Chrome, Firefox e Edge).
@@ -13,7 +13,7 @@
 
 **O que foi testado:** o build de produção do app, servido pelo `vite preview` (com compressão gzip, como o nginx de produção), em modo demonstração, mais os testes de configuração do backend.
 
-## 1. Resumo por requisito
+## 1. Resumo Por Requisito
 
 | RNF | Como é verificado | Resultado | Precisou corrigir o app? |
 |---|---|---|---|
@@ -30,9 +30,9 @@
 
 **Total da suíte do Playwright:** 101 testes passaram e 21 foram pulados de propósito. O axe, o desempenho e a instalabilidade rodam só no Chromium, porque o resultado não depende do navegador ou o recurso é exclusivo do Chrome e do Edge.
 
-## 2. Defeitos encontrados pelos testes (fase red)
+## 2. Defeitos Encontrados Pelos Testes (Fase Red)
 
-### 2.1 RNF04: contraste insuficiente em 15 de 17 páginas
+### 2.1 RNF04: Contraste Insuficiente em 15 de 17 Páginas
 
 O axe no navegador real calcula o contraste com o CSS de verdade, coisa que o jsdom dos testes de unidade não fazia. As combinações reprovadas foram:
 
@@ -47,7 +47,7 @@ O axe no navegador real calcula o contraste com o CSS de verdade, coisa que o js
 - **Navegação:** passa a usar `--orange-text`, com 4,81:1.
 - **Cards:** o texto secundário passa a `#56665f`, com 5,21:1.
 
-### 2.2 RNF05: rolagem horizontal na busca no Firefox em 360 px
+### 2.2 RNF05: Rolagem Horizontal na Busca no Firefox em 360 px
 
 Na tela de busca, a linha com o campo e o botão passava 30 px da borda no Firefox. No Chrome cabia. O motivo: a grade do formulário criava uma coluna `auto`, e o Firefox a dimensionava pela largura natural do campo de busca.
 
@@ -71,7 +71,7 @@ Cada medição vai da solicitação até o título da página visível, o evento
 
 Para conferir que a limitação estava ativa, verifiquei que o JavaScript principal (148 KB com gzip) levou 1,17 s para baixar, o que corresponde a 1,5 Mbps.
 
-## 4. RNF13: serviços usados em produção
+## 4. RNF13: Serviços Usados em Produção
 
 | Serviço | Uso | Custo por usuário ou transação | Licença |
 |---|---|---|---|
@@ -90,7 +90,7 @@ Para conferir que a limitação estava ativa, verifiquei que o JavaScript princi
 
 **Nota de cálculo:** as medianas acima foram recalculadas a partir das 10 amostras publicadas; P90 usa o método de posto mais próximo (9º valor em ordem crescente para 10 medições).
 
-## 5. Como reproduzir
+## 5. Como Reproduzir
 
 ```bash
 cd app
@@ -108,7 +108,7 @@ Verificações adicionais desta execução:
 - **`./scripts/dev.sh check`:** passou. Backend com 1113 testes; app com 1571 testes e 92,13% de cobertura.
 - **Imagem Docker de produção do app:** construída e aprovada no `scripts/smoke-app-image.sh`.
 
-## 6. Limitações e pendências
+## 6. Limitações e Pendências
 
 - **Edge:** não rodou localmente, porque a instalação no Linux pede `sudo`. O job `e2e-browsers` do [PR #113](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/113) executou com sucesso no CI com Chrome, Firefox e Edge. Não atribuir a esse job a contagem local de 10/10, que considera apenas Chrome e Firefox.
 - **RNF06:** emulação no Chromium, não um celular real. O RNF pede um Android com 4 GB de RAM, então vale registrar também uma medição manual num celular, com o DevTools remoto e a rede limitada, seguindo as mesmas condições.

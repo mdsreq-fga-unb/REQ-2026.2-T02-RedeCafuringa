@@ -53,9 +53,10 @@ jobs:
 
   deploy:
     name: docs-deploy
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    # Só a main publica: a dev aceita commit direto, sem revisão.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
-    # Um deploy por vez, sem cancelar o que está em andamento (dev e main publicam o mesmo site).
+    # Um deploy por vez, sem cancelar o que está em andamento.
     concurrency:
       group: pages-deploy
       cancel-in-progress: false
