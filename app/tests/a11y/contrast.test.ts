@@ -99,7 +99,7 @@ describe("contraste dos tokens de cor (WCAG 2.1 AA)", () => {
         const rule = ruleFor(file, selector);
 
         expect(rule).toMatch(/background:\s*var\(--orange-button\)/);
-        expect(rule).toMatch(/[\s;{]color:\s*#fff/);
+        expect(rule).toMatch(/[\s;{]color:\s*#fff\b/);
     });
 
     it("o texto branco continua legível com o mouse sobre o botão de oferta", () => {

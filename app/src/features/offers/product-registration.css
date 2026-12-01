@@ -174,8 +174,8 @@
     padding: 14px 20px;
     border: 0;
     border-radius: 15px;
-    background: var(--orange);
-    color: var(--ink);
+    background: var(--orange-button);
+    color: #fff;
     font-weight: 700;
     cursor: pointer;
     transition:
@@ -185,7 +185,7 @@
 }
 
 .product-submit:not(:disabled):hover {
-    background: #f5801b;
+    background: #a34c00;
     box-shadow: 0 6px 18px #c5661926;
 }
 
@@ -242,7 +242,8 @@
 }
 
 @media (min-width: 700px) {
-    .product-registration fieldset {
+    /* Só o fieldset do formulário: os internos mantêm o layout próprio. */
+    .product-registration form > fieldset {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;
@@ -251,6 +252,7 @@
         margin: 0;
     }
     .product-field:has(textarea),
+    .product-field:has(.video-url-field),
     .product-photos {
         grid-column: 1 / -1;
     }

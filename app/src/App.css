@@ -3,7 +3,9 @@
     --ink: #1c332b;
     --muted: #5f716b;
     --orange: #ff8d28;
-    /* --orange-button preserves the supplied prototype's white-on-orange CTA. */
+    /* Fundo dos botões laranja: com texto branco chega a 4,8:1 (WCAG AA,
+       RNF04). Sobre --orange o branco daria 2,3:1. */
+    --orange-button: #b85600;
     --orange-text: #b85600;
     --orange-text-strong: #8a4000;
     --green: #0ab512;
@@ -274,10 +276,8 @@ h2 {
 }
 
 .button-orange {
-    background: var(--orange);
-    /* Texto escuro sobre a laranja da marca: 5,84:1 (WCAG AA, RNF04). O
-       branco do protótipo dava 2,3:1. */
-    color: var(--ink);
+    background: var(--orange-button);
+    color: #fff;
 }
 
 .button-green {
@@ -1384,8 +1384,8 @@ h2 {
 
 .birth-calendar-day:hover:not(:disabled),
 .birth-calendar-day[aria-pressed="true"] {
-    background: var(--orange);
-    color: var(--ink);
+    background: var(--orange-button);
+    color: #fff;
 }
 
 .birth-calendar-day:disabled {

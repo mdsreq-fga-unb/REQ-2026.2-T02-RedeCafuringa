@@ -8,8 +8,8 @@
     padding: 6px 24px;
     border: 0;
     border-radius: 12px;
-    background: var(--orange);
-    color: var(--ink);
+    background: var(--orange-button);
+    color: #fff;
     font-weight: 700;
     cursor: pointer;
 }
