@@ -89,7 +89,14 @@ test/
 deploy/                   # compose de produção, Caddy, init do Mongo e backup
 ```
 
-## Deploy (VPS)
+## Deploy
+
+A produção roda no Render, com build direto do repositório. Veja a
+[operação](../docs/visao/arquitetura/backend/operacao.md).
+
+### Alternativa em VPS (não está em uso)
+
+As imagens do GHCR foram publicadas só até a versão `1.0.0`.
 
 ```bash
 cp deploy/.env.example deploy/.env
