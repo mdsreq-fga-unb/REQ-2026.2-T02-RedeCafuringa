@@ -116,8 +116,22 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         await fillAndSubmit(user, { email: validEmail, password: "errada" });
 
         const alert = await screen.findByRole("alert");
-        expect(alert.textContent).toBe("E-mail ou senha inválidos");
+        expect(alert.textContent).toBe(
+            "E-mail ou senha incorretos. Ainda não tem conta? Cadastre-se",
+        );
         expect(onSignIn).not.toHaveBeenCalled();
+    });
+
+    it("oferece o cadastro do perfil quando as credenciais estão erradas", async () => {
+        vi.mocked(login).mockRejectedValue(new InvalidCredentialsError());
+        const { onNavigate, user } = renderLogin({ profile: "consumer" });
+
+        await fillAndSubmit(user, { email: validEmail, password: "errada" });
+
+        await user.click(
+            await screen.findByRole("button", { name: "Cadastre-se" }),
+        );
+        expect(onNavigate).toHaveBeenCalledWith("/cadastro/consumidor");
     });
 
     it("mostra outra mensagem quando o problema é do servidor", async () => {

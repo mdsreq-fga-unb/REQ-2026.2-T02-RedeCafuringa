@@ -25,7 +25,7 @@ function waitText(seconds?: number): string {
 /** Mensagem orientativa por causa da falha (RNF03): o que aconteceu e o que fazer. */
 function loginErrorMessage(error: unknown): string {
     if (error instanceof InvalidCredentialsError) {
-        return "E-mail ou senha inválidos";
+        return "E-mail ou senha incorretos.";
     }
     if (error instanceof AccountDisabledError) {
         return "Conta desativada. Procure a administração da Cafuringa Network";
@@ -59,6 +59,9 @@ export function LoginPage({
     const [password, setPassword] = useState("");
     const [errors, setErrors] = useState<LoginErrors>({});
     const [formError, setFormError] = useState("");
+    // Credenciais erradas: a conta pode simplesmente não existir. A mensagem
+    // continua a mesma para e-mail e senha (não revela quem tem conta).
+    const [offerSignup, setOfferSignup] = useState(false);
     const [loading, setLoading] = useState(false);
     const signupPath =
         profile === "consumer" ? "/cadastro/consumidor" : "/cadastro";
@@ -72,6 +75,7 @@ export function LoginPage({
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setFormError("");
+        setOfferSignup(false);
 
         const validationErrors = validateLogin({ email, password });
         setErrors(validationErrors);
@@ -83,6 +87,7 @@ export function LoginPage({
             auth = await login({ email, password, profile });
         } catch (error) {
             setFormError(loginErrorMessage(error));
+            setOfferSignup(error instanceof InvalidCredentialsError);
             setLoading(false);
             return;
         }
@@ -118,6 +123,19 @@ export function LoginPage({
                 {formError && (
                     <p className="form-alert" role="alert">
                         {formError}
+                        {offerSignup && (
+                            <>
+                                {" "}
+                                Ainda não tem conta?{" "}
+                                <button
+                                    type="button"
+                                    className="form-alert-link"
+                                    onClick={() => onNavigate(signupPath)}
+                                >
+                                    Cadastre-se
+                                </button>
+                            </>
+                        )}
                     </p>
                 )}
 

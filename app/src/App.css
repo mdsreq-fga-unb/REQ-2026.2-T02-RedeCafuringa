@@ -1074,6 +1074,17 @@ h2 {
     border-radius: 8px;
 }
 
+.form-alert-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--orange-text, #b45309);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .text-input[aria-invalid="true"] {
     border-color: #a83232;
 }
