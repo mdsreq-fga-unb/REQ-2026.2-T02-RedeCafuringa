@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { entrarComoConsumidora, FLUXOS_PRINCIPAIS } from "./fluxos";
+import {
+    entrarComoConsumidora,
+    entrarComoProdutora,
+    FLUXOS_PRINCIPAIS,
+} from "./fluxos";
 
 /**
  * RNF05: as funcionalidades principais continuam utilizáveis em telas de
@@ -135,6 +139,61 @@ for (const { largura, altura } of LARGURAS) {
             for (const pagina of PAGINAS_DA_CONSUMIDORA) {
                 await semRolagemHorizontal(page, pagina);
                 await rodapeNaoCobreConteudo(page, pagina);
+            }
+        });
+    });
+}
+
+/**
+ * Nos formulários em duas colunas (a partir de 700 px), estes blocos ocupam a
+ * linha inteira, em vez de ficarem espremidos em uma coluna.
+ */
+const BLOCOS_DE_LARGURA_TOTAL = [
+    {
+        pagina: "/#/minha-trajetoria",
+        formulario: ".trajectory-fields",
+        bloco: ".trajectory-pix",
+    },
+    {
+        pagina: "/#/produtos/novo",
+        formulario: ".product-registration form > fieldset",
+        bloco: ".product-field:has(.video-url-field)",
+    },
+    {
+        pagina: "/#/experiencias/nova",
+        formulario: ".product-registration form > fieldset",
+        bloco: ".product-field:has(.video-url-field)",
+    },
+    {
+        pagina: "/#/experiencias/nova",
+        formulario: ".product-registration form > fieldset",
+        bloco: ".product-day-payment-options",
+    },
+];
+
+for (const { largura, altura } of LARGURAS) {
+    test.describe(`RNF05 · formulários da produtora · ${largura} px`, () => {
+        test.use({ viewport: { width: largura, height: altura } });
+
+        test("blocos ocupam a largura do formulário", async ({ page }) => {
+            await entrarComoProdutora(page);
+            for (const {
+                pagina,
+                formulario,
+                bloco,
+            } of BLOCOS_DE_LARGURA_TOTAL) {
+                await page.goto(pagina);
+                const alvo = page.locator(bloco);
+                await expect(alvo).toBeVisible();
+                const total = (await page.locator(formulario).boundingBox())!;
+                const caixa = (await alvo.boundingBox())!;
+                expect
+                    .soft(
+                        Math.round(total.width - caixa.width),
+                        `${pagina}: ${bloco} não ocupa a largura do formulário`,
+                    )
+                    .toBeLessThanOrEqual(1);
+                await semRolagemHorizontal(page, pagina);
             }
         });
     });

@@ -314,6 +314,8 @@
 
 /* Pix para receber o sinal das pré-reservas. */
 .trajectory-pix {
+    /* É um fieldset: a regra dos campos de largura total não o alcança. */
+    grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
     gap: 8px;

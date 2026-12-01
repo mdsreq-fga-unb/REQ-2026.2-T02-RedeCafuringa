@@ -29,6 +29,24 @@ function token(name: string): string {
     return match![1];
 }
 
+/** Corpo da primeira regra que declara fundo ou cor para o seletor. */
+function ruleFor(file: string, selector: string): string {
+    const source = readFileSync(resolve(process.cwd(), file), "utf8").replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+    );
+    const found = source.split("}").find((block) => {
+        const [selectors, body] = block.split("{");
+        return (
+            body !== undefined &&
+            selectors.split(",").some((item) => item.trim() === selector) &&
+            body.includes("background")
+        );
+    });
+    expect(found, `${selector} em ${file}`).toBeDefined();
+    return `{${found!.split("{")[1]}`;
+}
+
 // Fundos reais do app: --paper (tela) e o card, que é #fffefa em App.css.
 const CARD = "#fffefa";
 const AA_TEXT = 4.5;
@@ -62,17 +80,37 @@ describe("contraste dos tokens de cor (WCAG 2.1 AA)", () => {
         );
     });
 
-    it("o botão principal mantém a laranja da marca com texto escuro legível", () => {
-        // O protótipo usava texto branco (2,3:1). O teste em navegador real
-        // (e2e/acessibilidade.spec.ts) reprovou e a cor do texto passou a --ink.
-        const rules = css.split("}").map((r) => r.trim());
-        const orangeButton = rules.find((r) => r.startsWith(".button-orange"));
+    it("o botão principal usa texto branco sobre a laranja escura, em AA", () => {
+        // Texto branco como no protótipo. Sobre a laranja da marca daria 2,3:1,
+        // por isso o fundo do botão usa um tom mais escuro (RNF04).
+        const button = token("orange-button");
 
         expect(orange).toBe("#ff8d28");
-        expect(orangeButton).toMatch(/background:\s*var\(--orange\)/);
-        expect(orangeButton).toMatch(/color:\s*var\(--ink\)/);
-        expect(contrast(ink, orange)).toBeGreaterThanOrEqual(AA_TEXT);
+        expect(contrast("#ffffff", button)).toBeGreaterThanOrEqual(AA_TEXT);
         expect(contrast("#ffffff", orange)).toBeLessThan(AA_TEXT);
+    });
+
+    it.each([
+        ["src/App.css", ".button-orange"],
+        ["src/features/offers/product-registration.css", ".product-submit"],
+        ["src/features/profile/publicProfile.css", ".explore-login"],
+        ["src/App.css", '.birth-calendar-day[aria-pressed="true"]'],
+    ])("%s: %s tem fundo laranja escuro e texto branco", (file, selector) => {
+        const rule = ruleFor(file, selector);
+
+        expect(rule).toMatch(/background:\s*var\(--orange-button\)/);
+        expect(rule).toMatch(/[\s;{]color:\s*#fff\b/);
+    });
+
+    it("o texto branco continua legível com o mouse sobre o botão de oferta", () => {
+        const rule = ruleFor(
+            "src/features/offers/product-registration.css",
+            ".product-submit:not(:disabled):hover",
+        );
+        const hover = rule.match(/background:\s*(#[0-9a-fA-F]{6})/);
+
+        expect(hover).not.toBeNull();
+        expect(contrast("#ffffff", hover![1])).toBeGreaterThanOrEqual(AA_TEXT);
     });
 
     it("o texto escuro mantém contraste sobre os botões verdes", () => {

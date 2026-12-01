@@ -36,7 +36,7 @@ A plataforma busca aproximar **produtores e comunidade**, valorizando a produç�
 
 | Recurso          | Acesso                                                                                 |
 | ---------------- | -------------------------------------------------------------------------------------- |
-| **Website**      | Em breve                                                                               |
+| **Website**      | [Acessar a aplicação](https://cafuringa-network-pwa.onrender.com/#/explorar)           |
 | **Documentação** | [Acessar documentação](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-RedeCafuringa/) |
 | **Repositório**  | [GitHub](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa)               |
 

@@ -12,6 +12,11 @@ export const DEMO_CONSUMIDORA = {
     senha: "senha123",
 };
 
+export const DEMO_PRODUTORA = {
+    email: "produtor@exemplo.com",
+    senha: "senha123",
+};
+
 /** Explorar → produto em destaque → detalhe com preço. */
 export async function verDetalheDeProduto(page: Page) {
     await page.goto("/");
@@ -102,6 +107,15 @@ export async function entrarComoConsumidora(page: Page) {
     await page
         .getByLabel("Senha", { exact: true })
         .fill(DEMO_CONSUMIDORA.senha);
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
+    await expect(page).toHaveURL(/#\/explorar/);
+}
+
+/** Login da produtora de demonstração. */
+export async function entrarComoProdutora(page: Page) {
+    await page.goto("/#/login/producer");
+    await page.getByLabel("E-mail").fill(DEMO_PRODUTORA.email);
+    await page.getByLabel("Senha", { exact: true }).fill(DEMO_PRODUTORA.senha);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page).toHaveURL(/#\/explorar/);
 }

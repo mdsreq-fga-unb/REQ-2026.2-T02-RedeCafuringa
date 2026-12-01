@@ -8,6 +8,14 @@ Bem-vindo à documentação oficial do projeto **Cafuringa**, um website voltado
 
 ---
 
+## Acesse a Aplicação
+
+A plataforma está publicada e pode ser usada pelo navegador:
+
+[Acessar a Cafuringa Network](https://cafuringa-network-pwa.onrender.com/#/explorar){ target="_blank" rel="noopener" }
+
+---
+
 ## Atalhos
 <div class="section-cards">
   <a class="section-card" href="visao/cenario/">
