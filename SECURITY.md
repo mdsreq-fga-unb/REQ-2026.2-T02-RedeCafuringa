@@ -1,7 +1,7 @@
 # Segurança — Rede Cafuringa
 
 A política completa, os controles implementados, a auditoria de infraestrutura
-e os riscos residuais estão em **[`docs/backend/seguranca.md`](docs/backend/seguranca.md)**.
+e os riscos residuais estão em **[`docs/visao/arquitetura/backend/seguranca.md`](docs/visao/arquitetura/backend/seguranca.md)**.
 
 ## Reportar uma vulnerabilidade
 

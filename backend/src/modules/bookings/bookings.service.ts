@@ -25,6 +25,7 @@ import { Experience } from '../experiences/schemas/experience.schema.js';
 import { Role } from '../users/domain/role.js';
 import { User } from '../users/schemas/user.schema.js';
 import {
+  acceptedPaymentMethods,
   BookingStatus,
   bookingProducerFilter,
   INITIAL_BOOKING_STATUS,
@@ -56,6 +57,8 @@ import { Booking, type BookingPayment } from './schemas/booking.schema.js';
 const EXPERIENCE_UNAVAILABLE = 'Experiência indisponível para pré-reserva';
 const NO_SCHEDULE = 'Esta experiência ainda não tem horários configurados';
 const IN_PAST = 'A data e o horário da pré-reserva não podem estar no passado';
+const PAYMENT_NOT_ACCEPTED =
+  'Esta experiência não aceita essa forma de pagamento. Escolha uma das formas oferecidas pela produtora.';
 const PAST_BOOKING_CANNOT_BE_ACCEPTED =
   'Não é possível aceitar uma pré-reserva com data e horário passados.';
 const BOOKING_NOT_FOUND = 'Pré-reserva não encontrada';
@@ -85,7 +88,10 @@ const PRODUCER_NOT_CANCELLABLE: Partial<Record<BookingStatus, string>> = {
 type CancelSource = Pick<Booking, 'status' | 'data' | 'horario' | 'pagamento'>;
 
 type BookingDoc = Booking & { _id: Types.ObjectId };
-type BookableExperience = {
+type BookableExperience = Pick<
+  Experience,
+  'exigeSinal' | 'formasPagamentoNoDia'
+> & {
   _id: Types.ObjectId;
   produtor: Types.ObjectId;
   agenda?: ExperienceSchedule;
@@ -139,6 +145,9 @@ export class BookingsService implements BeforeApplicationShutdown {
       throw new BadRequestException([
         'Escolha um horário disponível para a data',
       ]);
+    }
+    if (!acceptedPaymentMethods(experience).includes(dto.formaPagamento)) {
+      throw new BadRequestException([PAYMENT_NOT_ACCEPTED]);
     }
 
     const created = await this.bookings.create({
@@ -429,7 +438,7 @@ export class BookingsService implements BeforeApplicationShutdown {
     if (!isObjectIdOrHexString(id)) return null;
     const experience = await this.experiences
       .findOne({ _id: id, disponivel: true })
-      .select('produtor agenda duracao')
+      .select('produtor agenda duracao exigeSinal formasPagamentoNoDia')
       .lean<BookableExperience>()
       .exec();
     if (!experience) return null;

@@ -172,7 +172,7 @@ describe("registrationService.registerAdmin", () => {
 describe("e-mail de administrador banido", () => {
     it("mostra a orientação do servidor em vez de 'não autorizado'", async () => {
         const message =
-            "Não foi possível concluir o cadastro. Procure a administração da Rede Cafuringa.";
+            "Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.";
         localStorage.setItem("cafuringa-token", "admin-token");
         localStorage.setItem("cafuringa-role", "admin");
         vi.stubGlobal(

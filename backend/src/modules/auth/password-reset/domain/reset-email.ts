@@ -32,7 +32,7 @@ export function buildResetEmail(params: {
   const link = escapeHtml(params.link);
 
   const text = [
-    'Recebemos um pedido para redefinir a senha da sua conta na Rede Cafuringa.',
+    'Recebemos um pedido para redefinir a senha da sua conta na Cafuringa Network.',
     '',
     `Para criar uma nova senha, abra o link: ${params.link}`,
     '',
@@ -42,14 +42,14 @@ export function buildResetEmail(params: {
   ].join('\n');
 
   const html = [
-    '<p>Recebemos um pedido para redefinir a senha da sua conta na Rede Cafuringa.</p>',
+    '<p>Recebemos um pedido para redefinir a senha da sua conta na Cafuringa Network.</p>',
     `<p><a href="${link}">Criar uma nova senha</a></p>`,
     `<p>Este link vale por ${validade}.</p>`,
     '<p>Se não foi você quem solicitou, ignore este e-mail: sua senha continua a mesma.</p>',
   ].join('\n');
 
   return {
-    subject: 'Recuperação de acesso — Rede Cafuringa',
+    subject: 'Recuperação de acesso — Cafuringa Network',
     text,
     html,
   };

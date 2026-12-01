@@ -6,9 +6,9 @@
  * Markdown simples (o Swagger UI renderiza títulos, listas e tabelas).
  */
 
-export const OPENAPI_TITLE = 'Rede Cafuringa API';
+export const OPENAPI_TITLE = 'Cafuringa Network API';
 
-export const OPENAPI_DESCRIPTION = `API REST da plataforma **Rede Cafuringa**: produtores rurais da Cafuringa divulgam a produção, e consumidores e visitantes descobrem ofertas da região.
+export const OPENAPI_DESCRIPTION = `API REST da plataforma **Cafuringa Network**: produtores rurais da Cafuringa divulgam a produção, e consumidores e visitantes descobrem ofertas da região.
 
 ### Primeiros passos
 
@@ -40,7 +40,7 @@ Toda rota exige login, exceto as marcadas como públicas (negação por padrão)
 | **Limites de uso** | Login, cadastro e recuperação de acesso têm limite de tentativas por IP: **429** com \`Retry-After\` (segundos) |
 | **Rastreio** | Envie \`x-request-id\` (1 a 128 caracteres de \`A-Za-z0-9._-\`); ele volta na resposta e nos logs. Sem ele, a API gera um UUID |
 | **Dados pessoais** | Respostas nunca trazem hash de senha nem CPF completo (vem mascarado). Perfis públicos só mostram dados de divulgação (RN07, RNF11) |
-| **Versão** | SemVer em \`info.version\`; regras em *docs/shared/contratos.md*. Tipos do front gerados a partir deste contrato (\`./scripts/dev.sh contract\`) |`;
+| **Versão** | SemVer em \`info.version\`; regras em *docs/visao/arquitetura/contrato_api/contratos.md*. Tipos do front gerados a partir deste contrato (\`./scripts/dev.sh contract\`) |`;
 
 /** Grupos na ordem da jornada de uso; o Swagger UI mostra nesta ordem. */
 export const OPENAPI_TAGS: ReadonlyArray<{

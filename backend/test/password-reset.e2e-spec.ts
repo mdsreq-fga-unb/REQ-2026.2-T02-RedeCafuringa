@@ -96,7 +96,7 @@ describe('HU10 — Recuperar acesso à conta (e2e)', () => {
 
       expect(response.body.mensagem).toMatch(/se houver uma conta/i);
       const mail = await lastMailTo(email);
-      expect(mail.subject).toBe('Recuperação de acesso — Rede Cafuringa');
+      expect(mail.subject).toBe('Recuperação de acesso — Cafuringa Network');
       // Rota por hash do app; o token fica depois do #: não vai ao servidor do
       // front nem no Referer.
       const link = /(\S+\/#\/nova-senha\?token=[A-Za-z0-9_-]{43})/.exec(

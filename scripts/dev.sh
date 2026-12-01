@@ -164,7 +164,7 @@ cmd_indexes() {
   info "Sincronizando os índices do Mongo com os schemas"
   case "${1:-}" in
     --prod)
-      [ -f backend/deploy/.env ] || die "backend/deploy/.env não existe (veja docs/arquitetura/backend/operacao.md)"
+      [ -f backend/deploy/.env ] || die "backend/deploy/.env não existe (veja docs/visao/arquitetura/backend/operacao.md)"
       docker compose -f backend/deploy/docker-compose.prod.yml --env-file backend/deploy/.env \
         exec -T api node dist/database/sync-indexes.cli.js
       ;;

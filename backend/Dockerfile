@@ -14,8 +14,8 @@ RUN npm run build && npm prune --omit=dev
 # hadolint ignore=DL3006
 FROM ${NODE_IMAGE}
 
-LABEL org.opencontainers.image.title="Rede Cafuringa API" \
-      org.opencontainers.image.description="API REST da plataforma Rede Cafuringa" \
+LABEL org.opencontainers.image.title="Cafuringa Network API" \
+      org.opencontainers.image.description="API REST da plataforma Cafuringa Network" \
       org.opencontainers.image.source="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa" \
       org.opencontainers.image.licenses="UNLICENSED"
 

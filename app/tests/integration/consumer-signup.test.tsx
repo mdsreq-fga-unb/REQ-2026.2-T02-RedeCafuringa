@@ -83,7 +83,7 @@ describe("integração do cadastro de consumidor — HU01", () => {
         );
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
     });

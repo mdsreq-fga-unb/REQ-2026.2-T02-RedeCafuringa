@@ -28,7 +28,7 @@ function loginErrorMessage(error: unknown): string {
         return "E-mail ou senha inválidos";
     }
     if (error instanceof AccountDisabledError) {
-        return "Conta desativada. Procure a administração da Rede Cafuringa";
+        return "Conta desativada. Procure a administração da Cafuringa Network";
     }
     if (error instanceof TooManyAttemptsError) {
         return `Muitas tentativas de login. Aguarde ${waitText(error.retryAfterSeconds)} e tente novamente`;
@@ -80,7 +80,7 @@ export function LoginPage({
         setLoading(true);
         let auth: AuthResult;
         try {
-            auth = await login({ email, password });
+            auth = await login({ email, password, profile });
         } catch (error) {
             setFormError(loginErrorMessage(error));
             setLoading(false);
@@ -176,7 +176,9 @@ export function LoginPage({
                     <ActionButton
                         variant="outline"
                         type="button"
-                        onClick={() => onNavigate("/recuperar-acesso")}
+                        onClick={() =>
+                            onNavigate(`/recuperar-acesso?perfil=${profile}`)
+                        }
                     >
                         Esqueci minha senha
                     </ActionButton>

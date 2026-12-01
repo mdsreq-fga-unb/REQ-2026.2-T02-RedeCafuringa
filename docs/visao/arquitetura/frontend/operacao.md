@@ -56,6 +56,8 @@ Valores inválidos impedem a inicialização e exibem uma mensagem na tela. Vari
 | Testes e cobertura (com piso por métrica) | `npm run test:coverage` |
 | Acessibilidade WCAG 2.1 AA | `tests/a11y/` — axe nas rotas e verificação de contraste dos tokens de cor |
 | Contrato da API | `npm run api:types`; consulte [Contrato da API](../contrato_api/contratos.md). |
+| Requisitos não funcionais em navegador real (Playwright) | `npm run test:e2e`, em `app/`. Roda o build de produção em modo demonstração no Chrome, no Firefox e, se instalado, no Edge. Cobre RNF12 (fluxos nos navegadores), RNF05 (360 a 1920 px), RNF04 (axe com contraste real), RNF14 (PWA instalável) e RNF06 (carregamento em 1,5 Mbps e 300 ms). Primeira vez: `npx playwright install chromium firefox` (o Edge, no Linux: `sudo npx playwright install msedge`). |
+| Teste de usabilidade (RNF01 e RNF02) | Aplicado com pessoas, conforme o [protocolo de usabilidade](../../evidencias/protocolo_usabilidade.md). |
 
 ### 3.1. Uso de cores
 
@@ -146,10 +148,6 @@ npm run pwa:icons
 
 ---
 
-## 7. Fora de escopo (por enquanto)
+## 7. Produção
 
-As seguintes configurações de deploy ainda não foram implementadas:
-
-- Deploy no Cloudflare Pages;
-- Configuração de CORS para produção;
-- Estratégia de rollback.
+O app vai para produção como imagem Docker (nginx), no mesmo domínio da API e atrás do Caddy, usando `/api/v1` na própria origem. Configuração, atualização e reversão estão em [operação e infraestrutura](../backend/operacao.md). O primeiro deploy ainda não foi realizado.

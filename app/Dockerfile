@@ -42,8 +42,8 @@ RUN apk upgrade --no-cache musl musl-utils zlib \
     && apk add --no-cache --upgrade 'nginx>=1.30.7-r0'
 USER nginx
 
-LABEL org.opencontainers.image.title="Rede Cafuringa App" \
-      org.opencontainers.image.description="Frontend (PWA) da plataforma Rede Cafuringa" \
+LABEL org.opencontainers.image.title="Cafuringa Network App" \
+      org.opencontainers.image.description="Frontend (PWA) da plataforma Cafuringa Network" \
       org.opencontainers.image.source="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa" \
       org.opencontainers.image.licenses="UNLICENSED"
 

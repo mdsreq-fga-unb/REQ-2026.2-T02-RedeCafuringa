@@ -1,4 +1,4 @@
-export const TERMS_VERSION = '1.0-minuta';
+export const TERMS_VERSION = '1.1';
 
 export interface TermsAcceptance {
   versao: string;

@@ -9,7 +9,7 @@
     border: 0;
     border-radius: 12px;
     background: var(--orange);
-    color: #fff;
+    color: var(--ink);
     font-weight: 700;
     cursor: pointer;
 }
@@ -283,7 +283,8 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    color: var(--muted);
+    /* Sobre o amarelo do card, o --muted fica em 4,44:1; este tom dá 5,21:1 (RNF04). */
+    color: #56665f;
     line-height: 1.45;
 }
 .public-trajectory-page {

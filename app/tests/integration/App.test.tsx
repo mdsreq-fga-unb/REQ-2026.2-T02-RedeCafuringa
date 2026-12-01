@@ -255,7 +255,7 @@ describe("entrada e acesso público", () => {
         ).toBeNull();
 
         await user.click(
-            screen.getByRole("button", { name: "Cafuringa, início" }),
+            screen.getByRole("button", { name: "Cafuringa Network, início" }),
         );
         expect(
             await screen.findByRole("heading", {

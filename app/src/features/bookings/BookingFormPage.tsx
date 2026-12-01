@@ -16,7 +16,7 @@ import {
     saveBookingDraft,
 } from "./bookingDraft";
 import { describeBookingError } from "./bookingErrors";
-import { PAYMENT_OPTIONS } from "./bookingOptions";
+import { acceptedPaymentMethods, paymentOptionsFor } from "./bookingOptions";
 import { buildBookingPayload } from "./bookingPayload";
 import { createBooking } from "./bookingService";
 import type {
@@ -56,7 +56,7 @@ export type BookingExperience = Pick<
     Product,
     "id" | "name" | "producerName" | "local" | "duracao" | "agenda" | "sessoes"
 > &
-    Partial<Pick<Product, "price" | "requiresDeposit">>;
+    Partial<Pick<Product, "price" | "requiresDeposit" | "dayPaymentMethods">>;
 
 type BookingFormPageProps = {
     experience: BookingExperience;
@@ -133,7 +133,11 @@ export function BookingFormPage({
         setSubmitError(null);
 
         const currentTime = new Date();
-        const validationErrors = validateBookingForm(values, currentTime);
+        const validationErrors = validateBookingForm(
+            values,
+            currentTime,
+            acceptedPaymentMethods(experience),
+        );
         if (
             !validationErrors.data &&
             !validationErrors.horario &&
@@ -267,7 +271,7 @@ export function BookingFormPage({
                     label="Forma de pagamento"
                     required
                     value={values.formaPagamento}
-                    options={PAYMENT_OPTIONS}
+                    options={paymentOptionsFor(experience)}
                     error={errors.formaPagamento}
                     onChange={(value) => setField("formaPagamento", value)}
                 />

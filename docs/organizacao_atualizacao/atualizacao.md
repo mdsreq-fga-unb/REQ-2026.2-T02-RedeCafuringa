@@ -102,6 +102,23 @@ A nova **ordem de implementação** primeiro respeita as iterações 6, 7 e 8 e 
 **Contagem histórica:** Alta 12; Média 7; Baixa 1. **Contagem revisada:** Alta 12; Média 8; Baixa 0.
 
 ---
+## Registro de decisão da HU39
+
+**Referência:** [PR #77 — Contato direto pelo WhatsApp](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/77), integrado em **19/11/2026**. Revisão documental relacionada às issues #89 e #94.
+
+| Aspecto | Registro |
+|---|---|
+| **Divergência identificada** | A RN17 e o CA05 da HU39 permitiam ou sugeriam acesso público ao WhatsApp, enquanto o RF39 e a implementação exigiam autenticação. |
+| **Comportamento adotado na implementação** | O visitante pode visualizar a opção de contato autorizado, mas deve se autenticar antes de iniciar a conversa pelo WhatsApp. O retorno à oferta ou ao perfil de origem é preservado. |
+| **Motivo do alinhamento** | Eliminar a contradição entre requisito, regra de negócio, critérios de aceitação e comportamento comprovado no PR #77. |
+| **Artefatos envolvidos** | [RF39 e RN17](../visao/requisitos_software.md), [HU39 — CA02 e CA05](../visao/historias/HU39.md), [Iteração 8](../visao/evidencias/iteracao8.md) e PR #77. |
+| **Evidência técnica** | Implementação, testes e revisão registrados no PR #77. |
+| **Limitação da validação** | A integração do PR comprova a decisão técnica implementada, mas não constitui, isoladamente, aceite formal do cliente. Essa confirmação permanece sujeita à validação com os envolvidos. |
+
+**Registro temporal:** a HU39 estava vinculada à Iteração 8, cujo período previsto terminou em 17/11/2026. O PR #77 foi integrado em 19/11/2026. Portanto, a data de integração não deve ser confundida com o encerramento da iteração.
+
+---
+
 ## Pontos de Controle ao Longo do AUP
 
 | Momento | Conferência | Registros de apoio |

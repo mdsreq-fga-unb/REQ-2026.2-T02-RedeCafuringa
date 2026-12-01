@@ -132,7 +132,7 @@ backend/
 │   └── *.e2e-spec.ts            # Testes de integração por módulo ou história
 │
 ├── deploy/                     # Configurações de produção
-├── ../docs/backend/            # Documentação técnica no MkDocs
+├── ../docs/visao/arquitetura/  # Documentação técnica no MkDocs
 ├── Dockerfile                  # Imagem da API
 └── docker-compose.yml          # MongoDB local e API opcional
 ```
@@ -306,13 +306,13 @@ O desenvolvimento segue três etapas principais: RED, GREEN e REFACTOR.
           +----------> Repetir o ciclo
 </pre>
 
-### 4.2 Exemplo prático: HU18 — Cancelar pré-reserva
+### 4.2 Exemplo didático: HU46 — Cancelar pré-reserva
 
-A HU18 será utilizada como exemplo para demonstrar a aplicação do TDD.
+A **HU46** é usada como referência para demonstrar o ciclo TDD. O código abaixo é **ilustrativo**; não reproduz integralmente a implementação atual nem as verificações de titularidade, prazos ou sinal por Pix (RN23).
 
 **Regra de negócio relacionada:**
 
-> **RN41:** o visitante só pode cancelar uma solicitação de pré-reserva enquanto ela estiver pendente.
+> **RN20:** solicitações pendentes ou aceitas podem ser canceladas pelo solicitante, observadas as condições aplicáveis. A RN21 disciplina os estados e a RN23, o tratamento do sinal por Pix.
 
 #### Etapa 1 — RED: escrever o teste
 
@@ -323,12 +323,15 @@ Arquivo: `src/modules/reservations/domain/reservation-status.spec.ts`
 ```typescript
 import { canCancel } from './reservation-status.js';
 
-describe('RN41 — cancelamento de pré-reserva', () => {
-  it('permite cancelar quando PENDENTE', () => {
-    expect(canCancel('PENDENTE')).toBe(true);
-  });
+describe('RN20 — cancelamento de pré-reserva', () => {
+  it.each(['PENDENTE', 'ACEITA'] as const)(
+    'permite cancelar quando %s',
+    (status) => {
+      expect(canCancel(status)).toBe(true);
+    },
+  );
 
-  it.each(['ACEITA', 'RECUSADA', 'CANCELADA'] as const)(
+  it.each(['RECUSADA', 'CANCELADA'] as const)(
     'não permite cancelar quando %s',
     (status) => {
       expect(canCancel(status)).toBe(false);
@@ -366,7 +369,7 @@ export type ReservationStatus =
   | 'CANCELADA';
 
 export function canCancel(status: ReservationStatus): boolean {
-  return status === 'PENDENTE';
+  return status === 'PENDENTE' || status === 'ACEITA';
 }
 ```
 
@@ -397,7 +400,7 @@ Arquivo: `test/reservations.e2e-spec.ts`
 ```typescript
 import { createTestApp, TestApp } from './utils/test-app.js';
 
-describe('HU18 — Cancelar pré-reserva (e2e)', () => {
+describe('HU46 — Cancelar pré-reserva (e2e)', () => {
   let t: TestApp;
 
   beforeAll(async () => {
@@ -418,7 +421,7 @@ describe('HU18 — Cancelar pré-reserva (e2e)', () => {
     // assert: 200 e body.status === 'CANCELADA'
   });
 
-  it('RN41: retorna 409 ao cancelar pré-reserva já aceita', async () => {
+  it('RN20: retorna 409 ao cancelar pré-reserva já cancelada', async () => {
     /* ... */
   });
 
@@ -436,9 +439,9 @@ Os nomes dos testes devem começar pelo identificador do requisito relacionado.
 
 Exemplos:
 
-- `HU18`: identifica a história de usuário.
+- `HU46`: identifica a história de usuário.
 - `CA03`: identifica o critério de aceitação.
-- `RN41`: identifica a regra de negócio.
+- `RN20`: identifica a regra de negócio.
 - `RNF08`: identifica o requisito não funcional.
 
 Essa convenção facilita a rastreabilidade entre código, testes e documentação do projeto, além de apoiar a atualização da matriz de rastreabilidade durante a fase de Construção.
@@ -543,7 +546,7 @@ forgeToken(
 );
 ```
 
-Produtores e administradores ainda não possuem cadastro público (HU02/HU03). Por isso, a função `seedUser()` cria essas contas diretamente por meio do `UsersService`.
+Consumidores e produtores têm cadastro público; administradores, não. A função `seedUser()` cria contas diretamente por meio do `UsersService`, o que dispensa o fluxo HTTP e permite criar qualquer perfil. Para um produtor completo, use `seedProducer()`.
 
 ### 5.3 Fábricas de dados de teste
 
@@ -764,6 +767,7 @@ Este guia deve ser utilizado em conjunto com os demais documentos técnicos e de
 | [Prova de Conceito (PoC)](poc.md) | Decisões arquiteturais, tecnologias e análise de riscos técnicos. |
 | [Como Contribuir](../engenharia/contribuindo.md) | Orientações sobre branches, commits e Pull Requests. |
 | [Operação](operacao.md) | Configuração, execução e manutenção do ambiente. |
-| [Documentação de implementação](implementacao/) | Detalhamento técnico das histórias de usuário implementadas. |
+| [Pré-reservas e Pix](reservas-e-pix.md) | Regras do módulo de pré-reservas e do pagamento do sinal. |
+| [Histórias de usuário e evidências](../../historias_usuario.md) | Requisitos, histórias e registros de implementação disponíveis nas fichas das HUs. |
 
 **Orientação final:** todos os integrantes devem seguir as convenções deste guia para garantir consistência, qualidade, rastreabilidade e facilidade de manutenção do backend da Rede Cafuringa.

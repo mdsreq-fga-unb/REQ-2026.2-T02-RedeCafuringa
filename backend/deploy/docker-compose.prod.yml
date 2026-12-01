@@ -1,6 +1,10 @@
 # Produção numa VPS (Locaweb, ou Oracle Cloud Always Free): app, API e MongoDB
 # atrás do Caddy, todos no mesmo domínio (APP_DOMAIN).
-# Uso na VM:  docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
+# Uso na VM (em backend/):
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env pull
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
+# API e app vêm prontos do GHCR, publicados pelo CI na versão IMAGE_TAG; nada é
+# compilado no servidor.
 # O MongoDB não expõe porta para fora da rede interna do compose.
 #
 # Variáveis obrigatórias usam ${VAR:?mensagem}: o Compose falha em vez de
@@ -49,8 +53,7 @@ services:
       start_period: 30s
 
   api:
-    build: ..
-    image: rede-cafuringa-api:local
+    image: ghcr.io/mdsreq-fga-unb/rede-cafuringa-api:${IMAGE_TAG:?IMAGE_TAG é obrigatório}
     restart: unless-stopped
     init: true
     read_only: true
@@ -82,7 +85,7 @@ services:
       THROTTLE_TTL: ${THROTTLE_TTL:-60}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
-      # Swagger UI desligado por padrão; para ligar, veja docs/backend/operacao.md.
+      # Swagger UI desligado por padrão; para ligar, veja docs/visao/arquitetura/backend/operacao.md.
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET é obrigatório}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-900}
@@ -126,13 +129,7 @@ services:
   # manda para cá tudo o que não é /api/*, então o app chama /api/v1 na própria
   # origem (VITE_API_URL vazio) e a CSP gerada no build já cobre a API.
   web:
-    build:
-      context: ../../app
-      target: prod
-      args:
-        VITE_API_URL: ''
-        VITE_USE_MOCK_AUTH: 'false'
-    image: rede-cafuringa-app:local
+    image: ghcr.io/mdsreq-fga-unb/rede-cafuringa-app:${IMAGE_TAG:?IMAGE_TAG é obrigatório}
     restart: unless-stopped
     read_only: true
     tmpfs:

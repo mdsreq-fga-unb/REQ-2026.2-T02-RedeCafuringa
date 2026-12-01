@@ -175,7 +175,7 @@
     border: 0;
     border-radius: 15px;
     background: var(--orange);
-    color: #fff;
+    color: var(--ink);
     font-weight: 700;
     cursor: pointer;
     transition:

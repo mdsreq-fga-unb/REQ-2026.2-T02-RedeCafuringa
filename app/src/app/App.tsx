@@ -245,6 +245,11 @@ export function App() {
             resetSignup();
     }, [path, signupDetails, resetSignup]);
     const query = new URLSearchParams(route.split("?")[1] || "");
+    const recoveryPerfil = query.get("perfil");
+    const recoveryProfile =
+        recoveryPerfil === "consumer" || recoveryPerfil === "producer"
+            ? recoveryPerfil
+            : undefined;
     const isLoginRoute = path === "/entrar" || path.startsWith("/login/");
     const contactSubject = isLoginRoute ? query.get("contato") : null;
     const fromContact = Boolean(contactSubject);
@@ -486,7 +491,7 @@ export function App() {
             <main className="main-content">
                 {path === "/termos" && (
                     <section className="login-page">
-                        <h1>Termos de uso da Rede Cafuringa</h1>
+                        <h1>Termos de uso da Cafuringa Network</h1>
                         <TermsText />
                         {requiresTerms && (
                             <button
@@ -805,6 +810,7 @@ export function App() {
                 {path === "/recuperar-acesso" && (
                     <RecoverAccessPage
                         onNavigate={navigate}
+                        profile={recoveryProfile}
                         getDemoLink={
                             isMockAuthEnabled ? getMockRecoveryLink : undefined
                         }

@@ -2,7 +2,7 @@
 
 ## 5.1 Atividades e Técnicas de Engenharia de Requisitos (ER)
 
-Abaixo apresenta-se a estruturação operacional detalhada das **Atividades e Técnicas de ER** executadas nas fases do _Agile Unified Process_ (AUP). Cada atividade especifica as técnicas aplicadas, insumos necessários (entradas), entregáveis gerados (saídas) e os atores/stakeholders envolvidos.
+Abaixo apresenta-se a estruturação operacional das **Atividades e Técnicas de ER** previstas ou adotadas nas fases do _Agile Unified Process_ (AUP). Cada atividade descreve técnicas, entradas, saídas esperadas e participantes. **Sua presença nesta lista não comprova execução ou aceite.** Os eventos realizados, resultados verificáveis e limitações estão identificados no [Registro de Evidências e Decisões de ER](evidencias/registro_er.md).
 
 ---
 

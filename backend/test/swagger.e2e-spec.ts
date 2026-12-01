@@ -20,6 +20,6 @@ describe('Swagger UI (e2e)', () => {
   it('serve o contrato em /api/v1/docs-json', async () => {
     const response = await t.request().get('/api/v1/docs-json').expect(200);
 
-    expect(response.body.info.title).toBe('Rede Cafuringa API');
+    expect(response.body.info.title).toBe('Cafuringa Network API');
   });
 });

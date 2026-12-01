@@ -1,5 +1,11 @@
 import { hasAcceptedTerms, TERMS_VERSION } from './terms.js';
 
+describe('TERMS_VERSION', () => {
+  it('é a versão 1.1 publicada, a mesma do app (app/src/features/terms/termsVersion.ts)', () => {
+    expect(TERMS_VERSION).toBe('1.1');
+  });
+});
+
 describe('hasAcceptedTerms', () => {
   const old = { versao: 'anterior', aceitoEm: new Date('2026-01-01') };
   const current = { versao: TERMS_VERSION, aceitoEm: new Date('2026-11-28') };

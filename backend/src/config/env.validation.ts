@@ -184,7 +184,7 @@ export const envValidationSchema = Joi.object({
   MAIL_FROM: Joi.string()
     .max(254)
     .pattern(/^[^\r\n]+$/)
-    .default('Rede Cafuringa <nao-responda@cafuringa.local>'),
+    .default('Cafuringa Network <nao-responda@cafuringa.local>'),
   SMTP_HOST: Joi.string()
     .hostname()
     .empty('')

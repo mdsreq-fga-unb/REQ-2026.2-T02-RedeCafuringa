@@ -8,12 +8,6 @@ export function TermsText({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
     return (
         <>
             <p>Versão {TERMS_VERSION}</p>
-            <p>
-                <strong>
-                    Minuta sujeita à validação dos responsáveis pelo projeto
-                    antes da publicação definitiva.
-                </strong>
-            </p>
             {text
                 .trim()
                 .split(/\n\s*\n/)
@@ -94,7 +88,7 @@ export function TermsDialog({ onAccept, onDecline }: Props) {
                 if (!submitting.current) onDecline();
             }}
         >
-            <h2 id={titleId}>Termos de uso da Rede Cafuringa</h2>
+            <h2 id={titleId}>Termos de uso da Cafuringa Network</h2>
             <div
                 ref={reading}
                 className="terms-reading"

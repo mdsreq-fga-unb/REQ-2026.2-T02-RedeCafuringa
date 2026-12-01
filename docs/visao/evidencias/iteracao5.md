@@ -16,6 +16,9 @@ Assim, o período foi marcado principalmente pela espera do retorno do cliente e
 
 Apesar de não apresentar avanços significativos na construção do produto, a iteração permitiu evidenciar dependências externas e limitações de capacidade que afetaram o planejamento. Esses fatores foram considerados pela equipe para reorganizar as atividades subsequentes, ajustar as expectativas de entrega e retomar o desenvolvimento assim que houvesse condições adequadas para prosseguir.
 
+
+> **Estado da Iteração 5:** o período foi executado, mas as funcionalidades originalmente previstas não foram concluídas nessa etapa devido às dependências de validação e aos impedimentos descritos acima. O status "Executado" no [cronograma](../cronograma.md) indica o período realizado, não aprovação do DoD.
+
 ---
 
 ## Evidências

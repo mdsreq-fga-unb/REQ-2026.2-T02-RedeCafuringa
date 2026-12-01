@@ -20,7 +20,7 @@ const CANCELLATION_RULES = [
     "Cancelando até 72 horas antes, a produtora devolve o sinal.",
     "Com menos de 72 horas, o sinal não é devolvido.",
     "Se a produtora cancelar, ela devolve o sinal.",
-    "O pagamento vai direto para a produtora. A Rede Cafuringa não recebe nem devolve valores.",
+    "O pagamento vai direto para a produtora. A Cafuringa Network não recebe nem devolve valores.",
 ];
 
 const ACTION_FAILED =

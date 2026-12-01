@@ -215,18 +215,28 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
     });
 
     it("permite ir diretamente ao ano de nascimento no calendário", async () => {
-        const { user } = renderSignup();
-        await user.click(
-            screen.getByRole("button", { name: "Abrir calendário" }),
-        );
-        await user.selectOptions(
-            screen.getByRole("combobox", { name: "Ano" }),
-            "1990",
-        );
+        // O calendário abre no mês atual: fixa a data para o teste não
+        // depender do dia em que roda.
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-11-15T12:00:00-03:00"));
+        try {
+            const { user } = renderSignup();
+            await user.click(
+                screen.getByRole("button", { name: "Abrir calendário" }),
+            );
+            await user.selectOptions(
+                screen.getByRole("combobox", { name: "Ano" }),
+                "1990",
+            );
 
-        expect(
-            screen.getByRole("button", { name: /10 de novembro de 1990/i }),
-        ).toBeTruthy();
+            expect(
+                screen.getByRole("button", {
+                    name: /10 de novembro de 1990/i,
+                }),
+            ).toBeTruthy();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("preserva os campos ao recusar os termos e requer um novo aceite explícito", async () => {
@@ -334,7 +344,7 @@ describe("Fluxo de cadastro de consumidor — HU01", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         await user.click(

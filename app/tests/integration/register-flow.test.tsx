@@ -128,7 +128,7 @@ describe("HU02 — do cadastro à área do produtor", () => {
 
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         expect(window.location.hash).toBe("#/conta-criada/producer");
