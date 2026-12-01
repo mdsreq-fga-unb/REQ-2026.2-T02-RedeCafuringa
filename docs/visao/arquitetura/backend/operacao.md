@@ -7,6 +7,35 @@
 
 ---
 
+## Produção no Render
+
+A produção atual roda no [Render](https://render.com), que faz o **build direto do repositório** e atualiza o ambiente quando a `main` recebe commit.
+
+| Parte | Endereço |
+|---|---|
+| App | <https://cafuringa-network-pwa.onrender.com> |
+| API | <https://req-2026-2-t02-redecafuringa.onrender.com/api/v1> |
+
+Comandos de build e variáveis de ambiente ficam no painel do Render e ainda não estão descritos aqui.
+
+**Depois de cada merge na `main`:**
+
+1. Acompanhe o deploy no painel do Render.
+2. Confira `https://req-2026-2-t02-redecafuringa.onrender.com/api/v1/health/ready` (resposta 200).
+3. Abra o app. Como é um PWA, a versão antiga pode continuar até recarregar ou reabrir a aba.
+
+**Reverter:** reverta o merge na `main` por um novo pull request. Isso não desfaz mudanças nos dados nem nos índices.
+
+**A confirmar no painel:**
+
+- se o deploy espera o CI passar (opção de *Auto-Deploy*);
+- se os índices do banco foram sincronizados: em produção a API não os cria sozinha (seção 3.1);
+- como é feito o backup do banco: os scripts da seção 7 valem para o compose em VPS.
+
+> As seções seguintes descrevem a **alternativa em VPS**, com o compose de produção. Ela não está em uso. As imagens que o compose baixa deixaram de ser publicadas depois da versão `1.0.0`; para implantar uma versão mais nova por esse caminho, é preciso voltar a publicá-las ou construí-las no servidor.
+
+---
+
 ## 1. Arquitetura
 
 ```text
@@ -45,7 +74,7 @@ Opcional para offsite: `oci` CLI configurado com um bucket privado e versionado.
 
 ### 2.1. Acesso às imagens (GHCR)
 
-As imagens `ghcr.io/mdsreq-fga-unb/rede-cafuringa-api` e `-app` são publicadas pelo CI para `amd64` e `arm64`. Se os pacotes forem **públicos**, o servidor as baixa sem login. Se forem **privados**, autentique o Docker uma vez com um token que tenha **somente** `read:packages`:
+As imagens `ghcr.io/mdsreq-fga-unb/rede-cafuringa-api` e `-app` foram publicadas para `amd64` e `arm64` até a versão `1.0.0`; o CI não publica mais. Se os pacotes forem **públicos**, o servidor as baixa sem login. Se forem **privados**, autentique o Docker uma vez com um token que tenha **somente** `read:packages`:
 
 ```bash
 sudo docker login ghcr.io -u <usuario-do-github>   # o token é pedido no prompt
@@ -160,9 +189,7 @@ A troca de senha grava `credenciaisAlteradasEm` na conta. A partir daí, todo JW
 
 ## 4. Atualizar e reverter
 
-Cada versão é uma tag git `vX.Y.Z`, que o CI publica como imagem `X.Y.Z`. Antes de atualizar, faça um backup (seção 7) e anote a versão atual. O caminho normal é o pipeline (4.2); os passos manuais abaixo servem de reserva.
-
-### 4.1. Manualmente
+Na alternativa em VPS, cada versão é uma tag git `vX.Y.Z` com a imagem `X.Y.Z` correspondente (há publicação apenas até a `1.0.0`). Antes de atualizar, faça um backup (seção 7) e anote a versão atual.
 
 ```bash
 cd /opt/rede-cafuringa/backend
@@ -179,58 +206,6 @@ curl -fsS https://$APP_DOMAIN/api/v1/health/ready
 **Rollback:** repita os mesmos passos com a versão anterior (`git checkout` e `IMAGE_TAG`).
 
 > **Atenção:** voltar a imagem **não** desfaz mudanças nos dados nem nos índices. Se a versão nova alterou o formato dos dados, avalie restaurar o backup (seção 7).
-
-### 4.2. Pipeline de deploy
-
-O workflow **Deploy** (`.github/workflows/deploy.yml`) é acionado à mão, em *Actions → Deploy → Run workflow*, com a branch `main` selecionada e a versão sem o `v` (ex.: `1.0.0`).
-
-1. **Conferência** (`scripts/check-release.sh`): a tag está na `main`; os 7 checks obrigatórios e o `e2e-browsers` passaram no commit da tag; as duas imagens da versão existem.
-2. **Aprovação:** o job de deploy espera o OK de um revisor do ambiente `production`.
-3. **Servidor** (`backend/deploy/deploy.sh`, via SSH): confere a tag de novo → backup → troca compose e `IMAGE_TAG` → `pull` → `up --wait` e recria o Caddy → sincroniza índices → testa API e app.
-4. **Teste externo:** o CI acessa o domínio público, conferindo DNS, certificado e firewall.
-
-Se algo falhar depois da troca dos containers, o script volta para a versão anterior e o workflow fica vermelho. Se o backup ou o `pull` falhar, nada é trocado. Só há um deploy por vez. Uma falha apenas no teste externo **não** reverte: verifique DNS, certificado e firewall.
-
-Para voltar a uma versão anterior por decisão própria, rode o workflow informando essa versão. Ela precisa passar pela mesma conferência.
-
-> **Atenção:** voltar a versão **não** desfaz mudanças nos dados nem nos índices.
-
-#### Preparar o servidor
-
-Com o repositório em `/opt/rede-cafuringa` e o `deploy/.env` preenchido (seção 3):
-
-```bash
-# Cópia do script fora do repositório, pertencente ao root.
-sudo install -o root -g root -m 755 /opt/rede-cafuringa/backend/deploy/deploy.sh /usr/local/bin/cafuringa-deploy
-```
-
-Quando o `deploy.sh` mudar, instale a cópia de novo: ela não se atualiza sozinha.
-
-O usuário de deploy precisa ser dono de `/opt/rede-cafuringa` e usar o Docker (grupo `docker`). **Esse grupo equivale a acesso de administrador**, por isso a chave do pipeline é restrita. Gere um par de chaves exclusivo e coloque a pública em `~/.ssh/authorized_keys`, numa linha só:
-
-```text
-restrict,command="/usr/local/bin/cafuringa-deploy" ssh-ed25519 AAAA... github-deploy
-```
-
-Com `command=`, quem tiver essa chave só consegue pedir o deploy de uma versão: sem terminal, sem outros comandos e sem túneis. O mesmo comando faz o primeiro deploy (`cafuringa-deploy 1.0.0`).
-
-O backup feito antes de cada deploy vai para `~/backups-pre-deploy` do usuário de deploy (mude com `DEPLOY_BACKUP_DIR`). Ele **não substitui** o backup diário nem a cópia fora do servidor (seção 7).
-
-#### Configurar o ambiente no GitHub
-
-Em *Settings → Environments*, crie `production` **antes** do primeiro acionamento:
-
-| Item | Valor |
-|---|---|
-| *Required reviewers* | quem pode aprovar um deploy |
-| *Deployment branches* | somente `main` |
-| Secret `DEPLOY_SSH_KEY` | chave privada exclusiva do pipeline |
-| Secret `DEPLOY_KNOWN_HOSTS` | linha do `known_hosts` com a chave do servidor, conferida no próprio servidor |
-| Variable `DEPLOY_HOST` | IP ou nome do servidor |
-| Variable `DEPLOY_USER` | usuário de deploy |
-| Variable `APP_DOMAIN` | domínio público do app |
-
-Cadastre esses segredos **no ambiente**, nunca como segredos do repositório. Os runners do GitHub não têm IP fixo, então a porta 22 precisa aceitar a internet: use somente chave, `PermitRootLogin no` e `fail2ban`. Não instale um runner do GitHub no servidor: o repositório é público, e um PR de fora poderia executar código nele.
 
 ---
 

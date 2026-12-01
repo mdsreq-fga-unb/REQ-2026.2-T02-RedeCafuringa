@@ -75,19 +75,7 @@ O workflow `Docker CI` valida as imagens em todos os pull requests, executando:
 - Trivy;
 - Smoke test.
 
-Quando as alterações são integradas às branches `dev` ou `main`, o workflow publica as imagens no GitHub Container Registry (GHCR):
-
-- `ghcr.io/mdsreq-fga-unb/rede-cafuringa-api`
-- `ghcr.io/mdsreq-fga-unb/rede-cafuringa-app`
-
-As imagens são publicadas para as arquiteturas `amd64` e `arm64`, com as seguintes tags:
-
-| Tag | Condição |
-|---|---|
-| `dev` | Publicação a partir da branch `dev` |
-| `sha-<curto>` | Identificador curto do commit |
-| `latest` | Publicação a partir da branch `main` |
-| `1.2.3` e `1.2` | Publicação de tags no padrão `v*` |
+O CI não publica as imagens: a produção roda no Render, que faz o build direto do repositório.
 
 Para construir as mesmas imagens localmente, execute:
 
@@ -150,4 +138,4 @@ npm run pwa:icons
 
 ## 7. Produção
 
-O app vai para produção como imagem Docker (nginx), no mesmo domínio da API e atrás do Caddy, usando `/api/v1` na própria origem. Configuração, atualização e reversão estão em [operação e infraestrutura](../backend/operacao.md). O primeiro deploy ainda não foi realizado.
+A produção roda no Render, que faz o build direto do repositório e atualiza quando a `main` recebe commit. Veja [operação e infraestrutura](../backend/operacao.md#producao-no-render).

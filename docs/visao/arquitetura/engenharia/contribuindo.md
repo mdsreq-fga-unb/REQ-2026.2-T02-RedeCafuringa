@@ -5,11 +5,9 @@
 A branch `dev` é o tronco de trabalho e aceita **commit e push diretos**. A branch `main` é a versão íntegra: só recebe alterações por **pull request** vindo da `dev`.
 
 ```text
-commit na dev  →  CI + imagens :dev
-PR dev → main  →  7 checks obrigatórios + 1 aprovação
-merge na main  →  site da documentação + imagens :main e :latest
-tag vX.Y.Z     →  imagens X.Y.Z
-deploy manual  →  aprovação no ambiente production → servidor
+commit na dev  →  sem CI até existir um PR aberto
+PR dev → main  →  checks (7 obrigatórios) + 1 aprovação
+merge na main  →  site da documentação + atualização automática no Render
 ```
 
 ### 1.1. Trabalhando na `dev`
@@ -22,7 +20,7 @@ git pull --rebase                 # traz o trabalho da equipe antes de começar
 git pull --rebase && git push
 ```
 
-O push direto **não é bloqueado** por checks, então o CI só avisa depois. Quem enviou o commit acompanha o resultado e, se quebrar, corrige ou reverte (`git revert`) antes de qualquer outra coisa: enquanto a `dev` estiver vermelha, ela não pode ir para a `main`. Force-push e exclusão da `dev` continuam bloqueados.
+O CI **não roda** no push para a `dev`: ele roda no pull request e, depois do merge, na `main`. Antes de enviar, rode `./scripts/dev.sh check`. Com o PR da `dev` aberto, cada novo push passa pelos checks. Se quebrar, corrija ou reverta (`git revert`) antes de qualquer outra coisa. Force-push e exclusão da `dev` continuam bloqueados.
 
 Para um trabalho longo ou arriscado, uma branch curta continua valendo (`./scripts/dev.sh branch feat/cadastro-produtor`), com merge ou PR para a `dev`.
 
@@ -47,7 +45,7 @@ A `main` não recebe commits que não vieram da `dev`. Assim, não é preciso tr
 
 ### 1.4. Publicando em produção
 
-Crie a tag `vX.Y.Z` num commit da `main`, espere o CI publicar as imagens e dispare o workflow **Deploy**. O passo a passo está em [Operação do backend: pipeline de deploy](../backend/operacao.md#42-pipeline-de-deploy).
+O merge na `main` publica: o Render faz o build direto do repositório e atualiza o ambiente. Não há workflow de deploy. Depois do merge, acompanhe o deploy no painel do Render e confira o site, conforme [Operação: produção no Render](../backend/operacao.md#producao-no-render).
 
 ---
 

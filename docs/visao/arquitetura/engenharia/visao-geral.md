@@ -30,46 +30,30 @@ As demais branches são criadas para atividades específicas e devem ser curtas,
 
 Os workflows de CI/CD automatizam a validação, construção e publicação dos componentes do projeto.
 
-| Workflow | Jobs | Em PR (`dev`/`main`) | Em push |
+| Workflow | Jobs | Em PR (`dev`/`main`) | Em push na `main` |
 |---|---|---|---|
-| `ci.yml` (docs) | `docs-build`, `docs-deploy` | Build | Build em `dev` e `main`; **deploy no GitHub Pages somente pela `main`** |
-| `backend-ci.yml` | `backend` | Sim | `dev`, `main` |
-| `frontend-ci.yml` | `frontend` | Sim | `dev`, `main` |
-| `docker-ci.yml` | `docker-build`, `docker-publish`, `docker-manifest` | Somente build, scan e smoke test | Publicação no GHCR (`dev`, `main` e tags `v*`) |
-| `actionlint.yml`, `shellcheck.yml` | `actionlint`, `shellcheck` | Sim | `dev`, `main` |
-| `deploy.yml` | `deploy-preflight`, `deploy-production` | Não roda | Não roda: só por **acionamento manual**, a partir da `main` |
+| `ci.yml` (docs) | `docs-build`, `docs-deploy` | Build | Build e **publicação no GitHub Pages** |
+| `backend-ci.yml` | `backend` | Sim | Sim |
+| `frontend-ci.yml` | `frontend`, `e2e-browsers`, `e2e-performance` (informativo) | Sim | Sim |
+| `docker-ci.yml` | `docker-build` | Build, scan e smoke test | O mesmo; nada é publicado |
+| `actionlint.yml`, `shellcheck.yml` | `actionlint`, `shellcheck` | Sim | Sim |
 
 ### 2.1. Regras gerais dos workflows
 
-- Todos os workflows de verificação são executados em **todos os pull requests** e em **todo push** na `dev` e na `main`, sem filtros por pastas. Assim nenhum check obrigatório fica sem executar, e todo commit da `main` tem o resultado completo que o deploy exige.
+- Os workflows de verificação rodam em **todos os pull requests** para `dev` e `main` e em todo push na `main`, sem filtros por pastas. Assim nenhum check obrigatório fica sem executar.
+- Não rodam no push para a `dev`: com um PR aberto, isso executaria tudo duas vezes. Sem PR aberto, um commit na `dev` fica sem CI.
 - Todas as GitHub Actions são fixadas por SHA de commit.
 - As permissões seguem o princípio do menor privilégio:
   - `contents: read` como permissão padrão;
-  - `packages: write` somente nos workflows responsáveis pela publicação;
-  - `pages` e `id-token` somente no deploy da documentação.
+  - `pages` e `id-token` somente na publicação da documentação.
 
 ---
 
-## 3. Imagens Docker (GHCR)
+## 3. Imagens Docker e produção
 
-As imagens são publicadas no GitHub Container Registry (GHCR):
+O CI constrói as imagens da API e do app para validar os `Dockerfile`, procurar vulnerabilidades (Trivy) e testar a imagem do app. **Nada é publicado.** A produção roda no Render, que faz o build direto do repositório (veja [operação](../backend/operacao.md#producao-no-render)).
 
-- `ghcr.io/mdsreq-fga-unb/rede-cafuringa-api`
-- `ghcr.io/mdsreq-fga-unb/rede-cafuringa-app`
-
-Ambas são disponibilizadas para as arquiteturas `amd64` e `arm64`, utilizando runners nativos, sem emulação.
-
-### 3.1. Estratégia de tags
-
-| Tag | Condição |
-|---|---|
-| `dev` | Imagem publicada a partir da branch `dev` |
-| `main` | Imagem identificada pela branch `main` |
-| `sha-<curto>` | Identificador curto do commit |
-| `latest` | Publicada somente a partir da branch `main` |
-| `1.2.3` e `1.2` | Publicadas a partir de tags no padrão `v*` |
-
-**Visibilidade dos pacotes:** os pacotes são criados como privados. Torná-los públicos exige uma ação manual na página de cada pacote.
+As imagens publicadas antes no GitHub Container Registry (até a versão `1.0.0`, além das tags das branches) **não são mais atualizadas**.
 
 ---
 
@@ -81,7 +65,7 @@ Cada branch permanente tem o seu ruleset:
 |---|---|---|
 | Alteração somente por pull request | Sim | Não (commit direto liberado) |
 | Aprovação de revisor | 1 | — |
-| 7 checks obrigatórios verdes | Sim | Não (o CI roda depois do push) |
+| 7 checks obrigatórios verdes | Sim | Não (o CI roda no pull request) |
 | Force-push bloqueado | Sim | Sim |
 | Exclusão bloqueada | Sim | Sim |
 
@@ -89,7 +73,7 @@ Os 7 checks obrigatórios são `docs-build`, `backend`, `frontend`, `docker-buil
 
 > **Não remova o bloqueio de exclusão da `dev`.** O repositório apaga automaticamente a branch de origem depois do merge de um PR; sem o bloqueio, o merge de `dev` em `main` apagaria a `dev`.
 
-O GitHub Actions utiliza `read` como permissão padrão. Os segredos de produção ficam no ambiente `production`, restrito à branch `main` e com aprovação obrigatória: como a `dev` aceita commit direto, nenhum workflow alterado nela pode ler esses segredos.
+O GitHub Actions utiliza `read` como permissão padrão.
 
 ---
 
@@ -108,7 +92,7 @@ A tabela a seguir registra as principais decisões de infraestrutura, seus motiv
 | CSP gerada durante o build da imagem | A origem da API só é conhecida no momento do build, e o nginx é executado com `read_only`. | `app/nginx/csp.ts` |
 | Cache offline restrito a GET público | Por requisitos de LGPD, respostas autenticadas não devem permanecer no dispositivo após o logout. | `app/src/pwa/runtime-caching.ts` |
 | Token de cor `--orange-text` | O laranja original da marca apresenta contraste de 2,2:1 como texto. O tom escuro mantém o matiz e atende ao WCAG AA. | `app/src/App.css` |
-| Variável de ambiente ausente é aceita, mas variável inválida não | A imagem é publicada antes do deploy da API. | `app/src/shared/config/env.ts` |
+| Variável de ambiente ausente é aceita, mas variável inválida não | O app pode ser construído antes de a API estar publicada. | `app/src/shared/config/env.ts` |
 | Login falso (`VITE_USE_MOCK_AUTH`) restrito ao desenvolvimento | O login real já foi integrado, mas o login falso permanece disponível para demonstrações. | `compose.yaml`, `app/.env.example` |
 
 ---
@@ -117,6 +101,6 @@ A tabela a seguir registra as principais decisões de infraestrutura, seus motiv
 
 As seguintes atividades ainda não foram implementadas:
 
-- Primeiro deploy em produção (o compose, o pipeline de deploy e a reversão por versão já estão descritos em [operação e infraestrutura](../backend/operacao.md); falta criar o servidor e executar);
+- Deploy em VPS com o compose de produção (descrito em [operação e infraestrutura](../backend/operacao.md), nunca executado num servidor);
 - Lighthouse;
 - Detecção automática de breaking changes por meio do `oasdiff`.

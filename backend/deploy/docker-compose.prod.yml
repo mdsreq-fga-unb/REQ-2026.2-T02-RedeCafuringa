@@ -3,7 +3,8 @@
 # Uso na VM (em backend/):
 #   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env pull
 #   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
-# API e app vêm prontos do GHCR, publicados pelo CI na versão IMAGE_TAG; nada é
+# Alternativa em VPS, fora de uso (a produção roda no Render). API e app vêm do
+# GHCR na versão IMAGE_TAG, publicada só até a 1.0.0; nada é
 # compilado no servidor.
 # O MongoDB não expõe porta para fora da rede interna do compose.
 #
