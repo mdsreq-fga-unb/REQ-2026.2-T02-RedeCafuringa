@@ -19,7 +19,7 @@
 
 
 
-### Situação das técnicas e limites de comprovação
+### Situação das Técnicas e Limites de Comprovação
 
 O quadro distingue a prática planejada da execução demonstrada pelas fontes disponíveis. A existência de uma apresentação, vídeo ou PR não implica automaticamente validação por usuários ou aceite do cliente.
 
@@ -35,7 +35,7 @@ O quadro distingue a prática planejada da execução demonstrada pelas fontes d
 
 ---
 
-### Reuniões com o cliente — fontes e decisões localizadas
+### Reuniões Com o Cliente — Fontes e Decisões Localizadas
 
 | Sessão | Fonte e participantes | Resultado observável / relato | Limite de rastreabilidade |
 |---|---|---|---|
@@ -64,13 +64,13 @@ As verificações automatizadas, resultados e limitações estão registrados no
 
 Esta seção diferencia **verificação técnica**, **revisão dos requisitos** e **validação com os envolvidos**. Os resultados abaixo são aqueles documentados nos PRs indicados; não representam nova execução de testes nesta revisão documental.
 
-### Revisão externa de 26/09/2026
+### Revisão Externa de 26/09/2026
 
 A [Iteração 3](iteracao3.md) registra a revisão de RFs e RNFs com base no feedback do grupo Gollhorse. O evento e a intenção de corrigir inconsistências estão documentados, mas não foi recuperada nesta síntese uma correspondência verificável entre cada observação, o ID do requisito modificado, a versão anterior e a versão posterior.
 
 **Pendência:** identificar esses IDs e commits a partir do histórico real, sem atribuir alterações específicas à revisão externa por suposição.
 
-### HU24 — Catálogo de experiências
+### HU24 — Catálogo de Experiências
 
 **Referência técnica:** [PR #78](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/78), integrado em 18/11/2026.
 
@@ -90,7 +90,7 @@ Os testes citados no PR incluem `experiences-hu24.e2e-spec.ts`, `ExperienceCatal
 
 **Conclusão documental:** há evidências de verificação técnica dos critérios. A integração do PR e os testes apresentados não demonstram, isoladamente, aceite formal do cliente nem cumprimento irrestrito de todos os RNFs.
 
-### HU39 — Contato direto pelo WhatsApp
+### HU39 — Contato Direto Pelo WhatsApp
 
 **Referência técnica:** [PR #77](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa/pull/77), integrado em 19/11/2026.
 
@@ -108,13 +108,13 @@ Entre as evidências estão `contact-hu39.e2e-spec.ts`, `hu39-contact.test.tsx`,
 
 A divergência original entre RF39, RN17 e CA05 foi tratada na [decisão documentada sobre a HU39](../../organizacao_atualizacao/atualizacao.md#registro-de-decisao-da-hu39). Os critérios vigentes devem ser usados como referência nas verificações futuras.
 
-### Validação com os envolvidos
+### Validação Com os Envolvidos
 
 Revisão de código, execução de testes e demonstração interna são evidências técnicas, mas não equivalem automaticamente à homologação pelo cliente.
 
 Para declarar uma HU formalmente validada pelos envolvidos, o registro deve identificar a versão apresentada, os participantes, os cenários percorridos, os achados e a decisão tomada. Na ausência desses elementos, o aceite permanece **não comprovado nesta documentação**, mesmo quando o DoD técnico estiver marcado como concluído.
 
-## 4. Pendências de comprovação e encaminhamento
+## 4. Pendências de Comprovação e Encaminhamento
 
 O quadro resume informações que precisam ser recuperadas da fonte primária **antes** de afirmar que uma técnica ou validação foi concluída.
 

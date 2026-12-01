@@ -1,6 +1,6 @@
 <span class="version-badge">Unidade 01</span>
 
-## **2.1 Objetivo geral do produto**
+## **2.1 Objetivo Geral do Produto**
 
 O objetivo do produto é expandir a conexão direta dos produtores da agricultura familiar e as comunidades da APA da Cafuringa aos consumidores e visitantes do Distrito Federal e Entorno por meio de uma plataforma digital pública e gratuita. A solução visa reduzir a dependência de atravessadores, dar visibilidade ao catálogo de alimentos agroecológicos e produtos artesanais, e estruturar a oferta do ecoturismo de base comunitária (trilhas, vivências e hospedagens). Com isso, o sistema busca contribuir para a geração de renda sustentável e para a preservação ambiental no território. Esses resultados dependem também de fatores externos ao software, como adoção, manutenção do catálogo e atuação contínua dos produtores.
 
@@ -43,7 +43,7 @@ Uma característica pode contribuir para mais de um objetivo, sendo identificado
 
 
 
-### Alcance da primeira versão (MVP)
+### Alcance da Primeira Versão (MVP)
 
 As características do produto descrevem a visão de evolução da Rede Cafuringa, mas nem todas as capacidades estão integralmente contempladas na primeira entrega. O [recorte do MVP](mvp.md) é detalhado pelas histórias priorizadas.
 
@@ -57,7 +57,7 @@ As características do produto descrevem a visão de evolução da Rede Cafuring
 
 ---
 
-## **2.4 Tecnologias a serem utilizadas**
+## **2.4 Tecnologias a Serem Utilizadas**
 
 !!! info "1. Front-end & PWA"
     Desenvolvido em **React.js** e configurado como **Progressive Web App (PWA)**, oferecendo interface responsiva para smartphones de entrada sem necessidade de lojas de aplicativos. Hospedado no **Cloudflare Pages** com CDN no Brasil e custo zero.
@@ -70,7 +70,7 @@ As características do produto descrevem a visão de evolução da Rede Cafuring
 
 ---
 
-## **2.5 Pesquisa de mercado e análise competitiva**
+## **2.5 Pesquisa de Mercado e Análise Competitiva**
 
 No contexto de comercialização de produtos agroecológicos e promoção do ecoturismo de base comunitária, as alternativas indiretas à plataforma Cafuringa incluem canais como feiras rurais tradicionais (como a Feira do Produtor de Ceilândia ou feiras orgânicas do DF), plataformas genéricas de comércio (como o WhatsApp/Instagram e iFood) e aplicações comerciais globais de turismo e aluguel por temporada (como o Airbnb). Embora essas alternativas já possuam grande adoção e infraestrutura tecnológica consolidada, elas apresentam fragilidades críticas para o contexto da agricultura familiar e das ecovilas:
 
@@ -84,7 +84,7 @@ No contexto de comercialização de produtos agroecológicos e promoção do eco
 
 ---
 
-## **2.6 Viabilidade da proposta**
+## **2.6 Viabilidade da Proposta**
 
 A proposta é considerada viável no contexto da disciplina, tendo em vista o escopo dimensionado de forma realista e a capacidade técnica da equipe com dedicação parcial ao longo de dezesseis semanas letivas. A viabilidade é sustentada, primeiramente, pelo acesso contínuo à parte interessada por meio de reuniões periódicas de alinhamento e canal direto de mensagens, mitigando riscos de validação de requisitos.
 
