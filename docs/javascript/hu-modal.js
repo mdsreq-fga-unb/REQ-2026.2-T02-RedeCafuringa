@@ -118,12 +118,28 @@
     body.replaceChildren(note);
   }
 
+  // Guarda qual HU está aberta no pop-up: links de requisito levam a outra
+  // página, e o breadcrumb (hu-breadcrumb.js) precisa saber de onde vieram.
+  function rememberContext(target) {
+    const match = /(HU\d+)\/?(?:index\.html)?$/i.exec(target.pathname);
+    if (!match) return;
+    try {
+      sessionStorage.setItem("hu-breadcrumb-context", JSON.stringify({
+        label: match[1].toUpperCase(),
+        url: target.pathname.replace(/index\.html$/i, "").replace(/\/?$/, "/")
+      }));
+    } catch (_) {
+      /* sem armazenamento: o breadcrumb apenas não inclui a HU */
+    }
+  }
+
   async function openHu(url) {
     ensureDialog();
     if (pendingRequest) pendingRequest.abort();
     const requestId = ++currentRequest;
     pendingRequest = new AbortController();
     const target = new URL(url, location.href);
+    rememberContext(target);
     fullLink.href = target.href;
     fullLink.setAttribute("aria-label", "Abrir página completa da história de usuário");
     body.setAttribute("aria-busy", "true");

@@ -1900,3 +1900,38 @@ body.sidebar-collapsed-primary.sidebar-collapsed-secondary .md-content {
   .hu-dialog__body { padding: 16px 14px 22px; }
   .hu-dialog__label { font-size: .75rem; }
 }
+
+/* Breadcrumb do fluxo Backlog › HU › requisito (javascript/hu-breadcrumb.js) */
+.hu-breadcrumb {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+}
+
+.md-typeset .hu-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .hu-breadcrumb li {
+  margin: 0;
+}
+
+.md-typeset .hu-breadcrumb li + li::before {
+  content: "›";
+  margin-right: 0.25rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .hu-breadcrumb a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.hu-breadcrumb [aria-current="page"] {
+  color: var(--md-default-fg-color--light);
+}
