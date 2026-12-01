@@ -10,11 +10,6 @@ on:
       - main
     tags:
       - 'v*'
-    paths:
-      - 'backend/**'
-      - 'app/**'
-      - 'scripts/smoke-app-image.sh'
-      - '.github/workflows/docker-ci.yml'
   pull_request:
     branches:
       - dev
