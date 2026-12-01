@@ -71,6 +71,11 @@ nav:
     - Transição:
       - Iteração 10: visao/evidencias/iteracao10.md
 
+  - Organização e Atualização:
+      - Visão Geral: organizacao_atualizacao/index.md
+      - Rastreabilidade: organizacao_atualizacao/rastreabilidade.md
+      - Gestão de Mudanças: organizacao_atualizacao/atualizacao.md
+
   - Arquitetura:
     - Backend:
       - Prova de Conceito: visao/arquitetura/backend/poc.md
@@ -87,11 +92,6 @@ nav:
     - Contrato da API:
       - Referência da API (Swagger): visao/arquitetura/contrato_api/api.md
       - Versionamento e Contrato: visao/arquitetura/contrato_api/contratos.md
-
-  - Organização e Atualização:
-      - Visão Geral: organizacao_atualizacao/index.md
-      - Rastreabilidade: organizacao_atualizacao/rastreabilidade.md
-      - Gestão de Mudanças: organizacao_atualizacao/atualizacao.md
 
 hooks:
   - scripts/mkdocs_hooks.py
