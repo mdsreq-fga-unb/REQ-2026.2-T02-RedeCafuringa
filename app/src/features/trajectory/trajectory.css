@@ -253,7 +253,7 @@
     }
     .trajectory-form > .button {
         max-width: 360px;
-        justify-self: end;
+        justify-self: center;
     }
     .trajectory-notice {
         padding: 20px 24px;
