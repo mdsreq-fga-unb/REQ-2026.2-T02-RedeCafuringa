@@ -96,7 +96,7 @@ Pré-requisitos: Git (com Git Bash no Windows), Node (versão do [`.nvmrc`](.nvm
 
 ## Padrões de Contribuição
 
-**Branches** — crie a partir da `dev` (`./scripts/dev.sh branch feat/cadastro-produtor`), no formato `<tipo>/<descricao>`, e abra o PR para a `dev`:
+**Branches** — a `dev` aceita commit direto; a `main` só recebe PR vindo da `dev`, com os checks verdes e 1 aprovação. Para um trabalho longo ou arriscado, crie uma branch curta a partir da `dev` (`./scripts/dev.sh branch feat/cadastro-produtor`), no formato `<tipo>/<descricao>`:
 
 ```text
 docs/atualiza-requisitos

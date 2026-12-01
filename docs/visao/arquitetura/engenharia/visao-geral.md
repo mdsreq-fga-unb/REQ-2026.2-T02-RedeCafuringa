@@ -19,7 +19,7 @@ compose.yaml    Ambiente local completo: MongoDB + API + app
 O repositório mantém três branches permanentes:
 
 - `main`: branch principal;
-- `dev`: branch de desenvolvimento e integração (tronco);
+- `dev`: branch de trabalho (tronco), com commit direto;
 - `gh-pages`: branch que armazena o site gerado.
 
 As demais branches são criadas para atividades específicas e devem ser curtas, sendo encerradas após o merge.
@@ -32,15 +32,16 @@ Os workflows de CI/CD automatizam a validação, construção e publicação dos
 
 | Workflow | Jobs | Em PR (`dev`/`main`) | Em push |
 |---|---|---|---|
-| `ci.yml` (docs) | `docs-build`, `docs-deploy` | Build | Build e **deploy no GitHub Pages**, nas branches `dev` e `main` |
+| `ci.yml` (docs) | `docs-build`, `docs-deploy` | Build | Build em `dev` e `main`; **deploy no GitHub Pages somente pela `main`** |
 | `backend-ci.yml` | `backend` | Sim | `dev`, `main` |
 | `frontend-ci.yml` | `frontend` | Sim | `dev`, `main` |
 | `docker-ci.yml` | `docker-build`, `docker-publish`, `docker-manifest` | Somente build, scan e smoke test | Publicação no GHCR (`dev`, `main` e tags `v*`) |
 | `actionlint.yml`, `shellcheck.yml` | `actionlint`, `shellcheck` | Sim | `dev`, `main` |
+| `deploy.yml` | `deploy-preflight`, `deploy-production` | Não roda | Não roda: só por **acionamento manual**, a partir da `main` |
 
 ### 2.1. Regras gerais dos workflows
 
-- Todos os workflows de verificação são executados em **todos os pull requests**, sem filtros por pastas. Isso evita que um check obrigatório deixe de ser executado e, consequentemente, bloqueie o PR.
+- Todos os workflows de verificação são executados em **todos os pull requests** e em **todo push** na `dev` e na `main`, sem filtros por pastas. Assim nenhum check obrigatório fica sem executar, e todo commit da `main` tem o resultado completo que o deploy exige.
 - Todas as GitHub Actions são fixadas por SHA de commit.
 - As permissões seguem o princípio do menor privilégio:
   - `contents: read` como permissão padrão;
@@ -74,25 +75,21 @@ Ambas são disponibilizadas para as arquiteturas `amd64` e `arm64`, utilizando r
 
 ## 4. Proteção do repositório
 
-As branches `main` e `dev` possuem rulesets de proteção com as seguintes regras:
+Cada branch permanente tem o seu ruleset:
 
-- Exigem pull request para integração de alterações.
-- Bloqueiam force-push e exclusão das branches.
-- Exigem que os **7 checks obrigatórios estejam verdes**:
-  1. `docs-build`;
-  2. `backend`;
-  3. `frontend`;
-  4. `docker-build (api)`;
-  5. `docker-build (app)`;
-  6. `actionlint`;
-  7. `shellcheck`.
-- Não possuem exceção para administradores.
-- Não exigem aprovação de revisores (mínimo de 0 aprovações).
-- Não exigem que a branch esteja atualizada com a branch-base.
+| Regra | `main` | `dev` |
+|---|---|---|
+| Alteração somente por pull request | Sim | Não (commit direto liberado) |
+| Aprovação de revisor | 1 | — |
+| 7 checks obrigatórios verdes | Sim | Não (o CI roda depois do push) |
+| Force-push bloqueado | Sim | Sim |
+| Exclusão bloqueada | Sim | Sim |
 
-Após o merge, as branches de trabalho são excluídas automaticamente.
+Os 7 checks obrigatórios são `docs-build`, `backend`, `frontend`, `docker-build (api)`, `docker-build (app)`, `actionlint` e `shellcheck`. Não há exceção para administradores nem exigência de a branch estar atualizada com a base.
 
-O GitHub Actions utiliza `read` como permissão padrão.
+> **Não remova o bloqueio de exclusão da `dev`.** O repositório apaga automaticamente a branch de origem depois do merge de um PR; sem o bloqueio, o merge de `dev` em `main` apagaria a `dev`.
+
+O GitHub Actions utiliza `read` como permissão padrão. Os segredos de produção ficam no ambiente `production`, restrito à branch `main` e com aprovação obrigatória: como a `dev` aceita commit direto, nenhum workflow alterado nela pode ler esses segredos.
 
 ---
 
@@ -120,7 +117,6 @@ A tabela a seguir registra as principais decisões de infraestrutura, seus motiv
 
 As seguintes atividades ainda não foram implementadas:
 
-- Primeiro deploy em produção (o compose, o CORS e a reversão por versão já estão descritos em [operação e infraestrutura](../backend/operacao.md); falta executar e ensaiar);
-- Testes E2E em navegador no CI;
+- Primeiro deploy em produção (o compose, o pipeline de deploy e a reversão por versão já estão descritos em [operação e infraestrutura](../backend/operacao.md); falta criar o servidor e executar);
 - Lighthouse;
 - Detecção automática de breaking changes por meio do `oasdiff`.

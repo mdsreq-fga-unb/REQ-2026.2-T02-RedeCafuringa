@@ -2,65 +2,58 @@
 
 ## 1. Fluxo de contribuição
 
-A branch `dev` é o tronco de integração do projeto. Todas as alterações devem entrar nela por meio de **pull requests (PRs)**. Não é permitido realizar commits diretamente nas branches `dev` ou `main`, conforme as regras de proteção configuradas no repositório.
+A branch `dev` é o tronco de trabalho e aceita **commit e push diretos**. A branch `main` é a versão íntegra: só recebe alterações por **pull request** vindo da `dev`.
 
-### 1.1. Criando uma branch e trabalhando
-
-Na raiz do repositório, execute:
-
-```bash
-./scripts/dev.sh branch feat/cadastro-produtor   # Cria uma branch a partir de origin/dev
-# ... desenvolva e faça os commits ...
-./scripts/dev.sh check                           # Executa as mesmas verificações do CI
-git push -u origin feat/cadastro-produtor        # Publica a branch para abertura do PR
+```text
+commit na dev  →  CI + imagens :dev
+PR dev → main  →  7 checks obrigatórios + 1 aprovação
+merge na main  →  site da documentação + imagens :main e :latest
+tag vX.Y.Z     →  imagens X.Y.Z
+deploy manual  →  aprovação no ambiente production → servidor
 ```
 
-### 1.2. Etapas obrigatórias
+### 1.1. Trabalhando na `dev`
 
-1. **Crie uma branch curta.** A branch deve partir de `dev` e seguir o formato `tipo/descricao`, utilizando letras minúsculas.
+```bash
+git switch dev
+git pull --rebase                 # traz o trabalho da equipe antes de começar
+# ... desenvolva e faça os commits ...
+./scripts/dev.sh check            # as mesmas verificações do CI
+git pull --rebase && git push
+```
 
-   Tipos permitidos:
+O push direto **não é bloqueado** por checks, então o CI só avisa depois. Quem enviou o commit acompanha o resultado e, se quebrar, corrige ou reverte (`git revert`) antes de qualquer outra coisa: enquanto a `dev` estiver vermelha, ela não pode ir para a `main`. Force-push e exclusão da `dev` continuam bloqueados.
 
-   - `feat`: nova funcionalidade;
-   - `fix`: correção de defeito;
-   - `docs`: documentação;
-   - `chore`: tarefas de manutenção;
-   - `refactor`: refatoração;
-   - `test`: testes;
-   - `ci`: integração contínua;
-   - `style`: ajustes de estilo;
-   - `perf`: melhorias de desempenho.
+Para um trabalho longo ou arriscado, uma branch curta continua valendo (`./scripts/dev.sh branch feat/cadastro-produtor`), com merge ou PR para a `dev`.
 
-2. **Faça commits pequenos e atômicos.** Cada commit deve tratar de um único assunto. Adicione os arquivos explicitamente, evitando comandos genéricos como `git add -A`.
+### 1.2. Regras dos commits
 
-   As mensagens devem seguir o padrão Conventional Commits, em português:
+1. **Commits pequenos e atômicos.** Cada commit trata de um único assunto. Adicione os arquivos explicitamente, evitando comandos genéricos como `git add -A`.
+2. **Conventional Commits, em português:**
 
    ```text
    <tipo>(escopo): descrição
    ```
 
-3. **Abra um PR direcionado à branch `dev`.** O título deve seguir o mesmo padrão dos commits.
+   Tipos permitidos: `feat` (nova funcionalidade), `fix` (correção), `docs` (documentação), `chore` (manutenção), `refactor` (refatoração), `test` (testes), `ci` (integração contínua), `style` (estilo) e `perf` (desempenho).
 
-   O GitHub preenche automaticamente a descrição com o modelo do repositório. Todas as seções devem ser preenchidas conforme o [Padrão de Pull Request](pull-requests.md), incluindo:
+### 1.3. Levando a `dev` para a `main`
 
-   - O que mudou e por quê;
-   - Critérios de aceitação;
-   - Como a alteração foi verificada;
-   - Guia de teste manual;
-   - Riscos;
-   - Itens que ficaram fora do escopo.
+1. **Abra um PR da `dev` para a `main`**, com o título no padrão dos commits e a descrição preenchida conforme o [Padrão de Pull Request](pull-requests.md): o que mudou e por quê, critérios de aceitação, como foi verificado, guia de teste manual, riscos e o que ficou de fora.
+2. **Aguarde os 7 checks obrigatórios e 1 aprovação.** O GitHub bloqueia o merge sem eles.
+3. **Integre com merge commit**, preservando os commits individuais e a autoria da equipe. A `dev` não é apagada.
 
-4. **Aguarde todos os checks obrigatórios.** O GitHub **bloqueia o merge** enquanto os 7 checks obrigatórios não forem aprovados.
+A `main` não recebe commits que não vieram da `dev`. Assim, não é preciso trazê-la de volta depois de cada merge.
 
-   A integração deve utilizar **merge commit**, preservando os commits individuais e a autoria da equipe. Após o merge, a branch de trabalho é excluída automaticamente.
+### 1.4. Publicando em produção
 
-5. **Integre `dev` em `main` por PR.** A branch `main` recebe as alterações de `dev` quando houver uma entrega.
+Crie a tag `vX.Y.Z` num commit da `main`, espere o CI publicar as imagens e dispare o workflow **Deploy**. O passo a passo está em [Operação do backend: pipeline de deploy](../backend/operacao.md#42-pipeline-de-deploy).
 
 ---
 
 ## 2. Checks do PR
 
-Os pull requests direcionados às branches `dev` e `main` passam pelas seguintes verificações:
+Os pull requests para a `main` (obrigatório) e para a `dev` (opcional), e todo push nessas duas branches, passam pelas seguintes verificações:
 
 | Check | O que executa |
 |---|---|

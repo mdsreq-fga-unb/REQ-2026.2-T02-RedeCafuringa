@@ -711,13 +711,13 @@ As seguintes regras devem ser respeitadas por todos os integrantes durante o des
 3. **Testes negativos obrigatórios:** toda rota protegida deve possuir testes e2e verificando acesso sem autenticação (401) e com perfil incorreto (403).
 4. **Não utilizar testes exclusivos ou ignorados:** não enviar PRs contendo `it.skip` ou `it.only`. O CI já bloqueia automaticamente o uso de `it.only`.
 5. **Todo bug deve gerar um teste:** reproduzir o problema por meio de um teste que falha antes de implementar a correção, utilizando o prefixo `fix:` no commit da implementação.
-6. **Branches e Pull Requests:** criar branches `feat/<descricao>` a partir da `dev`, utilizando o script `./scripts/dev.sh branch feat/<descricao>`, e abrir o PR direcionado à branch `dev`.
+6. **Branches e Pull Requests:** a `dev` aceita commit direto; a `main` só recebe PR vindo da `dev`. Para um trabalho longo ou arriscado, usar uma branch curta (`./scripts/dev.sh branch feat/<descricao>`).
 
 Para mais detalhes sobre o fluxo de contribuição, consulte [Como Contribuir](../engenharia/contribuindo.md).
 
 ### 7.1 Checklist obrigatório do Pull Request
 
-Antes de abrir um PR, confirme todos os itens abaixo:
+Antes de enviar o código para a `dev`, e ao abrir o PR para a `main`, confirme todos os itens abaixo:
 
 - [ ] Os testes foram escritos antes da implementação, com commits `test:` seguidos de `feat:`.
 - [ ] Os nomes dos testes identificam as respectivas HUs, CAs, RNs ou RNFs.
@@ -735,7 +735,7 @@ Antes de abrir um PR, confirme todos os itens abaixo:
 
 > O teste `openapi.spec.ts` verifica automaticamente se os requisitos de documentação da API estão sendo respeitados.
 
-O PR somente poderá ser integrado à `dev` quando todas as verificações do CI estiverem aprovadas.
+O PR somente poderá ser integrado à `main` quando todas as verificações do CI estiverem aprovadas.
 
 ---
 
