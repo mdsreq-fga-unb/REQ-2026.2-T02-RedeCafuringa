@@ -61,6 +61,21 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         cleanup();
     });
 
+    it("mostra e oculta a senha sem enviar o formulário", async () => {
+        const { user } = renderLogin();
+        const input = screen.getByLabelText("Senha");
+        await user.type(input, "senha123");
+        expect(input).toHaveProperty("type", "password");
+
+        await user.click(screen.getByRole("button", { name: "Mostrar senha" }));
+        expect(input).toHaveProperty("type", "text");
+        expect(input).toHaveProperty("value", "senha123");
+
+        await user.click(screen.getByRole("button", { name: "Ocultar senha" }));
+        expect(input).toHaveProperty("type", "password");
+        expect(login).not.toHaveBeenCalled();
+    });
+
     // Critério 1
     it("entra com e-mail e senha corretos", async () => {
         vi.mocked(login).mockResolvedValue(producerAuth);
@@ -74,7 +89,23 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         expect(login).toHaveBeenCalledWith({
             email: validEmail,
             password: "senha123",
+            profile: "producer",
         });
+    });
+
+    it("entra na conta de consumidor pelo login do consumidor (mesmo e-mail nos dois perfis)", async () => {
+        vi.mocked(login).mockResolvedValue(producerAuth);
+        const { user } = renderLogin({ profile: "consumer" });
+
+        await fillAndSubmit(user, { email: validEmail, password: "senha123" });
+
+        await waitFor(() =>
+            expect(login).toHaveBeenCalledWith({
+                email: validEmail,
+                password: "senha123",
+                profile: "consumer",
+            }),
+        );
     });
 
     // Critério 4
@@ -141,8 +172,8 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
 
         await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        expect(screen.getByText("Informe o e-mail.")).toBeTruthy();
-        expect(screen.getByText("Informe a senha.")).toBeTruthy();
+        expect(screen.getByText("Informe o e-mail")).toBeTruthy();
+        expect(screen.getByText("Informe a senha")).toBeTruthy();
         expect(login).not.toHaveBeenCalled();
         expect(onSignIn).not.toHaveBeenCalled();
     });
@@ -152,7 +183,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
 
         await fillAndSubmit(user, { email: "maria@", password: "senha123" });
 
-        expect(screen.getByText("E-mail com formato inválido.")).toBeTruthy();
+        expect(screen.getByText("E-mail com formato inválido")).toBeTruthy();
         expect(
             screen.getByLabelText("E-mail").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -164,7 +195,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Entre para falar com o responsável",
+                name: "Entre para falar com a responsável",
             }),
         ).toBeTruthy();
     });
@@ -182,24 +213,28 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         const { onNavigate, user } = renderLogin();
 
         await user.click(
-            screen.getByRole("button", { name: "Criar conta de produtor" }),
+            screen.getByRole("button", { name: "Criar uma conta" }),
         );
 
         expect(onNavigate).toHaveBeenCalledWith("/cadastro");
     });
 
-    it("mostra somente a ação de cadastro do perfil selecionado", () => {
+    it("leva o consumidor ao cadastro de consumidor pela mesma ação", async () => {
+        const { onNavigate, user } = renderLogin({ profile: "consumer" });
+
+        await user.click(
+            screen.getByRole("button", { name: "Criar uma conta" }),
+        );
+
+        expect(onNavigate).toHaveBeenCalledWith("/cadastro/consumidor");
+    });
+
+    it("mostra uma única ação de cadastro", () => {
         renderLogin({ profile: "consumer" });
 
         expect(
-            screen.getAllByRole("button", { name: /Criar conta de/ }),
+            screen.getAllByRole("button", { name: "Criar uma conta" }),
         ).toHaveLength(1);
-        expect(
-            screen.getByRole("button", { name: "Criar conta de consumidor" }),
-        ).toBeTruthy();
-        expect(
-            screen.queryByRole("button", { name: "Criar conta de produtor" }),
-        ).toBeNull();
     });
 
     // HU02, critério 9 (depois do cadastro, o usuário segue para o login)
@@ -207,7 +242,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ registered: true });
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Cadastro concluído. Entre com seu e-mail e sua senha.",
+            "Cadastro concluído. Entre com seu e-mail e sua senha",
         );
     });
 
@@ -222,19 +257,25 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         const { onNavigate, user } = renderLogin();
 
         await user.click(
-            screen.getByRole("button", { name: "Recuperar acesso" }),
+            screen.getByRole("button", { name: "Esqueci minha senha" }),
         );
 
-        expect(onNavigate).toHaveBeenCalledWith("/recuperar-acesso");
+        expect(onNavigate).toHaveBeenCalledWith(
+            "/recuperar-acesso?perfil=producer",
+        );
         expect(login).not.toHaveBeenCalled();
     });
 
-    it("oferece a recuperação de acesso também no login do consumidor", () => {
-        renderLogin({ profile: "consumer" });
+    it("oferece a recuperação de acesso também no login do consumidor, levando o perfil", async () => {
+        const { onNavigate, user } = renderLogin({ profile: "consumer" });
 
-        expect(
-            screen.getByRole("button", { name: "Recuperar acesso" }),
-        ).toBeTruthy();
+        await user.click(
+            screen.getByRole("button", { name: "Esqueci minha senha" }),
+        );
+
+        expect(onNavigate).toHaveBeenCalledWith(
+            "/recuperar-acesso?perfil=consumer",
+        );
     });
 
     // HU10, critério 5 (depois de redefinir, o usuário segue para o login)
@@ -242,7 +283,7 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin({ recovered: true });
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Senha redefinida. Entre com seu e-mail e a nova senha.",
+            "Senha redefinida. Entre com seu e-mail e a nova senha",
         );
     });
 
@@ -250,5 +291,78 @@ describe("LoginPage — HU09 Autenticar usuário", () => {
         renderLogin();
 
         expect(screen.queryByText(/Senha redefinida/)).toBeNull();
+    });
+
+    // Protótipo do login: troca de perfil
+    it("oferece a troca para o login de consumidor a partir do login de produtor", async () => {
+        const { onNavigate, user } = renderLogin({ profile: "producer" });
+
+        await user.click(
+            screen.getByRole("button", { name: "Sou consumidora" }),
+        );
+
+        expect(onNavigate).toHaveBeenCalledWith("/login/consumer");
+    });
+
+    it("oferece a troca para o login de produtor a partir do login de consumidor", async () => {
+        const { onNavigate, user } = renderLogin({ profile: "consumer" });
+
+        await user.click(screen.getByRole("button", { name: "Sou produtora" }));
+
+        expect(onNavigate).toHaveBeenCalledWith("/login/producer");
+    });
+
+    it("não oferece a troca de perfil quando o login veio de um pedido de contato", () => {
+        renderLogin({ fromContact: true, profile: "consumer" });
+
+        expect(screen.queryByRole("button", { name: /^Sou / })).toBeNull();
+    });
+
+    // Protótipo do login: título em laranja
+    it("destaca o título do login com o estilo de destaque do protótipo", () => {
+        renderLogin();
+
+        expect(
+            screen.getByRole("heading", { name: "Que bom ter você aqui" })
+                .className,
+        ).toContain("login-title-accent");
+    });
+
+    it("mantém o destaque no título do login vindo de um pedido de contato", () => {
+        renderLogin({ fromContact: true });
+
+        expect(
+            screen.getByRole("heading", {
+                name: "Entre para falar com a responsável",
+            }).className,
+        ).toContain("login-title-accent");
+    });
+
+    // Protótipo do login: subtítulo por perfil
+    it("mostra o subtítulo do produtor no login de produtor", () => {
+        renderLogin({ profile: "producer" });
+
+        expect(
+            screen.getByText("Entre para divulgar seus produtos e serviços"),
+        ).toBeTruthy();
+    });
+
+    it("mostra o subtítulo do consumidor no login de consumidor", () => {
+        renderLogin({ profile: "consumer" });
+
+        expect(
+            screen.getByText("Entre para acompanhar as novidades"),
+        ).toBeTruthy();
+    });
+
+    it("mantém o subtítulo do WhatsApp quando o login veio de um pedido de contato", () => {
+        renderLogin({ fromContact: true, profile: "consumer" });
+
+        expect(
+            screen.getByText("Acesse sua conta para continuar para o WhatsApp"),
+        ).toBeTruthy();
+        expect(
+            screen.queryByText("Entre para acompanhar as novidades"),
+        ).toBeNull();
     });
 });

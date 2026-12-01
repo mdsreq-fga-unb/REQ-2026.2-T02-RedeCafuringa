@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { youtubeWatchUrl } from "@/features/video/youtube";
 import { emptyTrajectory, trajectoryBody } from "./trajectoryModel";
 import type { TrajectoryDraft } from "./trajectoryModel";
 import {
@@ -14,9 +15,11 @@ import { TrajectoryForm } from "./TrajectoryForm";
 export function TrajectoryPage({
     onNavigate,
     userId,
+    focusContact,
 }: {
     onNavigate: (path: string) => void;
     userId: string | null;
+    focusContact?: boolean;
 }) {
     const [draft, setDraft] = useState<TrajectoryDraft>(emptyTrajectory);
     const [loading, setLoading] = useState(true);
@@ -43,6 +46,17 @@ export function TrajectoryPage({
                     phone: data.telefone ?? "",
                     phonePublic: data.telefonePublico,
                     photoUrl: photoSrc(data.fotoUrl),
+                    ...(data.pix
+                        ? {
+                              pixType: data.pix.tipo,
+                              pixKey: data.pix.chave,
+                              pixReceiver: data.pix.nomeRecebedor,
+                              pixPublic: data.pix.publico,
+                              hadPix: true,
+                          }
+                        : {}),
+                    videoUrl: youtubeWatchUrl(data.videoId),
+                    hadVideo: Boolean(data.videoId),
                 });
             })
             .catch((cause: unknown) => {
@@ -60,7 +74,17 @@ export function TrajectoryPage({
         setError("");
         setSaved(false);
         try {
-            await saveTrajectory(trajectoryBody(draft));
+            const body = trajectoryBody(draft);
+            await saveTrajectory(body);
+            // Salvos o link e o Pix, apagar os campos depois passa a pedir a remoção.
+            if (active.current)
+                setDraft((current) => ({
+                    ...current,
+                    hadVideo: Boolean(draft.videoUrl.trim()),
+                    ...(body.pix !== undefined
+                        ? { hadPix: body.pix !== null }
+                        : {}),
+                }));
         } catch (cause) {
             if (active.current) setError(trajectoryError(cause));
             return;
@@ -95,6 +119,7 @@ export function TrajectoryPage({
             onSubmit={save}
             onBack={() => onNavigate("/conta")}
             loading={loading}
+            focusContact={focusContact}
             error={error}
             saved={saved}
             loadFailed={loadFailed}

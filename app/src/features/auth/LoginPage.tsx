@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { ActionButton } from "../../components/ui/ActionButton";
@@ -27,16 +28,17 @@ function loginErrorMessage(error: unknown): string {
         return "E-mail ou senha inválidos";
     }
     if (error instanceof AccountDisabledError) {
-        return "Conta desativada. Procure a administração da Rede Cafuringa.";
+        return "Conta desativada. Procure a administração da Cafuringa Network";
     }
     if (error instanceof TooManyAttemptsError) {
-        return `Muitas tentativas de login. Aguarde ${waitText(error.retryAfterSeconds)} e tente novamente.`;
+        return `Muitas tentativas de login. Aguarde ${waitText(error.retryAfterSeconds)} e tente novamente`;
     }
-    return "Não foi possível entrar agora. Tente novamente em instantes.";
+    return "Não foi possível entrar agora. Tente novamente em instantes";
 }
 
 type LoginPageProps = {
     fromContact?: boolean;
+    backPath?: string;
     profile?: "consumer" | "producer";
     registered?: boolean;
     recovered?: boolean;
@@ -46,6 +48,7 @@ type LoginPageProps = {
 
 export function LoginPage({
     fromContact = false,
+    backPath,
     profile = "producer",
     registered = false,
     recovered = false,
@@ -59,10 +62,12 @@ export function LoginPage({
     const [loading, setLoading] = useState(false);
     const signupPath =
         profile === "consumer" ? "/cadastro/consumidor" : "/cadastro";
-    const signupLabel =
-        profile === "consumer"
-            ? "Criar conta de consumidor"
-            : "Criar conta de produtor";
+
+    const subtitle = fromContact
+        ? "Acesse sua conta para continuar para o WhatsApp"
+        : profile === "consumer"
+          ? "Entre para acompanhar as novidades"
+          : "Entre para divulgar seus produtos e serviços";
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -75,7 +80,7 @@ export function LoginPage({
         setLoading(true);
         let auth: AuthResult;
         try {
-            auth = await login({ email, password });
+            auth = await login({ email, password, profile });
         } catch (error) {
             setFormError(loginErrorMessage(error));
             setLoading(false);
@@ -88,30 +93,24 @@ export function LoginPage({
         <section className="login-page">
             <BackButton
                 label="Voltar"
-                onClick={() =>
-                    onNavigate(fromContact ? "/perfil" : "/escolher-perfil")
-                }
+                onClick={() => onNavigate(backPath ?? "/escolher-perfil")}
             />
-            <h1>
+            <h1 className="login-title-accent">
                 {fromContact
-                    ? "Entre para falar com o responsável"
+                    ? "Entre para falar com a responsável"
                     : "Que bom ter você aqui"}
             </h1>
-            <p className="body-copy">
-                {fromContact
-                    ? "Acesse sua conta para continuar para o WhatsApp."
-                    : "Entre com seu e-mail e sua senha."}
-            </p>
+            <p className="body-copy">{subtitle}</p>
 
             {registered && (
                 <p className="form-notice" role="status">
-                    Cadastro concluído. Entre com seu e-mail e sua senha.
+                    Cadastro concluído. Entre com seu e-mail e sua senha
                 </p>
             )}
 
             {recovered && (
                 <p className="form-notice" role="status">
-                    Senha redefinida. Entre com seu e-mail e a nova senha.
+                    Senha redefinida. Entre com seu e-mail e a nova senha
                 </p>
             )}
 
@@ -148,11 +147,10 @@ export function LoginPage({
                 <label className="field-label" htmlFor="login-password">
                     Senha
                 </label>
-                <input
+                <PasswordInput
                     id="login-password"
                     placeholder="Digite sua senha"
                     className="text-input"
-                    type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -167,14 +165,6 @@ export function LoginPage({
                     </p>
                 )}
 
-                <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => onNavigate("/recuperar-acesso")}
-                >
-                    Recuperar acesso
-                </button>
-
                 <div className="login-actions">
                     <ActionButton
                         variant="orange"
@@ -186,12 +176,40 @@ export function LoginPage({
                     <ActionButton
                         variant="outline"
                         type="button"
+                        onClick={() =>
+                            onNavigate(`/recuperar-acesso?perfil=${profile}`)
+                        }
+                    >
+                        Esqueci minha senha
+                    </ActionButton>
+                    <ActionButton
+                        variant="outline"
+                        type="button"
                         onClick={() => onNavigate(signupPath)}
                     >
-                        {signupLabel}
+                        Criar uma conta
                     </ActionButton>
                 </div>
             </form>
+
+            {!fromContact && (
+                <button
+                    type="button"
+                    className="profile-switch"
+                    onClick={() =>
+                        onNavigate(
+                            profile === "consumer"
+                                ? "/login/producer"
+                                : "/login/consumer",
+                        )
+                    }
+                >
+                    {profile === "consumer"
+                        ? "Sou produtora"
+                        : "Sou consumidora"}{" "}
+                    <span aria-hidden="true">→</span>
+                </button>
+            )}
 
             {isMockAuthEnabled && <p className="demo-note">{demoHint}</p>}
         </section>

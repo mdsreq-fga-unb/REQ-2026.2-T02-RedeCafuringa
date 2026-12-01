@@ -66,7 +66,7 @@ export default defineConfig(({ mode }) => {
                 registerType: "autoUpdate",
                 manifest: {
                     id: "/",
-                    name: "Rede Cafuringa",
+                    name: "Cafuringa Network",
                     short_name: "Cafuringa",
                     description:
                         "Tecnologia, agricultura familiar e preservação ambiental na APA de Cafuringa.",
@@ -106,7 +106,7 @@ export default defineConfig(({ mode }) => {
                 },
                 workbox: {
                     globPatterns: [
-                        "**/*.{js,css,html,ico,png,svg,woff2,webmanifest}",
+                        "**/*.{js,css,html,ico,png,webp,svg,woff2,webmanifest}",
                     ],
                     cleanupOutdatedCaches: true,
                     // Offline: toda navegação cai no app shell (index.html) pré-cacheado.

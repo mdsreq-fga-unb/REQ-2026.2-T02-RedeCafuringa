@@ -1,3 +1,8 @@
+import { TermsConsentField } from "@/features/terms/TermsConsentField";
+import { TermsDialog } from "@/features/terms/TermsDialog";
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { ActionButton } from "../../components/ui/ActionButton";
@@ -14,8 +19,7 @@ type ConsumerSignupPageProps = ConsumerProfileSelectionPageProps & {
     createAccount: (data: ConsumerSignupData) => Promise<void>;
 };
 
-type SignupValues = ConsumerSignupData & {
-    dataNascimento: string;
+type SignupValues = Omit<ConsumerSignupData, "versaoTermos"> & {
     confirmarSenha: string;
 };
 type SignupField = keyof SignupValues;
@@ -45,13 +49,6 @@ function displayBirthDate(date: Date): string {
     return `${day}-${month}-${date.getUTCFullYear()}`;
 }
 
-type CalendarMonth = { year: number; month: number };
-
-function shiftCalendarMonth({ year, month }: CalendarMonth, amount: number) {
-    const date = new Date(Date.UTC(year, month + amount, 1));
-    return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
-}
-
 export function BirthDateField({
     value,
     error,
@@ -61,56 +58,22 @@ export function BirthDateField({
     error?: string;
     onChange: (value: string) => void;
 }) {
-    const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-    const [visibleMonth, setVisibleMonth] = useState<CalendarMonth>(() => {
-        const selectedDate = parseBirthDate(value) ?? new Date();
-        return {
-            year: selectedDate.getUTCFullYear(),
-            month: selectedDate.getUTCMonth(),
-        };
-    });
-    const selectedDate = parseBirthDate(value);
     const today = new Date();
-    const monthStart = new Date(
-        Date.UTC(visibleMonth.year, visibleMonth.month, 1),
+    const maxDate = new Date(
+        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()),
     );
-    const daysInMonth = new Date(
-        Date.UTC(visibleMonth.year, visibleMonth.month + 1, 0),
-    ).getUTCDate();
-    const leadingDays = (monthStart.getUTCDay() + 6) % 7;
-    const monthName = new Intl.DateTimeFormat("pt-BR", {
-        month: "long",
-        timeZone: "UTC",
-    })
-        .format(monthStart)
-        .replace(/^./, (character) => character.toLocaleUpperCase("pt-BR"));
-    const maximumMonth = {
-        year: today.getFullYear(),
-        month: today.getMonth(),
-    };
-
-    const selectDay = (day: number) => {
-        const date = new Date(
-            Date.UTC(visibleMonth.year, visibleMonth.month, day),
-        );
-        onChange(displayBirthDate(date));
-        setIsCalendarOpen(false);
-    };
-
-    const calendarCells = Array.from(
-        { length: leadingDays + daysInMonth },
-        (_, index) => {
-            if (index < leadingDays) return null;
-            return index - leadingDays + 1;
-        },
-    );
-
     return (
         <div className="signup-field">
             <label className="field-label" htmlFor="signup-birth-date">
                 Data de nascimento <span aria-hidden="true">*</span>
             </label>
-            <div className="birth-date-control">
+            <DatePicker
+                id="signup-birth-calendar"
+                label="Selecionar data de nascimento"
+                selectedDate={parseBirthDate(value) ?? null}
+                maxDate={maxDate}
+                onSelect={(date) => onChange(displayBirthDate(date))}
+            >
                 <input
                     id="signup-birth-date"
                     className="text-input signup-input"
@@ -129,171 +92,13 @@ export function BirthDateField({
                         onChange(formatBirthDate(event.target.value))
                     }
                 />
-                <button
-                    className="birth-calendar-trigger"
-                    type="button"
-                    aria-label="Abrir calendário"
-                    aria-haspopup="dialog"
-                    aria-expanded={isCalendarOpen}
-                    aria-controls="signup-birth-calendar"
-                    title="Abrir calendário"
-                    onClick={() => {
-                        const selected = parseBirthDate(value);
-                        if (selected) {
-                            setVisibleMonth({
-                                year: selected.getUTCFullYear(),
-                                month: selected.getUTCMonth(),
-                            });
-                        }
-                        setIsCalendarOpen((open) => !open);
-                    }}
-                >
-                    <CalendarIcon />
-                </button>
-                {isCalendarOpen && (
-                    <div
-                        className="birth-calendar"
-                        id="signup-birth-calendar"
-                        role="dialog"
-                        aria-label="Selecionar data de nascimento"
-                        onKeyDown={(event) => {
-                            if (event.key === "Escape") {
-                                setIsCalendarOpen(false);
-                            }
-                        }}
-                    >
-                        <div className="birth-calendar-header">
-                            <button
-                                className="birth-calendar-nav"
-                                type="button"
-                                aria-label="Mês anterior"
-                                onClick={() =>
-                                    setVisibleMonth((month) =>
-                                        shiftCalendarMonth(month, -1),
-                                    )
-                                }
-                            >
-                                <span aria-hidden="true">‹</span>
-                            </button>
-                            <strong>{monthName}</strong>
-                            <select
-                                className="birth-calendar-year"
-                                aria-label="Ano"
-                                value={visibleMonth.year}
-                                onChange={(event) =>
-                                    setVisibleMonth((month) => ({
-                                        ...month,
-                                        year: Number(event.target.value),
-                                    }))
-                                }
-                            >
-                                {Array.from(
-                                    { length: today.getFullYear() - 1899 },
-                                    (_, index) => today.getFullYear() - index,
-                                ).map((year) => (
-                                    <option key={year} value={year}>
-                                        {year}
-                                    </option>
-                                ))}
-                            </select>
-                            <button
-                                className="birth-calendar-nav"
-                                type="button"
-                                aria-label="Próximo mês"
-                                disabled={
-                                    visibleMonth.year === maximumMonth.year &&
-                                    visibleMonth.month >= maximumMonth.month
-                                }
-                                onClick={() =>
-                                    setVisibleMonth((month) =>
-                                        shiftCalendarMonth(month, 1),
-                                    )
-                                }
-                            >
-                                <span aria-hidden="true">›</span>
-                            </button>
-                        </div>
-                        <div
-                            className="birth-calendar-weekdays"
-                            aria-hidden="true"
-                        >
-                            {[
-                                "Seg",
-                                "Ter",
-                                "Qua",
-                                "Qui",
-                                "Sex",
-                                "Sáb",
-                                "Dom",
-                            ].map((weekday) => (
-                                <span key={weekday}>{weekday}</span>
-                            ))}
-                        </div>
-                        <div
-                            className="birth-calendar-days"
-                            role="group"
-                            aria-label="Dias do mês"
-                        >
-                            {calendarCells.map((day, index) => {
-                                if (day === null) {
-                                    return (
-                                        <span
-                                            className="birth-calendar-empty"
-                                            key={`empty-${index}`}
-                                            aria-hidden="true"
-                                        />
-                                    );
-                                }
-
-                                const isFutureDate =
-                                    visibleMonth.year > today.getFullYear() ||
-                                    (visibleMonth.year ===
-                                        today.getFullYear() &&
-                                        (visibleMonth.month >
-                                            today.getMonth() ||
-                                            (visibleMonth.month ===
-                                                today.getMonth() &&
-                                                day > today.getDate())));
-                                const isSelected =
-                                    selectedDate?.getUTCFullYear() ===
-                                        visibleMonth.year &&
-                                    selectedDate.getUTCMonth() ===
-                                        visibleMonth.month &&
-                                    selectedDate.getUTCDate() === day;
-
-                                return (
-                                    <button
-                                        className="birth-calendar-day"
-                                        key={day}
-                                        type="button"
-                                        aria-label={`${day} de ${monthName} de ${visibleMonth.year}`}
-                                        aria-pressed={isSelected}
-                                        disabled={isFutureDate}
-                                        onClick={() => selectDay(day)}
-                                    >
-                                        {day}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )}
-            </div>
+            </DatePicker>
             {error && (
                 <p className="field-error" id="signup-birth-date-error">
                     {error}
                 </p>
             )}
         </div>
-    );
-}
-
-function CalendarIcon() {
-    return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.5" y="5" width="17" height="16" rx="2" />
-            <path d="M7.5 3v4M16.5 3v4M3.5 9h17" />
-        </svg>
     );
 }
 
@@ -306,9 +111,12 @@ export function ConsumerProfileSelectionPage({
 
     return (
         <section className="signup-page profile-selection-page">
-            <BackButton label="Voltar" onClick={() => onNavigate("/perfil")} />
+            <BackButton
+                label="Voltar"
+                onClick={() => onNavigate("/explorar")}
+            />
             <h1>Entre em sua conta</h1>
-            <p className="body-copy">Escolha o tipo de perfil para começar.</p>
+            <p className="body-copy">Escolha o tipo de perfil para começar</p>
 
             <div className="profile-options" aria-label="Tipo de perfil">
                 <button
@@ -319,10 +127,10 @@ export function ConsumerProfileSelectionPage({
                 >
                     <ConsumerIcon />
                     <span className="profile-option-copy">
-                        <strong>Sou consumidor</strong>
+                        <strong>Sou consumidora</strong>
                         <span>
                             Quero comprar produtos, viver experiências e apoiar
-                            produtores locais.
+                            produtoras locais
                         </span>
                     </span>
                 </button>
@@ -334,10 +142,8 @@ export function ConsumerProfileSelectionPage({
                 >
                     <ProducerIcon />
                     <span className="profile-option-copy">
-                        <strong>Sou produtor</strong>
-                        <span>
-                            Quero divulgar meus produtos e experiências.
-                        </span>
+                        <strong>Sou produtora</strong>
+                        <span>Quero divulgar meus produtos e experiências</span>
                     </span>
                 </button>
             </div>
@@ -383,6 +189,10 @@ export function ConsumerSignupPage({
     const [errors, setErrors] = useState<SignupErrors>({});
     const [formError, setFormError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
+    const [termsDialog, setTermsDialog] = useState<"read" | "submit" | null>(
+        null,
+    );
 
     const updateField = (field: SignupField, value: string) => {
         setValues((current) => ({ ...current, [field]: value }));
@@ -393,24 +203,24 @@ export function ConsumerSignupPage({
     const validate = (): SignupErrors => {
         const nextErrors: SignupErrors = {};
         for (const field of requiredFields) {
-            if (!values[field].trim()) nextErrors[field] = "Campo obrigatório.";
+            if (!values[field].trim()) nextErrors[field] = "Campo obrigatório";
         }
         if (values.cpf && !isValidCpf(values.cpf)) {
-            nextErrors.cpf = "Informe um CPF válido.";
+            nextErrors.cpf = "Informe um CPF válido";
         }
         if (
             values.email &&
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
         ) {
-            nextErrors.email = "Informe um e-mail válido.";
+            nextErrors.email = "Informe um e-mail válido";
         }
         if (values.dataNascimento) {
             if (!parseBirthDate(values.dataNascimento)) {
                 nextErrors.dataNascimento =
-                    "Informe uma data válida no formato DD-MM-AAAA.";
+                    "Informe uma data válida no formato DD-MM-AAAA";
             } else if (!isAdultBirthDate(values.dataNascimento)) {
                 nextErrors.dataNascimento =
-                    "É necessário ter 18 anos ou mais para se cadastrar.";
+                    "É necessário ter 18 anos ou mais para se cadastrar";
             }
         }
         if (
@@ -420,10 +230,10 @@ export function ConsumerSignupPage({
                 !/\d/.test(values.senha))
         ) {
             nextErrors.senha =
-                "A senha precisa ter ao menos 8 caracteres, uma letra e um número.";
+                "A senha precisa ter ao menos 8 caracteres, uma letra e um número";
         }
         if (values.confirmarSenha && values.senha !== values.confirmarSenha) {
-            nextErrors.confirmarSenha = "As senhas não coincidem.";
+            nextErrors.confirmarSenha = "As senhas não coincidem";
         }
         return nextErrors;
     };
@@ -434,10 +244,18 @@ export function ConsumerSignupPage({
         const nextErrors = validate();
         setErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) {
-            setFormError("Revise os campos indicados para continuar.");
+            setFormError("Revise os campos indicados para continuar");
             return;
         }
 
+        if (!termsAccepted) {
+            setTermsDialog("submit");
+            return;
+        }
+        await createWithTerms(TERMS_VERSION);
+    };
+
+    const createWithTerms = async (version: string) => {
         setSubmitting(true);
         try {
             await createAccount({
@@ -446,13 +264,14 @@ export function ConsumerSignupPage({
                 email: values.email.trim(),
                 dataNascimento: values.dataNascimento,
                 senha: values.senha,
+                versaoTermos: version,
             });
             onNavigate("/conta-criada/consumer");
         } catch (error) {
             setFormError(
                 error instanceof Error && error.message
                     ? error.message
-                    : "Não foi possível criar sua conta. Tente novamente.",
+                    : "Não foi possível criar sua conta. Tente novamente",
             );
         } finally {
             setSubmitting(false);
@@ -465,7 +284,21 @@ export function ConsumerSignupPage({
                 label="Voltar"
                 onClick={() => onNavigate("/escolher-perfil")}
             />
-            <h1>Cadastro de consumidor</h1>
+            <h1>Cadastro de consumidora</h1>
+            {termsDialog && (
+                <TermsDialog
+                    onAccept={(version) => {
+                        setTermsAccepted(true);
+                        setTermsDialog(null);
+                        if (termsDialog === "submit")
+                            return createWithTerms(version);
+                    }}
+                    onDecline={() => {
+                        setTermsAccepted(false);
+                        setTermsDialog(null);
+                    }}
+                />
+            )}
             <form className="signup-form" onSubmit={handleSubmit} noValidate>
                 {formError && (
                     <p className="form-alert" role="alert">
@@ -525,6 +358,12 @@ export function ConsumerSignupPage({
                     autoComplete="new-password"
                     onChange={(value) => updateField("confirmarSenha", value)}
                 />
+                <TermsConsentField
+                    checked={termsAccepted}
+                    disabled={submitting}
+                    onChange={setTermsAccepted}
+                    onRead={() => setTermsDialog("read")}
+                />
                 <ActionButton
                     className="signup-submit"
                     variant="orange"
@@ -578,7 +417,7 @@ function SignupSuccessPage({
                 onClick={() =>
                     onNavigate(
                         authenticated
-                            ? "/conta"
+                            ? "/explorar"
                             : isConsumer
                               ? "/cadastro/consumidor"
                               : "/cadastro",
@@ -590,25 +429,25 @@ function SignupSuccessPage({
                     <path d="m5 12 4.5 4.5L19 7" />
                 </svg>
             </div>
-            <h1>Você já faz parte da rede</h1>
+            <h1>Bem-vinda à Cafuringa Network!</h1>
             <p className="body-copy">
                 {authenticated
-                    ? "Seu perfil e sua trajetória foram registrados. Você já pode acessar sua conta."
-                    : "Seu perfil foi criado. Use suas credenciais para acessar a plataforma."}
+                    ? "Seu perfil e sua trajetória foram registrados. Você já pode explorar a plataforma"
+                    : "Seu perfil foi criado. Use suas credenciais para acessar a plataforma"}
             </p>
             <ActionButton
                 variant="orange"
                 onClick={() =>
                     onNavigate(
                         authenticated
-                            ? "/conta"
+                            ? "/explorar"
                             : isConsumer
                               ? "/login/consumer"
                               : "/login/producer",
                     )
                 }
             >
-                Entrar na minha conta
+                {authenticated ? "Ir para Explorar" : "Entrar na minha conta"}
             </ActionButton>
         </section>
     );
@@ -637,12 +476,13 @@ function SignupFieldInput({
     placeholder,
     onChange,
 }: SignupFieldInputProps) {
+    const Input = type === "password" ? PasswordInput : "input";
     return (
         <div className="signup-field">
             <label className="field-label" htmlFor={id}>
                 {label} <span aria-hidden="true">*</span>
             </label>
-            <input
+            <Input
                 id={id}
                 className="text-input signup-input"
                 type={type}

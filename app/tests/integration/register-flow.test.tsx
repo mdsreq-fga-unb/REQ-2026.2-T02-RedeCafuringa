@@ -1,3 +1,5 @@
+import { within } from "@testing-library/react";
+import { acceptOpenTerms } from "../fixtures/terms";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -52,7 +54,7 @@ describe("HU02 — acesso ao cadastro de produtor no app", () => {
         render(<App />);
 
         expect(
-            screen.getByRole("heading", { name: "Cadastro de produtor" }),
+            screen.getByRole("heading", { name: "Cadastro de produtora" }),
         ).toBeTruthy();
     });
 
@@ -62,13 +64,13 @@ describe("HU02 — acesso ao cadastro de produtor no app", () => {
 
         await userEvent.setup().click(
             screen.getByRole("button", {
-                name: "Criar conta de produtor",
+                name: "Criar uma conta",
             }),
         );
 
         expect(
             await screen.findByRole("heading", {
-                name: "Cadastro de produtor",
+                name: "Cadastro de produtora",
             }),
         ).toBeTruthy();
         expect(window.location.hash).toBe("#/cadastro");
@@ -80,7 +82,7 @@ describe("HU02 — acesso ao cadastro de produtor no app", () => {
         render(<App />);
 
         expect(screen.getByRole("status").textContent).toBe(
-            "Cadastro concluído. Entre com seu e-mail e sua senha.",
+            "Cadastro concluído. Entre com seu e-mail e sua senha",
         );
     });
 
@@ -111,10 +113,11 @@ describe("HU02 — do cadastro à área do produtor", () => {
         const user = userEvent.setup();
 
         await user.click(
-            screen.getByRole("button", { name: "Criar conta de produtor" }),
+            screen.getByRole("button", { name: "Criar uma conta" }),
         );
         await fillRegisterForm(user);
         await user.click(screen.getByRole("button", { name: "Continuar" }));
+        await acceptOpenTerms(user);
 
         expect(
             await screen.findByRole("heading", { name: "Conte sua história" }),
@@ -125,15 +128,33 @@ describe("HU02 — do cadastro à área do produtor", () => {
 
         expect(
             await screen.findByRole("heading", {
-                name: "Você já faz parte da rede",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         expect(window.location.hash).toBe("#/conta-criada/producer");
 
         await user.click(
-            screen.getByRole("button", { name: "Entrar na minha conta" }),
+            screen.getByRole("button", { name: "Ir para Explorar" }),
         );
 
-        expect(window.location.hash).toBe("#/conta");
+        expect(window.location.hash).toBe("#/explorar");
+        await user.click(
+            within(
+                screen.getByRole("navigation", { name: "Navegação principal" }),
+            ).getByRole("button", { name: "Conta" }),
+        );
+        await user.click(
+            screen.getByRole("button", { name: "Editar dados da iniciativa" }),
+        );
+        expect(
+            screen.getByRole("textbox", { name: /nome da iniciativa/i }),
+        ).toHaveProperty("value", "Seu João");
+        expect(screen.getByRole("checkbox", { name: "Pix" })).toHaveProperty(
+            "checked",
+            true,
+        );
+        expect(
+            screen.getByRole("checkbox", { name: "Cartão de crédito" }),
+        ).toHaveProperty("checked", false);
     }, 15000);
 });

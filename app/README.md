@@ -12,4 +12,4 @@ Scripts do app (`npm run ...`): `dev`, `build`, `lint`, `format`, `format:check`
 
 Variáveis de ambiente: veja `.env.example` (tudo com prefixo `VITE_` é público).
 
-Documentação completa: [Frontend: operação](../docs/frontend/operacao.md), [Contrato da API](../docs/shared/contratos.md) e [Como contribuir](../docs/contribuindo.md).
+Documentação completa: [Frontend: operação](../docs/visao/arquitetura/frontend/operacao.md), [Contrato da API](../docs/visao/arquitetura/contrato_api/contratos.md) e [Como contribuir](../docs/visao/arquitetura/engenharia/contribuindo.md).

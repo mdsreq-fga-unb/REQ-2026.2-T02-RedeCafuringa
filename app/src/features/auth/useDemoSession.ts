@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiHttpError, getApiClient } from "../../shared/api";
 import type { components } from "../../shared/api/schema";
 import type { AuthResult, Role } from "../../shared/types";
 import { isMockAuthEnabled } from "./authMode";
+import { updateMockConsumerName } from "./mockAuth";
 
 const sessionKeys = [
     "cafuringa-role",
@@ -56,6 +57,7 @@ const readRole = (): Role | null => {
 };
 
 export function useDemoSession() {
+    const [termsAccepted, setTermsAccepted] = useState<boolean>();
     const [role, setRole] = useState<Role | null>(readRole);
     const [consumerName, setConsumerName] = useState(
         () => localStorage.getItem("cafuringa-name") || "",
@@ -74,7 +76,30 @@ export function useDemoSession() {
         localStorage.getItem("cafuringa-user-id"),
     );
 
+    const nameRevision = useRef(0);
+    const saveConsumerName = async (name: string) => {
+        const token = localStorage.getItem("cafuringa-token");
+        if (role !== "consumer" || !token)
+            throw new Error("Sessão indisponível.");
+
+        if (isMockAuthEnabled) updateMockConsumerName(userId, name);
+        else {
+            const body = {
+                nome: name,
+            } satisfies components["schemas"]["UpdateConsumerNameDto"];
+            await getApiClient().put("/users/consumers/me", body, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+        }
+
+        if (localStorage.getItem("cafuringa-token") !== token) return;
+        nameRevision.current += 1;
+        setConsumerName(name);
+        localStorage.setItem("cafuringa-name", name);
+    };
+
     const signIn = ({ token, user }: AuthResult) => {
+        setTermsAccepted(user.termsAccepted);
         setSessionToken(token);
         setRole(user.role);
         setUserId(String(user.id));
@@ -92,6 +117,7 @@ export function useDemoSession() {
     };
 
     const signOut = useCallback(() => {
+        setTermsAccepted(undefined);
         setRole(null);
         setSessionToken(null);
         setUserId(null);
@@ -120,6 +146,7 @@ export function useDemoSession() {
         const token = localStorage.getItem("cafuringa-token");
         if (isMockAuthEnabled || !token) return;
         let active = true;
+        const revision = nameRevision.current;
         const isCurrentSession = () =>
             active && localStorage.getItem("cafuringa-token") === token;
 
@@ -129,12 +156,15 @@ export function useDemoSession() {
             })
             .then((user) => {
                 if (!isCurrentSession()) return;
-                setConsumerName(user.nome);
+                setTermsAccepted(user.termosAceitos);
+                if (revision === nameRevision.current) {
+                    setConsumerName(user.nome);
+                    localStorage.setItem("cafuringa-name", user.nome);
+                }
                 setUserId(user.id);
                 localStorage.setItem("cafuringa-user-id", user.id);
                 setEmail(user.email);
                 setCpf(user.cpf ?? "");
-                localStorage.setItem("cafuringa-name", user.nome);
                 localStorage.setItem("cafuringa-email", user.email);
                 if (user.cpf) localStorage.setItem("cafuringa-cpf", user.cpf);
                 else localStorage.removeItem("cafuringa-cpf");
@@ -153,5 +183,29 @@ export function useDemoSession() {
         };
     }, [signOut]);
 
-    return { role, consumerName, email, cpf, userId, signIn, signOut };
+    return {
+        role,
+        consumerName,
+        email,
+        cpf,
+        userId,
+        signIn,
+        signOut,
+        saveConsumerName,
+        termsAccepted,
+        sessionToken,
+        async acceptTerms(version: string) {
+            const token = sessionToken;
+            if (!token) throw new Error("Sessão indisponível");
+            await getApiClient().put(
+                "/users/me/terms",
+                { versaoTermos: version },
+                {
+                    headers: { Authorization: `Bearer ${token}` },
+                },
+            );
+            if (localStorage.getItem("cafuringa-token") === token)
+                setTermsAccepted(true);
+        },
+    };
 }

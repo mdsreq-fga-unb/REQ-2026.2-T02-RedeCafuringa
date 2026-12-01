@@ -3,9 +3,23 @@ import type { FormEvent } from "react";
 import { BackButton } from "@/components/navigation/BackButton";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { formatPhone } from "@/features/register/validators";
-import { TEXT_LIMIT, validateTrajectory } from "./trajectoryModel";
+import type { PixKeyType } from "@/features/payments/pixCode";
+import { VideoUrlField } from "@/features/video/VideoUrlField";
+import {
+    PIX_RECEIVER_MAX,
+    TEXT_LIMIT,
+    validateTrajectory,
+} from "./trajectoryModel";
 import type { TrajectoryDraft, TrajectoryErrors } from "./trajectoryModel";
 import "./trajectory.css";
+
+const PIX_KEY_OPTIONS: ReadonlyArray<[PixKeyType, string]> = [
+    ["cpf", "CPF"],
+    ["cnpj", "CNPJ"],
+    ["telefone", "Telefone"],
+    ["email", "E-mail"],
+    ["aleatoria", "Chave aleatória"],
+];
 
 type Props = {
     draft: TrajectoryDraft;
@@ -14,6 +28,7 @@ type Props = {
     onBack: () => void;
     signup?: boolean;
     loading?: boolean;
+    focusContact?: boolean;
     error?: string;
     saved?: boolean;
     loadFailed?: boolean;
@@ -30,6 +45,7 @@ export function TrajectoryForm({
     onBack,
     signup = false,
     loading = false,
+    focusContact = false,
     error,
     saved,
     loadFailed,
@@ -48,6 +64,14 @@ export function TrajectoryForm({
     const form = useRef<HTMLFormElement>(null);
     const successDialog = useRef<HTMLDialogElement>(null);
     const submitting = useRef(false);
+    useEffect(() => {
+        if (focusContact && !loading && !loadFailed)
+            form.current
+                ?.querySelector<HTMLInputElement>(
+                    '[data-trajectory-field="phone"]',
+                )
+                ?.focus();
+    }, [focusContact, loading, loadFailed]);
     useEffect(() => {
         const dialog = successDialog.current;
         if (!dialog) return;
@@ -85,7 +109,7 @@ export function TrajectoryForm({
             requestAnimationFrame(() =>
                 form.current
                     ?.querySelector<HTMLElement>(
-                        `[data-trajectory-field="${key}"]`,
+                        `[data-trajectory-field="${key}"], [name="${key}"]`,
                     )
                     ?.focus(),
             );
@@ -122,7 +146,7 @@ export function TrajectoryForm({
                 {backDisabled && (
                     <p className="body-copy">
                         Sua conta já foi criada. Conclua o registro da
-                        trajetória nesta etapa.
+                        trajetória nesta etapa
                     </p>
                 )}
                 {error && (
@@ -145,19 +169,19 @@ export function TrajectoryForm({
                     className="trajectory-fields"
                 >
                     <legend className="visually-hidden">
-                        História e atuação do produtor
+                        História e atuação da produtora
                     </legend>
                     {(
                         [
                             [
                                 "story",
                                 "Minha Trajetória",
-                                "Conte como sua iniciativa começou, quem participa e sua relação com a região.",
+                                "Conte como sua iniciativa começou, quem participa e sua relação com a região",
                             ],
                             [
                                 "activities",
                                 "Produção / Experiências / Eventos",
-                                "Ex.: cultivo de hortaliças, venda de cestas e visitas guiadas à propriedade.",
+                                "Ex.: cultivo de hortaliças, venda de cestas e visitas guiadas à propriedade",
                             ],
                         ] as const
                     ).map(([key, label, placeholder]) => (
@@ -206,6 +230,15 @@ export function TrajectoryForm({
                         </div>
                     ))}
                     <div className="trajectory-field">
+                        <VideoUrlField
+                            id={`${id}-videoUrl`}
+                            description="Conte sua história em vídeo: a família, a propriedade e o dia a dia. O vídeo aparece no seu perfil público."
+                            value={draft.videoUrl}
+                            error={errors.videoUrl}
+                            onChange={(value) => change("videoUrl", value)}
+                        />
+                    </div>
+                    <div className="trajectory-field">
                         <label className="field-label" htmlFor={`${id}-phone`}>
                             Número de Contato
                         </label>
@@ -216,7 +249,7 @@ export function TrajectoryForm({
                             type="tel"
                             autoComplete="tel-national"
                             inputMode="tel"
-                            value={draft.phone}
+                            value={formatPhone(draft.phone)}
                             placeholder="Ex.: (61) 99999-9999"
                             onChange={(event) =>
                                 change("phone", formatPhone(event.target.value))
@@ -233,32 +266,157 @@ export function TrajectoryForm({
                                 {errors.phone}
                             </p>
                         )}
-                        <label className="consent-row">
+                        <label className="trajectory-contact-permission">
                             <input
                                 type="checkbox"
                                 checked={draft.phonePublic}
+                                aria-labelledby={`${id}-contact-title`}
+                                aria-describedby={`${id}-contact-description`}
                                 onChange={(event) =>
                                     change("phonePublic", event.target.checked)
                                 }
                             />
-                            <span>
-                                Autorizo a divulgação deste número de contato no
-                                perfil público.
+                            <span className="trajectory-contact-copy">
+                                <strong id={`${id}-contact-title`}>
+                                    Autorizo compartilhar meu número de WhatsApp
+                                </strong>
+                                <span id={`${id}-contact-description`}>
+                                    Marque e salve para permitir que pessoas
+                                    conectadas entrem em contato pelo WhatsApp
+                                    no seu perfil e nas suas ofertas.
+                                </span>
+                                <span className="trajectory-contact-state">
+                                    {draft.phonePublic
+                                        ? "Compartilhamento marcado"
+                                        : "Compartilhamento desmarcado"}
+                                </span>
                             </span>
                         </label>
                     </div>
+                    <fieldset
+                        className="trajectory-field trajectory-pix"
+                        aria-describedby={`${id}-pix-notice`}
+                    >
+                        <legend className="field-label">
+                            Pix para receber o sinal
+                        </legend>
+                        <p
+                            className="trajectory-pix-notice"
+                            id={`${id}-pix-notice`}
+                        >
+                            A chave aparece só para quem tiver uma pré-reserva
+                            aceita com você, para pagar o sinal. Ela nunca
+                            aparece no seu perfil público.
+                        </p>
+                        <label
+                            className="field-label"
+                            htmlFor={`${id}-pixType`}
+                        >
+                            Tipo da chave Pix
+                        </label>
+                        <select
+                            id={`${id}-pixType`}
+                            data-trajectory-field="pixType"
+                            className="text-input"
+                            value={draft.pixType}
+                            onChange={(event) =>
+                                change(
+                                    "pixType",
+                                    event.target.value as PixKeyType | "",
+                                )
+                            }
+                            aria-invalid={Boolean(errors.pixType)}
+                            aria-describedby={errorId("pixType")}
+                        >
+                            <option value="">Sem chave Pix</option>
+                            {PIX_KEY_OPTIONS.map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.pixType && (
+                            <p
+                                className="field-error"
+                                role="alert"
+                                id={errorId("pixType")}
+                            >
+                                {errors.pixType}
+                            </p>
+                        )}
+                        <label className="field-label" htmlFor={`${id}-pixKey`}>
+                            Chave Pix
+                        </label>
+                        <input
+                            id={`${id}-pixKey`}
+                            data-trajectory-field="pixKey"
+                            className="text-input"
+                            autoComplete="off"
+                            spellCheck={false}
+                            value={draft.pixKey}
+                            onChange={(event) =>
+                                change("pixKey", event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.pixKey)}
+                            aria-describedby={errorId("pixKey")}
+                        />
+                        {errors.pixKey && (
+                            <p
+                                className="field-error"
+                                role="alert"
+                                id={errorId("pixKey")}
+                            >
+                                {errors.pixKey}
+                            </p>
+                        )}
+                        <label
+                            className="field-label"
+                            htmlFor={`${id}-pixReceiver`}
+                        >
+                            Nome de quem recebe o Pix
+                        </label>
+                        <input
+                            id={`${id}-pixReceiver`}
+                            data-trajectory-field="pixReceiver"
+                            className="text-input"
+                            autoComplete="name"
+                            maxLength={PIX_RECEIVER_MAX}
+                            value={draft.pixReceiver}
+                            onChange={(event) =>
+                                change("pixReceiver", event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.pixReceiver)}
+                            aria-describedby={errorId("pixReceiver")}
+                        />
+                        {errors.pixReceiver && (
+                            <p
+                                className="field-error"
+                                role="alert"
+                                id={errorId("pixReceiver")}
+                            >
+                                {errors.pixReceiver}
+                            </p>
+                        )}
+                        <label className="trajectory-contact-permission">
+                            <input
+                                type="checkbox"
+                                checked={draft.pixPublic}
+                                onChange={(event) =>
+                                    change("pixPublic", event.target.checked)
+                                }
+                            />
+                            <span className="trajectory-contact-copy">
+                                <strong>
+                                    Mostrar minha chave Pix a quem tiver
+                                    pré-reserva aceita
+                                </strong>
+                            </span>
+                        </label>
+                    </fieldset>
                     <div className="trajectory-field">
                         <label className="field-label" htmlFor={`${id}-photo`}>
                             Adicionar foto (opcional)
                         </label>
-                        {draft.photoUrl && !draft.photo && (
-                            <img
-                                className="trajectory-photo-preview"
-                                src={draft.photoUrl}
-                                alt="Sua foto de perfil atual"
-                                decoding="async"
-                            />
-                        )}
                         <div
                             className={`trajectory-photo-picker${draggingPhoto ? " is-dragging" : ""}`}
                             onDragOver={(event) => {
@@ -339,12 +497,50 @@ export function TrajectoryForm({
                                 {draft.photo.name}
                             </p>
                         )}
-                        {draft.photo && preview && (
-                            <img
-                                className="trajectory-photo-preview"
-                                src={preview}
-                                alt="Prévia da foto selecionada"
-                            />
+                        {(draft.photo || draft.photoUrl) && (
+                            <div className="trajectory-photo-selection">
+                                {(draft.photo ? preview : draft.photoUrl) && (
+                                    <img
+                                        className="trajectory-photo-preview"
+                                        src={
+                                            draft.photo
+                                                ? preview
+                                                : draft.photoUrl
+                                        }
+                                        alt={
+                                            draft.photo
+                                                ? "Prévia da foto selecionada"
+                                                : "Sua foto de perfil atual"
+                                        }
+                                        decoding="async"
+                                    />
+                                )}
+                                <button
+                                    className="trajectory-photo-remove"
+                                    type="button"
+                                    aria-label="Remover foto"
+                                    onClick={() => {
+                                        setPreview("");
+                                        setPhotoInputKey((value) => value + 1);
+                                        onChange({
+                                            ...draft,
+                                            photo: null,
+                                            photoUrl: "",
+                                            removePhoto:
+                                                draft.removePhoto ||
+                                                Boolean(draft.photoUrl),
+                                        });
+                                        setErrors((current) => ({
+                                            ...current,
+                                            photo: undefined,
+                                        }));
+                                    }}
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7" />
+                                    </svg>
+                                </button>
+                            </div>
                         )}
                         <p
                             className="trajectory-photo-help"
@@ -354,30 +550,6 @@ export function TrajectoryForm({
                             enviada sem dados de localização, e aparece no
                             perfil público.
                         </p>
-                        {(draft.photo || draft.photoUrl) && (
-                            <ActionButton
-                                variant="outline"
-                                type="button"
-                                onClick={() => {
-                                    setPreview("");
-                                    setPhotoInputKey((value) => value + 1);
-                                    onChange({
-                                        ...draft,
-                                        photo: null,
-                                        photoUrl: "",
-                                        removePhoto:
-                                            draft.removePhoto ||
-                                            Boolean(draft.photoUrl),
-                                    });
-                                    setErrors((current) => ({
-                                        ...current,
-                                        photo: undefined,
-                                    }));
-                                }}
-                            >
-                                Remover foto
-                            </ActionButton>
-                        )}
                         {errors.photo && (
                             <p
                                 className="field-error"
@@ -430,7 +602,7 @@ export function TrajectoryForm({
                     </h2>
                     <p id={`${id}-success-description`} role="status">
                         Suas alterações foram salvas. Sua história e suas
-                        informações já estão atualizadas no perfil público.
+                        informações já estão atualizadas no perfil público
                     </p>
                     <div className="trajectory-success-actions">
                         {publicUrl && onNavigate && (

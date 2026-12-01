@@ -7,7 +7,7 @@ describe('HU10/CA03 — e-mail de recuperação de acesso', () => {
   const email = buildResetEmail({ link, ttlMinutes: 30 });
 
   it('tem assunto orientativo e sem dados pessoais', () => {
-    expect(email.subject).toBe('Recuperação de acesso — Rede Cafuringa');
+    expect(email.subject).toBe('Recuperação de acesso — Cafuringa Network');
   });
 
   it('traz o link de redefinição em texto e em HTML', () => {

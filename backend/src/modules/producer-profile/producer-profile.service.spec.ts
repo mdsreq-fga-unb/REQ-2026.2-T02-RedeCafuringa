@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
 import { ProducerCategory } from '../users/domain/producer-category.js';
+import { buildProducerSearch } from './domain/producer-search.js';
 import { Role } from '../users/domain/role.js';
 import type { User } from '../users/schemas/user.schema.js';
 import { ProducerProfileService } from './producer-profile.service.js';
@@ -12,6 +13,7 @@ const NOW = new Date('2026-11-06T12:00:00.000Z');
 function query<T>(value: T) {
   const q = {
     select: vi.fn(() => q),
+    sort: vi.fn(() => q),
     lean: vi.fn(() => q),
     exec: vi.fn().mockResolvedValue(value),
   };
@@ -50,6 +52,7 @@ function producerDoc(overrides: Record<string, unknown> = {}) {
 
 function setup() {
   const model = {
+    find: vi.fn().mockReturnValue(query([])),
     findOne: vi.fn().mockReturnValue(query(null)),
     findOneAndUpdate: vi.fn().mockReturnValue(query(null)),
   };
@@ -408,5 +411,323 @@ describe('ProducerProfileService', () => {
         );
       },
     );
+  });
+
+  describe('listPublic (HU14 CA01–CA05)', () => {
+    it('lista somente trajetórias publicadas e serializa apenas os campos públicos', async () => {
+      const { service, model } = setup();
+      const published = producerDoc({
+        trajetoria: 'Nossa história na região.',
+        atividades: 'Horta e visitas.',
+        telefonePublico: true,
+      });
+      const whitespace = producerDoc({ trajetoria: '   ' });
+      const q = query([published, whitespace]);
+      model.find.mockReturnValue(q);
+
+      const result = await service.listPublic();
+
+      expect(model.find).toHaveBeenCalledWith({
+        perfil: Role.PRODUTOR,
+        ativo: true,
+        trajetoria: { $exists: true, $ne: '' },
+      });
+      expect(q.select).toHaveBeenCalled();
+      expect(q.sort).toHaveBeenCalledWith({ nomeIniciativa: 1, _id: 1 });
+      expect(result).toEqual([
+        {
+          id: published.id,
+          nomeIniciativa: 'Horta Cafuringa',
+          categoriaOfertada: ProducerCategory.PRODUTOS,
+          trajetoria: 'Nossa história na região.',
+          atividades: 'Horta e visitas.',
+          telefone: '61999990000',
+        },
+      ]);
+      for (const secret of PRIVATE_FIELDS) {
+        expect(JSON.stringify(result)).not.toContain(secret);
+      }
+    });
+
+    it('devolve lista vazia quando não há trajetórias públicas', async () => {
+      const { service } = setup();
+
+      await expect(service.listPublic()).resolves.toEqual([]);
+    });
+
+    it('HU36: com termo, filtra no banco por iniciativa, trajetória e atividades', async () => {
+      const { service, model } = setup();
+
+      await service.listPublic(' horta ');
+
+      expect(model.find).toHaveBeenCalledWith({
+        perfil: Role.PRODUTOR,
+        ativo: true,
+        trajetoria: { $exists: true, $ne: '' },
+        ...buildProducerSearch('horta'),
+      });
+    });
+
+    it('HU36: com termo, ainda só devolve os campos públicos e perfis publicados', async () => {
+      const { service, model } = setup();
+      const published = producerDoc({ trajetoria: 'Horta orgânica.' });
+      const whitespace = producerDoc({ trajetoria: '   ' });
+      model.find.mockReturnValue(query([published, whitespace]));
+
+      const result = await service.listPublic('horta');
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(published.id);
+      for (const secret of PRIVATE_FIELDS) {
+        expect(JSON.stringify(result)).not.toContain(secret);
+      }
+    });
+
+    it('HU36: termo só com espaços não filtra', async () => {
+      const { service, model } = setup();
+
+      await service.listPublic('   ');
+
+      expect(model.find).toHaveBeenCalledWith({
+        perfil: Role.PRODUTOR,
+        ativo: true,
+        trajetoria: { $exists: true, $ne: '' },
+      });
+    });
+  });
+});
+
+describe('ProducerProfileService — chave Pix da produtora', () => {
+  const userId = '64b000000000000000000001';
+  const pix = {
+    tipo: 'telefone' as const,
+    chave: '(61) 99999-8888',
+    nomeRecebedor: 'Maria da Silva',
+    publico: true,
+  };
+
+  type Update = {
+    $set: Record<string, unknown>;
+    $unset?: Record<string, unknown>;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('grava a chave normalizada, o recebedor, a autorização e quando mudou', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, { trajetoria: 'x', pix });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(update.$set).toMatchObject({
+      pixTipo: 'telefone',
+      pixChave: '+5561999998888',
+      pixRecebedor: 'Maria da Silva',
+      pixPublico: true,
+      pixAtualizadoEm: NOW,
+    });
+  });
+
+  it('sem autorização, a chave fica privada', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, {
+      trajetoria: 'x',
+      pix: { ...pix, publico: undefined },
+    });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(update.$set.pixPublico).toBe(false);
+  });
+
+  it('sem o campo, não toca no Pix salvo', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, { trajetoria: 'x' });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(Object.keys(update.$set).filter((k) => k.startsWith('pix'))).toEqual(
+      [],
+    );
+    expect(update.$unset).toBeUndefined();
+  });
+
+  it('null remove a chave e deixa o Pix privado', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, { trajetoria: 'x', pix: null });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(update.$unset).toEqual({
+      pixTipo: 1,
+      pixChave: 1,
+      pixRecebedor: 1,
+    });
+    expect(update.$set).toMatchObject({
+      pixPublico: false,
+      pixAtualizadoEm: NOW,
+    });
+  });
+
+  it('a trajetória própria mostra o Pix para a produtora conferir', async () => {
+    const { service, model } = setup();
+    model.findOne.mockReturnValue(
+      query(
+        producerDoc({
+          trajetoria: 'x',
+          pixTipo: 'telefone',
+          pixChave: '+5561999998888',
+          pixRecebedor: 'Maria da Silva',
+          pixPublico: true,
+          pixAtualizadoEm: NOW,
+        }),
+      ),
+    );
+
+    expect((await service.getOwn(userId)).pix).toEqual({
+      tipo: 'telefone',
+      chave: '+5561999998888',
+      nomeRecebedor: 'Maria da Silva',
+      publico: true,
+      atualizadoEm: NOW.toISOString(),
+    });
+  });
+
+  it('sem chave cadastrada, a trajetória própria não traz Pix', async () => {
+    const { service, model } = setup();
+    model.findOne.mockReturnValue(query(producerDoc({ trajetoria: 'x' })));
+
+    expect(await service.getOwn(userId)).not.toHaveProperty('pix');
+  });
+
+  it('o perfil público nunca lê nem devolve a chave Pix', async () => {
+    const { service, model } = setup();
+    const doc = producerDoc({
+      trajetoria: 'História',
+      pixTipo: 'cpf',
+      pixChave: '52998224725',
+      pixRecebedor: 'Maria da Silva',
+      pixPublico: true,
+    });
+    model.findOne.mockReturnValue(query(doc));
+    model.find.mockReturnValue(query([doc]));
+
+    const profile = await service.getPublic(doc.id);
+    const [listed] = await service.listPublic();
+
+    for (const result of [profile, listed])
+      expect(JSON.stringify(result)).not.toContain('52998224725');
+    const fields = (
+      model.findOne.mock.results[0].value as {
+        select: ReturnType<typeof vi.fn>;
+      }
+    ).select.mock.calls[0][0] as string;
+    expect(fields).not.toMatch(/pix/i);
+  });
+});
+
+describe('ProducerProfileService — vídeo do YouTube na trajetória', () => {
+  const ID = 'dQw4w9WgXcQ';
+  const userId = '64b000000000000000000001';
+
+  type Update = {
+    $set: Record<string, unknown>;
+    $unset?: Record<string, unknown>;
+  };
+
+  it('com link, grava só o id do vídeo e o devolve', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(
+      query(producerDoc({ trajetoria: 'x', trajetoriaVideoId: ID })),
+    );
+
+    const result = await service.save(userId, {
+      trajetoria: 'x',
+      videoUrl: `https://youtu.be/${ID}`,
+    });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(update.$set.trajetoriaVideoId).toBe(ID);
+    expect(update.$set).not.toHaveProperty('videoUrl');
+    expect(update.$unset).toBeUndefined();
+    expect(result.videoId).toBe(ID);
+  });
+
+  it('sem o campo, não toca no vídeo salvo', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, { trajetoria: 'x' });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(update.$set).not.toHaveProperty('trajetoriaVideoId');
+    expect(update.$unset).toBeUndefined();
+  });
+
+  it('null remove o vídeo, junto com o telefone se também pedido', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, {
+      trajetoria: 'x',
+      telefone: null,
+      videoUrl: null,
+    });
+
+    const update = model.findOneAndUpdate.mock.calls[0][1] as Update;
+    expect(update.$unset).toEqual({ telefone: 1, trajetoriaVideoId: 1 });
+    expect(update.$set).not.toHaveProperty('trajetoriaVideoId');
+  });
+
+  it('lê o vídeo de volta junto com a trajetória', async () => {
+    const { service, model } = setup();
+    model.findOneAndUpdate.mockReturnValue(query(producerDoc()));
+
+    await service.save(userId, { trajetoria: 'x' });
+
+    const [, , options] = model.findOneAndUpdate.mock.calls[0] as [
+      unknown,
+      unknown,
+      { projection: string },
+    ];
+    expect(options.projection.split(' ')).toContain('trajetoriaVideoId');
+  });
+
+  it('a trajetória própria mostra o vídeo; sem vídeo, o campo não aparece', async () => {
+    const { service, model } = setup();
+    model.findOne.mockReturnValue(
+      query(producerDoc({ trajetoria: 'x', trajetoriaVideoId: ID })),
+    );
+    expect((await service.getOwn(userId)).videoId).toBe(ID);
+
+    model.findOne.mockReturnValue(query(producerDoc({ trajetoria: 'x' })));
+    expect(await service.getOwn(userId)).not.toHaveProperty('videoId');
+  });
+
+  it('o perfil público e a lista pública mostram o vídeo', async () => {
+    const { service, model } = setup();
+    const doc = producerDoc({ trajetoria: 'História', trajetoriaVideoId: ID });
+    model.findOne.mockReturnValue(query(doc));
+    model.find.mockReturnValue(query([doc]));
+
+    expect((await service.getPublic(doc.id)).videoId).toBe(ID);
+    expect((await service.listPublic())[0].videoId).toBe(ID);
+    const fields = (
+      model.findOne.mock.results[0].value as {
+        select: ReturnType<typeof vi.fn>;
+      }
+    ).select.mock.calls[0][0] as string;
+    expect(fields.split(' ')).toContain('trajetoriaVideoId');
   });
 });

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import { makeConsumer, makeProducer } from '@test/factories';
@@ -8,8 +9,9 @@ import type { Model } from 'mongoose';
 import { Types } from 'mongoose';
 import type { PasswordHasher } from '../../common/crypto/password-hasher.js';
 import type { PiiCipher } from '../../common/crypto/pii-cipher.js';
+import { TERMS_VERSION } from './domain/terms.js';
 import { Role } from './domain/role.js';
-import type { User } from './schemas/user.schema.js';
+import { type User, UserSchema } from './schemas/user.schema.js';
 import { UsersService } from './users.service.js';
 
 function query<T>(value: T) {
@@ -22,12 +24,14 @@ function chainQuery<T>(value: T) {
     select: vi.fn<(fields: string) => unknown>(),
     sort: vi.fn<(order: Record<string, number>) => unknown>(),
     collation: vi.fn<(options: object) => unknown>(),
+    lean: vi.fn<() => unknown>(),
     skip: vi.fn<(count: number) => unknown>(),
     limit: vi.fn<(count: number) => unknown>(),
     exec: vi.fn().mockResolvedValue(value),
   };
   for (const step of [
     chain.select,
+    chain.lean,
     chain.sort,
     chain.collation,
     chain.skip,
@@ -49,6 +53,7 @@ function setup() {
     })),
     findOne: vi.fn().mockReturnValue(query(null)),
     findById: vi.fn().mockReturnValue(query(null)),
+    updateOne: vi.fn().mockReturnValue(query({ matchedCount: 1 })),
   };
   const cipher = {
     blindIndex: vi.fn((value: string) => `idx:${value}`),
@@ -58,16 +63,200 @@ function setup() {
   const hasher = {
     hash: vi.fn(async (value: string) => `hash:${value}`),
   };
+  const bans = { isBanned: vi.fn().mockResolvedValue(false) };
   const service = new UsersService(
     model as unknown as Model<User>,
     cipher as unknown as PiiCipher,
     hasher as unknown as PasswordHasher,
+    bans as never,
   );
 
-  return { service, model, cipher, hasher };
+  return { service, model, cipher, hasher, bans };
 }
 
 describe('UsersService', () => {
+  describe('dados da titular da conta', () => {
+    const id = new Types.ObjectId().toHexString();
+
+    it('consulta apenas os dados da iniciativa da produtora ativa', async () => {
+      const { service, model } = setup();
+      const account = {
+        nomeIniciativa: 'Horta da Maria',
+        categoriaOfertada: 'Experiências',
+        formasPagamento: ['Pix'],
+      };
+      model.findOne.mockReturnValue(chainQuery(account));
+
+      await expect(service.getProducerAccount(id)).resolves.toEqual(account);
+      expect(model.findOne).toHaveBeenCalledWith({
+        _id: id,
+        perfil: Role.PRODUTOR,
+        ativo: true,
+      });
+    });
+
+    it('carrega uma conta de produtora legada sem dados de iniciativa', async () => {
+      const { service, model } = setup();
+      model.findOne.mockReturnValue(chainQuery({}));
+
+      await expect(service.getProducerAccount(id)).resolves.toEqual({
+        nomeIniciativa: '',
+        categoriaOfertada: 'Produtos',
+        formasPagamento: [],
+      });
+
+      model.findOne.mockReturnValue(chainQuery(null));
+      await expect(service.getProducerAccount(id)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('atualiza só o nome da consumidora ativa', async () => {
+      const { service, model } = setup();
+      await service.updateConsumerName(id, 'Maria');
+      expect(model.updateOne).toHaveBeenCalledWith(
+        { _id: id, perfil: Role.CONSUMIDOR, ativo: true },
+        { $set: { nome: 'Maria' } },
+      );
+    });
+
+    it('atualiza os dados da iniciativa da produtora ativa', async () => {
+      const { service, model } = setup();
+      const dto = makeProducer();
+      const account = {
+        nomeIniciativa: dto.nomeIniciativa,
+        categoriaOfertada: dto.categoriaOfertada,
+        formasPagamento: dto.formasPagamento,
+      };
+      await service.updateProducerAccount(id, account);
+      expect(model.updateOne).toHaveBeenCalledWith(
+        { _id: id, perfil: Role.PRODUTOR, ativo: true },
+        { $set: account },
+      );
+    });
+
+    it('recusa salvar quando a conta ativa não existe', async () => {
+      const { service, model } = setup();
+      model.updateOne.mockReturnValue(query({ matchedCount: 0 }));
+      await expect(
+        service.updateConsumerName(id, 'Maria'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      const dto = makeProducer();
+      await expect(
+        service.updateProducerAccount(id, {
+          nomeIniciativa: dto.nomeIniciativa,
+          categoriaOfertada: dto.categoriaOfertada,
+          formasPagamento: dto.formasPagamento,
+        }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('banimento impede novo cadastro', () => {
+    const BANNED =
+      'Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.';
+
+    it('consumidor banido (CPF ou e-mail) não volta', async () => {
+      const { service, model, bans, cipher } = setup();
+      bans.isBanned.mockResolvedValue(true);
+      const dto = makeConsumer();
+
+      await expect(service.createConsumer(dto)).rejects.toThrow(
+        new ForbiddenException(BANNED),
+      );
+      expect(bans.isBanned).toHaveBeenCalledWith({
+        cpfHash: cipher.blindIndex(dto.cpf),
+        email: dto.email.toLowerCase(),
+      });
+      expect(model.create).not.toHaveBeenCalled();
+    });
+
+    it('produtor banido (CPF, CNPJ ou e-mail) não volta', async () => {
+      const { service, model, bans } = setup();
+      bans.isBanned.mockResolvedValue(true);
+      const dto = makeProducer();
+
+      await expect(service.createProducer(dto)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      expect(bans.isBanned).toHaveBeenCalledWith(
+        expect.objectContaining({ cnpjHash: expect.any(String) }),
+      );
+      expect(model.create).not.toHaveBeenCalled();
+    });
+
+    it('administrador banido (e-mail) não é recriado', async () => {
+      const { service, model, bans } = setup();
+      bans.isBanned.mockResolvedValue(true);
+
+      await expect(
+        service.createAdmin({ email: 'Adm@Exemplo.com', senha: 'Senha1234' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(bans.isBanned).toHaveBeenCalledWith({ email: 'adm@exemplo.com' });
+      expect(model.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('mesmo e-mail e CPF em perfis diferentes', () => {
+    it('consumidor: e-mail e CPF só conflitam com outro consumidor (ou e-mail de admin)', async () => {
+      const { service, model, cipher } = setup();
+      const dto = makeConsumer({ email: 'Maria@Exemplo.com' });
+
+      await service.createConsumer(dto);
+
+      expect(model.exists).toHaveBeenCalledWith({
+        cpfHash: cipher.blindIndex(dto.cpf),
+        perfil: Role.CONSUMIDOR,
+      });
+      expect(model.exists).toHaveBeenCalledWith({
+        email: 'maria@exemplo.com',
+        perfil: { $in: [Role.CONSUMIDOR, Role.ADMINISTRADOR] },
+      });
+    });
+
+    it('produtor: e-mail e CPF só conflitam com outro produtor (ou e-mail de admin)', async () => {
+      const { service, model, cipher } = setup();
+      const dto = makeProducer({ email: 'Maria@Exemplo.com' });
+
+      await service.createProducer(dto);
+
+      expect(model.exists).toHaveBeenCalledWith({
+        cpfHash: cipher.blindIndex(dto.cpf),
+        perfil: Role.PRODUTOR,
+      });
+      expect(model.exists).toHaveBeenCalledWith({
+        email: 'maria@exemplo.com',
+        perfil: { $in: [Role.PRODUTOR, Role.ADMINISTRADOR] },
+      });
+    });
+
+    it('o e-mail do administrador segue exclusivo em toda a base', async () => {
+      const { service, model } = setup();
+
+      await service.createAdmin({ email: 'a@b.com', senha: 'SenhaForte123' });
+
+      expect(model.exists).toHaveBeenCalledWith({ email: 'a@b.com' });
+    });
+
+    it('os índices únicos de e-mail e CPF são por perfil', () => {
+      const indexes = UserSchema.indexes();
+
+      expect(indexes).toContainEqual([
+        { email: 1, perfil: 1 },
+        expect.objectContaining({ unique: true }),
+      ]);
+      expect(indexes).toContainEqual([
+        { cpfHash: 1, perfil: 1 },
+        expect.objectContaining({
+          unique: true,
+          partialFilterExpression: { cpfHash: { $exists: true } },
+        }),
+      ]);
+      expect(UserSchema.path('email').options.unique).toBeUndefined();
+      expect(UserSchema.path('cpfHash').options.unique).toBeUndefined();
+    });
+  });
+
   describe('createConsumer (HU01)', () => {
     it('CA03: cria o perfil com papel CONSUMIDOR', async () => {
       const { service, model } = setup();
@@ -121,9 +310,17 @@ describe('UsersService', () => {
 
     it('RF01: cadastra sem telefone', async () => {
       const { service, model } = setup();
-      const { nome, cpf, email, senha, dataNascimento } = makeConsumer();
+      const { nome, cpf, email, senha, dataNascimento, versaoTermos } =
+        makeConsumer();
 
-      await service.createConsumer({ nome, cpf, email, senha, dataNascimento });
+      await service.createConsumer({
+        nome,
+        cpf,
+        email,
+        senha,
+        dataNascimento,
+        versaoTermos,
+      });
 
       const saved = model.create.mock.calls[0][0];
       expect(saved.telefone).toBeUndefined();
@@ -372,14 +569,35 @@ describe('UsersService', () => {
   });
 
   describe('findByEmail (RN05)', () => {
-    it('busca pelo e-mail normalizado em minúsculas', async () => {
+    it('com perfil, busca a conta daquele perfil (ou o administrador do e-mail)', async () => {
       const { service, model } = setup();
 
-      await service.findByEmail('Maria@Exemplo.COM');
+      await service.findByEmail('Maria@Exemplo.COM', Role.PRODUTOR);
 
       expect(model.findOne).toHaveBeenCalledWith({
         email: 'maria@exemplo.com',
+        perfil: { $in: [Role.PRODUTOR, Role.ADMINISTRADOR] },
       });
+    });
+
+    it('sem perfil, devolve a única conta do e-mail normalizado', async () => {
+      const { service, model } = setup();
+      const account = { id: 'unica' };
+      model.find.mockReturnValue(chainQuery([account]));
+
+      await expect(service.findByEmail('Maria@Exemplo.COM')).resolves.toBe(
+        account,
+      );
+      expect(model.find).toHaveBeenCalledWith({ email: 'maria@exemplo.com' });
+    });
+
+    it('sem perfil, não escolhe entre duas contas do mesmo e-mail', async () => {
+      const { service, model } = setup();
+      model.find.mockReturnValue(chainQuery([{ id: 'a' }, { id: 'b' }]));
+
+      await expect(
+        service.findByEmail('maria@exemplo.com'),
+      ).resolves.toBeNull();
     });
   });
 
@@ -422,6 +640,7 @@ describe('UsersService', () => {
         telefone: '61999990000',
         perfil: Role.CONSUMIDOR,
         cpf: '***.982.247-**',
+        termosAceitos: false,
       });
     });
   });
@@ -618,5 +837,57 @@ describe('UsersService', () => {
       );
       expect(model.findById).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('UsersService.acceptTerms', () => {
+  const id = new Types.ObjectId().toHexString();
+
+  it('grava uma nova versão com o horário do servidor', async () => {
+    const { service, model } = setup();
+    await service.acceptTerms(id, TERMS_VERSION);
+
+    expect(model.updateOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: id,
+        'aceitesTermos.versao': { $ne: TERMS_VERSION },
+      }),
+      {
+        $push: {
+          aceitesTermos: { versao: TERMS_VERSION, aceitoEm: expect.any(Date) },
+        },
+      },
+    );
+    expect(model.exists).not.toHaveBeenCalled();
+  });
+
+  it('aceita repetição da mesma versão sem gravar outro registro', async () => {
+    const { service, model } = setup();
+    model.updateOne.mockReturnValue(query({ matchedCount: 0 }));
+    model.exists.mockReturnValue(query({ _id: id }));
+
+    await expect(
+      service.acceptTerms(id, TERMS_VERSION),
+    ).resolves.toBeUndefined();
+    expect(model.exists).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: id,
+        'aceitesTermos.versao': TERMS_VERSION,
+      }),
+    );
+  });
+
+  it('recusa conta indisponível e versão inválida', async () => {
+    const { service, model } = setup();
+
+    await expect(service.acceptTerms(id, 'anterior')).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(model.updateOne).not.toHaveBeenCalled();
+
+    model.updateOne.mockReturnValue(query({ matchedCount: 0 }));
+    await expect(service.acceptTerms(id, TERMS_VERSION)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });

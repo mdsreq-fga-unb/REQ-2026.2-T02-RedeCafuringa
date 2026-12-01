@@ -1,6 +1,7 @@
 export type Role = "consumer" | "producer" | "admin";
 
 export type Offer = {
+    images?: string[];
     id: string;
     title: string;
     category: string;
@@ -8,6 +9,8 @@ export type Offer = {
     price: string;
     details: string[];
     description: string;
+    /** Id do vídeo do YouTube; sem ele, a oferta não mostra vídeo. */
+    videoId?: string;
 };
 
 export type ContactSettings = {
@@ -22,6 +25,7 @@ export type AuthUser = {
     role: Role;
     email?: string;
     cpf?: string;
+    termsAccepted?: boolean;
 };
 
 export type AuthResult = {

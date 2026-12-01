@@ -13,7 +13,7 @@ afterEach(() => {
 
 const adminAuth = {
     token: "t",
-    user: { id: "1", name: "Administrador", role: "admin" as const },
+    user: { id: "1", name: "Administradora", role: "admin" as const },
 };
 
 async function fill(user: ReturnType<typeof userEvent.setup>) {
@@ -28,9 +28,9 @@ describe("login administrativo — HU03", () => {
         render(<AdminLoginPage onNavigate={vi.fn()} onSignIn={vi.fn()} />);
         await user.click(screen.getByRole("button", { name: "Entrar" }));
         expect(screen.getByRole("alert").textContent).toBe(
-            "Revise os campos indicados.",
+            "Revise os campos indicados",
         );
-        expect(screen.getAllByText("Campo obrigatório.")).toHaveLength(2);
+        expect(screen.getAllByText("Campo obrigatório")).toHaveLength(2);
         const email = screen.getByLabelText("E-mail");
         expect(document.activeElement).toBe(email);
         expect(email.getAttribute("aria-invalid")).toBe("true");
@@ -40,9 +40,9 @@ describe("login administrativo — HU03", () => {
         await user.type(email, "invalido");
         await user.type(screen.getByLabelText("Senha"), "curta");
         await user.click(screen.getByRole("button", { name: "Entrar" }));
-        expect(screen.getByText("Informe um e-mail válido.")).toBeTruthy();
+        expect(screen.getByText("Informe um e-mail válido")).toBeTruthy();
         expect(
-            screen.getByText("A senha precisa ter ao menos 8 caracteres."),
+            screen.getByText("A senha precisa ter ao menos 8 caracteres"),
         ).toBeTruthy();
         expect(login).not.toHaveBeenCalled();
     });
@@ -76,7 +76,7 @@ describe("login administrativo — HU03", () => {
         await fill(user);
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Esta conta não é de administrador.",
+            "Esta conta não é de administradora",
         );
         expect(onSignIn).not.toHaveBeenCalled();
     });

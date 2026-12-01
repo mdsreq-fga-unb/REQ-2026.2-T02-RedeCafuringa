@@ -107,11 +107,14 @@ As bibliotecas complementares foram selecionadas para atender necessidades espec
 - **Implementadas:** autenticação com JWT e Argon2 (28/10/2026), limitação de requisições (24/10/2026) e processamento de imagens com Sharp.
 - **A implementar:** envio de e-mails, tarefas agendadas e armazenamento de imagens no OCI Object Storage.
 
-A foto de perfil do produtor será armazenada diretamente no MongoDB, considerando a previsão de uma imagem por produtor. A estratégia está relacionada à implementação da [HU12](implementacao/HU12.md).
+A foto de perfil do produtor será armazenada diretamente no MongoDB, considerando a previsão de uma imagem por produtor. A estratégia está relacionada à implementação da [HU12](../../historias/HU12.md).
 
 ---
 
 ## 4. Arquitetura do backend
+
+!!! note "Situação atual"
+    Esta PoC registra as decisões **iniciais**. No que mudou: o app é servido por nginx no mesmo servidor da API, atrás do Caddy (sem Cloudflare Pages); as fotos ficam no MongoDB e os vídeos são links do YouTube (sem OCI Object Storage para arquivos, que continua opcional só para backup); os módulos atuais são `auth`, `users`, `producer-profile`, `products`, `experiences`, `bookings`, `search`, `health` e `metrics`. O estado vigente está em [operação e infraestrutura](operacao.md) e em [Pré-reservas e Pix](reservas-e-pix.md).
 
 ### 4.1 Visão geral da arquitetura
 
@@ -121,7 +124,7 @@ A comunicação ocorrerá por meio de requisições HTTPS, utilizando JSON como 
 
 ```text
               PWA React
-          (Cloudflare Pages)
+        (nginx, mesma origem)
                   |
                   | HTTPS / JSON
                   v

@@ -1,4 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AcceptTermsDto } from './accept-terms.dto.js';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsDateString,
@@ -20,7 +21,7 @@ import {
  * formulário do protótipo); a data de nascimento segue obrigatória porque é
  * ela que afere a maioridade (RNF15).
  */
-export class CreateConsumerDto {
+export class CreateConsumerDto extends AcceptTermsDto {
   @ApiProperty({ example: 'Maria das Graças' })
   @IsString({ message: 'Nome deve ser um texto' })
   @IsNotEmpty({ message: 'Nome é obrigatório' })
@@ -69,4 +70,13 @@ export class CreateConsumerDto {
   @Matches(/[A-Za-z]/, { message: 'Senha deve conter pelo menos uma letra' })
   @Matches(/\d/, { message: 'Senha deve conter pelo menos um número' })
   senha: string;
+}
+
+export class UpdateConsumerNameDto extends PickType(CreateConsumerDto, [
+  'nome',
+] as const) {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  declare nome: string;
 }

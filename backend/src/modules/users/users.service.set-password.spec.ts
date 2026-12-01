@@ -20,6 +20,7 @@ function setup() {
     model as unknown as Model<User>,
     {} as PiiCipher,
     hasher as unknown as PasswordHasher,
+    { isBanned: vi.fn().mockResolvedValue(false) } as never,
   );
 
   return { service, model, hasher };
@@ -99,9 +100,13 @@ describe('HU10/RNF08 — UsersService.findSessionState', () => {
 
     expect(model.findById).toHaveBeenCalledWith(id);
     expect(q.select).toHaveBeenCalledWith(
-      'ativo perfil credenciaisAlteradasEm',
+      'ativo perfil credenciaisAlteradasEm aceitesTermos',
     );
-    expect(state).toEqual({ ativo: true, perfil: Role.CONSUMIDOR });
+    expect(state).toEqual({
+      ativo: true,
+      perfil: Role.CONSUMIDOR,
+      termosAceitos: false,
+    });
   });
 
   it('documento sem o campo ativo (dado antigo): considerado ativo, como no login', async () => {
@@ -114,7 +119,11 @@ describe('HU10/RNF08 — UsersService.findSessionState', () => {
       new Types.ObjectId().toHexString(),
     );
 
-    expect(state).toEqual({ ativo: true, perfil: Role.CONSUMIDOR });
+    expect(state).toEqual({
+      ativo: true,
+      perfil: Role.CONSUMIDOR,
+      termosAceitos: false,
+    });
   });
 
   it('ativo: false continua desativado', async () => {

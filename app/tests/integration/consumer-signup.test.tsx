@@ -1,3 +1,5 @@
+import { acceptOpenTerms } from "../fixtures/terms";
+import { TERMS_VERSION } from "@/features/terms/termsVersion";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +30,7 @@ describe("integração do cadastro de consumidor — HU01", () => {
             await screen.findByRole("heading", { name: "Entre em sua conta" }),
         ).toBeTruthy();
         await user.click(
-            screen.getByRole("button", { name: /Sou consumidor/ }),
+            screen.getByRole("button", { name: /Sou consumidora/ }),
         );
         await user.click(screen.getByRole("button", { name: "Continuar" }));
 
@@ -39,13 +41,13 @@ describe("integração do cadastro de consumidor — HU01", () => {
         ).toBeTruthy();
         await user.click(
             screen.getByRole("button", {
-                name: "Criar conta de consumidor",
+                name: "Criar uma conta",
             }),
         );
 
         expect(
             await screen.findByRole("heading", {
-                name: "Cadastro de consumidor",
+                name: "Cadastro de consumidora",
             }),
         ).toBeTruthy();
         await user.type(
@@ -67,9 +69,11 @@ describe("integração do cadastro de consumidor — HU01", () => {
             "SenhaForte123",
         );
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
+        await acceptOpenTerms(user);
 
         await waitFor(() =>
             expect(registerConsumer).toHaveBeenCalledWith({
+                versaoTermos: TERMS_VERSION,
                 nome: "Gabriela Pereira da Silva",
                 cpf: "529.982.247-25",
                 email: "gabriela@exemplo.com",
@@ -79,7 +83,7 @@ describe("integração do cadastro de consumidor — HU01", () => {
         );
         expect(
             await screen.findByRole("heading", {
-                name: "Você já faz parte da rede",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
     });

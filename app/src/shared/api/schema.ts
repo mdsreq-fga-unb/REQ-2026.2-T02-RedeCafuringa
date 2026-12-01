@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Registrar o aceite da versão vigente dos termos
+         * @description Registra a versão aceita pelo titular autenticado e o horário do servidor. Repetir o aceite da mesma versão preserva o primeiro registro.
+         */
+        put: operations["usersAcceptTerms"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/consumers": {
         parameters: {
             query?: never;
@@ -78,6 +98,70 @@ export interface paths {
          * @description Cadastro público (HU01): nome completo, CPF, e-mail e senha (RF01). Data de nascimento é obrigatória e exige 18 anos ou mais (RNF15); telefone é opcional. O CPF é validado, normalizado e guardado cifrado; a resposta traz o CPF mascarado.
          */
         post: operations["usersCreateConsumer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/consumers/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Alterar nome da consumidora
+         * @description Atualiza apenas o nome da titular da sessão.
+         */
+        put: operations["usersUpdateConsumerName"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/producers/check-identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validar CPF, CNPJ e e-mail antes de avançar no cadastro
+         * @description Verifica se os dados podem ser usados no cadastro sem criar a conta.
+         */
+        post: operations["usersCheckProducerIdentity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/producers/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar conta da produtora
+         * @description Retorna os dados da iniciativa da titular da sessão.
+         */
+        get: operations["usersGetProducerAccount"];
+        /**
+         * Atualizar conta da produtora
+         * @description Salva iniciativa, categoria e formas de pagamento da titular.
+         */
+        put: operations["usersUpdateProducerAccount"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -158,7 +242,11 @@ export interface paths {
         get: operations["usersFindOne"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Excluir usuário
+         * @description Exclui definitivamente a conta e o que depende dela (produtos, experiências e fotos, foto de perfil e pedidos de nova senha). As sessões abertas da conta deixam de valer na hora e o perfil e as ofertas saem do catálogo, da busca e do contato. Com o motivo INATIVIDADE, e-mail, CPF e CNPJ ficam livres para novo cadastro (RNF11); com DESCUMPRIMENTO_REGRAS, só o HMAC desses dados é guardado e um novo cadastro com eles é recusado com 403. Exige o motivo (RN04), registrado no log de auditoria sem dados pessoais. O administrador não exclui a própria conta nem a conta administrativa inicial.
+         */
+        delete: operations["usersRemove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -264,6 +352,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/producers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar perfis públicos de produtores
+         * @description HU14 (CA01-CA05): lista produtores ativos que publicaram a trajetória. Retorna somente informações públicas; o telefone aparece apenas com autorização. E-mail, CPF e CNPJ nunca são expostos (RN07, RNF11).
+         */
+        get: operations["producerprofileListPublic"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/producers/me/trajectory": {
         parameters: {
             query?: never;
@@ -352,11 +460,505 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar o catálogo de produtos
+         * @description Catálogo público (RF19/HU19; CA08 da HU15): produtos disponíveis de produtores ativos, do mais novo ao mais antigo, paginados. `produtor` restringe ao catálogo de um perfil; `categoria` filtra por tipo; `busca` procura no nome do produto e no nome da iniciativa, sem diferenciar acentos. Cada item tem o mesmo formato de `GET /products/{id}`.
+         */
+        get: operations["productsList"];
+        put?: never;
+        /**
+         * Cadastrar produto
+         * @description HU15/RF15 (CA02-CA05, CA07): cadastra um produto do produtor autenticado, que fica vinculado à conta do token (RN09). Exclusivo do perfil PRODUTOR (RN01, RNF08). Textos são simples (sem HTML). As fotos (1 a 10) passam pelo mesmo tratamento da foto de perfil: formato conferido pelos bytes e regravação em WebP sem metadados (EXIF/GPS).
+         */
+        post: operations["productsCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar um produto
+         * @description HU15 (CA08, RN11): aberta a visitantes e consumidores. Traz os dados da oferta e o responsável (id e nome da iniciativa). Produtos indisponíveis ou de produtor desativado não aparecem.
+         */
+        get: operations["productsGetOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foto de um produto
+         * @description HU15: visível nas mesmas condições do produto. Use o caminho de `fotos`. Responde com `ETag` e aceita `If-None-Match`.
+         */
+        get: operations["productsGetPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/experiences/{id}/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Editar horários da experiência
+         * @description Altera os horários para novas solicitações da experiência do produtor autenticado.
+         */
+        patch: operations["experiencesUpdateSchedule"];
+        trace?: never;
+    };
+    "/api/v1/experiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar o catálogo de experiências
+         * @description HU24/RF24 (CA01-CA04, CA06-CA08, RN10): catálogo público, sem login. Só experiências disponíveis de produtores ativos, da mais nova à mais antiga, paginadas; sem resultados, `itens` vem vazio. `produtor` restringe ao catálogo de um perfil. Cada item tem o mesmo formato de `GET /experiences/{id}`. A resposta traz `ETag` e `Cache-Control: no-cache`: reenvie o `ETag` em `If-None-Match` para receber 304 quando o catálogo não mudou.
+         */
+        get: operations["experiencesList"];
+        put?: never;
+        /**
+         * Cadastrar experiência
+         * @description HU21/RF21 (CA02-CA05, CA07): cadastra uma experiência, atividade ou atrativo do produtor autenticado, que fica vinculada à conta do token (RN09). Exclusivo do perfil PRODUTOR (RN01, RNF08). Textos são simples (sem HTML). As fotos (1 a 10) têm o formato conferido pelos bytes e são regravadas em WebP sem metadados (EXIF/GPS).
+         */
+        post: operations["experiencesCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/experiences/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar uma experiência
+         * @description HU21 (CA08, RN11): aberta a visitantes e consumidores. Traz os dados da oferta e o responsável (id, nome da iniciativa e localidade). Experiências indisponíveis ou de produtor desativado não aparecem.
+         */
+        get: operations["experiencesGetOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/experiences/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foto de uma experiência
+         * @description HU21: visível nas mesmas condições da experiência. Use o caminho de `fotos`. Responde com `ETag` e aceita `If-None-Match`.
+         */
+        get: operations["experiencesGetPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar detalhes de pré-reserva recebida
+         * @description HU47/CA02 e CA05: apresenta os dados necessários à análise somente ao produtor responsável.
+         */
+        get: operations["bookingsGetReceived"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/response": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Responder pré-reserva recebida
+         * @description HU47/CA03-CA07: registra aceite ou recusa somente para uma solicitação pendente pertencente ao produtor autenticado.
+         */
+        patch: operations["bookingsRespond"];
+        trace?: never;
+    };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Solicitar pré-reserva de experiência
+         * @description HU44/RF44 (CA04-CA07): registra a solicitação do consumidor autenticado para uma experiência disponível. A solicitação nasce pendente e não confirma a experiência: aguarda a resposta do produtor (RN19). O solicitante vem do token, nunca do corpo. Data e horário seguem o horário de Brasília e não podem estar no passado. Exclusivo do perfil CONSUMIDOR (RNF08).
+         */
+        post: operations["bookingsCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar as minhas pré-reservas (consumidor)
+         * @description HU45/RF45 (CA01, CA02, CA06, CA07): solicitações feitas pela conta autenticada, da mais nova à mais antiga, com a situação gravada agora (RN21). Filtro opcional por `status` e paginação por `pagina`/`limite` (padrão 1 e 20, máximo 50). Sem solicitações devolve 200 com `itens` vazio. O dono vem do token, nunca da query (RNF08). Exclusivo do perfil CONSUMIDOR.
+         */
+        get: operations["bookingsListMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar as pré-reservas recebidas (produtor)
+         * @description HU45/RF45 (CA01, CA03, CA06, CA07): solicitações recebidas para as experiências do produtor autenticado, da mais nova à mais antiga, com a situação gravada agora (RN21). `contraparte` é o consumidor (só id e nome, RNF11). Filtro opcional por `status` e paginação como em `GET /bookings/mine`. Sem solicitações devolve 200 com `itens` vazio. Exclusivo do perfil PRODUTOR.
+         */
+        get: operations["bookingsListReceived"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar alterações das próprias pré-reservas
+         * @description HU48/RF48: lista aceites, recusas e cancelamentos registrados nas solicitações vinculadas à conta autenticada, da alteração mais recente à mais antiga.
+         */
+        get: operations["bookingsListNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar uma pré-reserva
+         * @description HU45/RF45 (CA04, CA05, CA07): detalhe de uma solicitação com a experiência e o outro lado. O consumidor só vê as suas e o produtor só as recebidas; qualquer outra, inexistente ou com id inválido responde 404, sem revelar se existe (RNF08, RNF11). Mostra a situação atualmente gravada.
+         */
+        get: operations["bookingsFindOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Cancelar pré-reserva
+         * @description HU46/RF46 (CA02-CA07): o consumidor cancela a própria solicitação de pré-reserva. Sem corpo: a confirmação ("Sim, cancelar solicitação" / "Manter solicitação", CA02 e CA04) é da interface, que só chama este endpoint quando o usuário confirma. Cancela a solicitação pendente ou aceita (RN20 revista em 25/11/2026, pagamento por Pix); a situação passa a `cancelada` e nunca volta (RN21). Na aceita com sinal pago, até 72 horas antes a produtora devolve o sinal; depois, o sinal fica com ela. A troca é atômica: cancelar de novo, ou cancelar a recusada, devolve 409 e não altera nada. Solicitação de outro usuário responde 404, como se não existisse (CA05, RNF11). Exclusivo do perfil CONSUMIDOR (RNF08).
+         */
+        patch: operations["bookingsCancel"];
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/payment/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Avisar que pagou o sinal
+         * @description Pagamento por Pix: a consumidora avisa que pagou o sinal da própria pré-reserva aceita, dentro do prazo. O comprovante vai direto à produtora pelo WhatsApp; a API só registra o aviso (situação `comprovante-enviado`). Pré-reserva de outra conta responde 404. Exclusivo do perfil CONSUMIDOR.
+         */
+        patch: operations["bookingsReportPaymentSent"];
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/payment/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Confirmar o sinal recebido
+         * @description Pagamento por Pix: a produtora responsável confirma que o sinal caiu no extrato. Vale com o sinal por pagar ou depois do aviso da consumidora, mesmo depois do prazo (pagamento atrasado). Exclusivo do perfil PRODUTOR.
+         */
+        patch: operations["bookingsConfirmPayment"];
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/payment/not-found": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Informar que o sinal não foi encontrado
+         * @description Pagamento por Pix: depois do aviso da consumidora, a produtora informa que não encontrou o Pix no extrato. A pré-reserva volta a aguardar o sinal, com o prazo de antes. Exclusivo do perfil PRODUTOR.
+         */
+        patch: operations["bookingsReportPaymentNotFound"];
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Cancelar pré-reserva aceita (produtora)
+         * @description RN20 revista (25/11/2026, pagamento por Pix): a produtora responsável cancela uma pré-reserva aceita. Se o sinal estava pago, ela devolve o valor integral, a qualquer momento; a API só registra (`sinal.resultado: devolver`). A pendente se responde pela HU47. Exclusivo do perfil PRODUTOR.
+         */
+        patch: operations["bookingsCancelByProducer"];
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/payment/refunded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Registrar a devolução do sinal
+         * @description Pagamento por Pix: depois de um cancelamento em que o sinal deve ser devolvido, a produtora registra que fez o Pix de volta. Só uma vez. Exclusivo do perfil PRODUTOR.
+         */
+        patch: operations["bookingsReportRefunded"];
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/payment/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Confirmar sem sinal
+         * @description Pagamento por Pix: para quem não usa Pix, a produtora garante a vaga sem o sinal (situação `dispensado`), mesmo depois do prazo. Ela fica sem proteção contra falta. Exclusivo do perfil PRODUTOR.
+         */
+        patch: operations["bookingsWaiveDeposit"];
+        trace?: never;
+    };
+    "/api/v1/bookings/received/{id}/payment/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Registrar o pagamento recebido
+         * @description Pagamento por Pix ou no dia: com o sinal confirmado ou dispensado, a produtora registra que recebeu o pagamento (situação `pagamento-recebido`). A API não guarda valores recebidos em dinheiro. Exclusivo do perfil PRODUTOR.
+         */
+        patch: operations["bookingsReportPaymentReceived"];
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar ofertas
+         * @description HU36 (CA01-CA09), RN15: busca pública, sem login, por produtores, produtos e experiências da região. Procura o termo, sem diferenciar acentos e maiúsculas, no nome do produto ou da experiência, no nome da iniciativa e, nos produtores, também na trajetória e nas atividades. Só aparecem ofertas disponíveis de produtores ativos e perfis publicados. O resultado vem agrupado por tipo, cada grupo com `itens` (até `limite`) e `total`; grupo vazio significa que nada foi encontrado naquele tipo. Termo ausente, curto, longo ou só com símbolos devolve 400 com a orientação de correção. Eventos ficam fora do MVP.
+         */
+        get: operations["searchFind"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptTermsDto: {
+            /**
+             * @description Versão lida e aceita
+             * @enum {string}
+             */
+            versaoTermos: "1.1";
+        };
+        ErrorResponse: {
+            /**
+             * @description Mesmo valor do status HTTP
+             * @example 400
+             */
+            statusCode: number;
+            /** @description Texto do erro. Nas falhas de validação (400) é uma lista, uma mensagem por campo inválido. */
+            message: string | string[];
+            /**
+             * @description Nome do status HTTP
+             * @example Bad Request
+             */
+            error: string;
+        };
         CreateConsumerDto: {
+            /**
+             * @description Versão lida e aceita
+             * @enum {string}
+             */
+            versaoTermos: "1.1";
             /** @example Maria das Graças */
             nome: string;
             /**
@@ -383,6 +985,8 @@ export interface components {
             senha: string;
         };
         UserResponse: {
+            /** @description Indica o aceite da versão vigente pelo titular */
+            termosAceitos?: boolean;
             /**
              * @description Identificador do usuário
              * @example 665f1c2e9b1d4a0012ab34cd
@@ -414,21 +1018,53 @@ export interface components {
              */
             cpf?: string;
         };
-        ErrorResponse: {
+        UpdateConsumerNameDto: {
+            /** @example Maria das Graças */
+            nome: string;
+        };
+        CheckProducerIdentityDto: {
             /**
-             * @description Mesmo valor do status HTTP
-             * @example 400
+             * @description Com ou sem máscara
+             * @example 529.982.247-25
              */
-            statusCode: number;
-            /** @description Texto do erro. Nas falhas de validação (400) é uma lista, uma mensagem por campo inválido. */
-            message: string | string[];
+            cpf: string;
             /**
-             * @description Nome do status HTTP
-             * @example Bad Request
+             * @description Com ou sem máscara; opcional quando não houver CNPJ
+             * @example 12.345.678/0001-95
              */
-            error: string;
+            cnpj?: string;
+            /** @example produtor@exemplo.com */
+            email: string;
+        };
+        ProducerAccountDto: {
+            /** @example Horta Comunitária Cafuringa */
+            nomeIniciativa: string;
+            /**
+             * @description Tipo de oferta do produtor
+             * @example Produtos e Experiências
+             * @enum {string}
+             */
+            categoriaOfertada: "Produtos" | "Experiências" | "Produtos e Experiências";
+            /**
+             * @description Formas de pagamento aceitas
+             * @example [
+             *       "PIX",
+             *       "Dinheiro"
+             *     ]
+             */
+            formasPagamento: string[];
         };
         CreateProducerDto: {
+            /**
+             * @description Versão lida e aceita
+             * @enum {string}
+             */
+            versaoTermos: "1.1";
+            /**
+             * @description AAAA-MM-DD. Exige 18 anos ou mais
+             * @example 1990-05-10
+             */
+            dataNascimento: string;
             /** @example Horta Comunitária Cafuringa */
             nomeIniciativa: string;
             /** @example João da Silva */
@@ -680,6 +1316,12 @@ export interface components {
             email: string;
             /** @example SenhaForte123 */
             senha: string;
+            /**
+             * @description Perfil da tela de login. A mesma pessoa pode ter conta de consumidor e de produtor com o mesmo e-mail; o administrador entra por qualquer uma.
+             * @example CONSUMIDOR
+             * @enum {string}
+             */
+            perfil?: "CONSUMIDOR" | "PRODUTOR";
         };
         LoginResponse: {
             /** @description JWT a enviar em Authorization: Bearer <token> */
@@ -699,6 +1341,12 @@ export interface components {
              * @example maria@exemplo.com
              */
             email: string;
+            /**
+             * @description Perfil da conta a recuperar, quando o e-mail tem conta de consumidor e de produtor.
+             * @example CONSUMIDOR
+             * @enum {string}
+             */
+            perfil?: "CONSUMIDOR" | "PRODUTOR";
         };
         PasswordResetRequestedResponse: {
             /**
@@ -740,60 +1388,6 @@ export interface components {
              */
             mensagem: string;
         };
-        OwnTrajectoryResponse: {
-            /**
-             * @description Ausente enquanto o produtor não registrou a trajetória
-             * @example Começamos a plantar café em 1990.
-             */
-            trajetoria?: string;
-            /**
-             * @description Ausente enquanto não houver atividades registradas
-             * @example Horta orgânica e visitas guiadas.
-             */
-            atividades?: string;
-            /**
-             * @description Telefone de contato cadastrado (privado, só o titular vê aqui)
-             * @example 61999990000
-             */
-            telefone?: string;
-            /**
-             * @description Se verdadeiro, o telefone aparece no perfil público
-             * @example false
-             */
-            telefonePublico: boolean;
-            /**
-             * @description Data da última gravação da trajetória
-             * @example 2026-11-06T12:00:00.000Z
-             */
-            atualizadoEm?: string;
-            /**
-             * @description Foto de perfil (RF12): caminho relativo à URL base da API, versionado (pode ficar em cache indefinidamente). Ausente se não houver foto.
-             * @example /producers/64b0c0ffee0000000000abcd/photo?v=Q2FmdXJpbmdhRm90
-             */
-            fotoUrl?: string;
-        };
-        SaveTrajectoryDto: {
-            /**
-             * @description Sua história, em texto simples (sem HTML), até 2000 caracteres
-             * @example Começamos a plantar café em 1990, no Núcleo Rural de Planaltina. Hoje a família toda participa da produção.
-             */
-            trajetoria: string;
-            /**
-             * @description Atividades que você desenvolve, em texto simples, até 2000 caracteres. Se omitido, o valor anterior é apagado.
-             * @example Horta orgânica, visitas guiadas e café da manhã rural.
-             */
-            atividades?: string;
-            /**
-             * @description DDD + número, apenas dígitos. Se omitido, o telefone cadastrado não muda. Com `null`, o telefone é removido (e deixa de ser público).
-             * @example 61999990000
-             */
-            telefone?: Record<string, never> | null;
-            /**
-             * @description Se verdadeiro, o telefone aparece no perfil público (RN07). Se omitido, a escolha anterior não muda; por padrão o telefone é privado.
-             * @example true
-             */
-            telefonePublico?: boolean;
-        };
         PublicTrajectoryResponse: {
             /**
              * @description Identificador do produtor
@@ -831,6 +1425,125 @@ export interface components {
              * @example /producers/64b0c0ffee0000000000abcd/photo?v=Q2FmdXJpbmdhRm90
              */
             fotoUrl?: string;
+            /**
+             * @description Id do vídeo do YouTube da trajetória. O app monta o embed em https://www.youtube-nocookie.com/embed/{videoId}. Ausente se não houver vídeo.
+             * @example dQw4w9WgXcQ
+             */
+            videoId?: string;
+        };
+        OwnPixResponse: {
+            /**
+             * @example telefone
+             * @enum {string}
+             */
+            tipo: "cpf" | "cnpj" | "telefone" | "email" | "aleatoria";
+            /**
+             * @description Chave normalizada, como entra no código Pix
+             * @example +5561999998888
+             */
+            chave: string;
+            /** @example Maria da Silva */
+            nomeRecebedor: string;
+            /**
+             * @description Se verdadeiro, a consumidora com pré-reserva aceita vê a chave para pagar
+             * @example true
+             */
+            publico: boolean;
+            /**
+             * @description Última alteração dos dados Pix
+             * @example 2026-11-25T12:00:00.000Z
+             */
+            atualizadoEm?: string;
+        };
+        OwnTrajectoryResponse: {
+            /**
+             * @description Ausente enquanto o produtor não registrou a trajetória
+             * @example Começamos a plantar café em 1990.
+             */
+            trajetoria?: string;
+            /**
+             * @description Ausente enquanto não houver atividades registradas
+             * @example Horta orgânica e visitas guiadas.
+             */
+            atividades?: string;
+            /**
+             * @description Telefone de contato cadastrado (privado, só o titular vê aqui)
+             * @example 61999990000
+             */
+            telefone?: string;
+            /**
+             * @description Se verdadeiro, o telefone aparece no perfil público
+             * @example false
+             */
+            telefonePublico: boolean;
+            /**
+             * @description Data da última gravação da trajetória
+             * @example 2026-11-06T12:00:00.000Z
+             */
+            atualizadoEm?: string;
+            /**
+             * @description Foto de perfil (RF12): caminho relativo à URL base da API, versionado (pode ficar em cache indefinidamente). Ausente se não houver foto.
+             * @example /producers/64b0c0ffee0000000000abcd/photo?v=Q2FmdXJpbmdhRm90
+             */
+            fotoUrl?: string;
+            /** @description Ausente enquanto a produtora não cadastrar a chave Pix */
+            pix?: components["schemas"]["OwnPixResponse"];
+            /**
+             * @description Id do vídeo do YouTube da trajetória. O app monta o embed em https://www.youtube-nocookie.com/embed/{videoId}. Ausente se não houver vídeo.
+             * @example dQw4w9WgXcQ
+             */
+            videoId?: string;
+        };
+        SavePixDto: {
+            /**
+             * @example telefone
+             * @enum {string}
+             */
+            tipo: "cpf" | "cnpj" | "telefone" | "email" | "aleatoria";
+            /**
+             * @description A chave como a produtora digitou; a API guarda normalizada (só dígitos, +55 no telefone, e-mail em minúsculas).
+             * @example (61) 99999-8888
+             */
+            chave: string;
+            /**
+             * @description Nome de quem recebe, como aparece no banco. A consumidora confere antes de pagar.
+             * @example Maria da Silva
+             */
+            nomeRecebedor: string;
+            /**
+             * @description Se verdadeiro, a consumidora com pré-reserva aceita vê a chave para pagar. Por padrão, privado.
+             * @example true
+             */
+            publico?: boolean;
+        };
+        SaveTrajectoryDto: {
+            /**
+             * @description Sua história, em texto simples (sem HTML), até 2000 caracteres
+             * @example Começamos a plantar café em 1990, no Núcleo Rural de Planaltina. Hoje a família toda participa da produção.
+             */
+            trajetoria: string;
+            /**
+             * @description Atividades que você desenvolve, em texto simples, até 2000 caracteres. Se omitido, o valor anterior é apagado.
+             * @example Horta orgânica, visitas guiadas e café da manhã rural.
+             */
+            atividades?: string;
+            /**
+             * @description DDD + número, apenas dígitos. Se omitido, o telefone cadastrado não muda. Com `null`, o telefone é removido (e deixa de ser público).
+             * @example 61999990000
+             */
+            telefone?: Record<string, never> | null;
+            /**
+             * @description Se verdadeiro, o telefone aparece no perfil público (RN07). Se omitido, a escolha anterior não muda; por padrão o telefone é privado.
+             * @example true
+             */
+            telefonePublico?: boolean;
+            /** @description Chave Pix para receber o sinal das pré-reservas. Se omitido, o Pix salvo não muda. Com `null`, a chave é removida e o Pix fica privado. Nunca aparece no perfil público. */
+            pix?: components["schemas"]["SavePixDto"] | null;
+            /**
+             * @description Link de um vídeo do YouTube para o perfil público. Se omitido (ou em branco), o vídeo salvo não muda. Com `null`, o vídeo é removido. A API guarda só o id e devolve `videoId`.
+             * @example https://youtu.be/dQw4w9WgXcQ
+             */
+            videoUrl?: string | null;
         };
         PhotoResponse: {
             /**
@@ -838,6 +1551,628 @@ export interface components {
              * @example /producers/64b0c0ffee0000000000abcd/photo?v=Q2FmdXJpbmdhRm90
              */
             fotoUrl: string;
+        };
+        ProductProducerResponse: {
+            /** @example 64b0c0ffee0000000000abcd */
+            id: string;
+            /** @example Horta da Joana */
+            nomeIniciativa: string;
+            /**
+             * @description Primeiro nome de quem responde pela oferta.
+             * @example Joana
+             */
+            primeiroNome?: string;
+            /**
+             * @description Localidade ou propriedade informada pelo produtor para divulgação (HU20, RN11); ausente quando não informada
+             * @example Fazenda Cafuringa
+             */
+            localidade?: string;
+        };
+        ProductResponse: {
+            /** @example 64b0c0ffee0000000000beef */
+            id: string;
+            /** @example Cesta de hortaliças da estação */
+            nome: string;
+            /**
+             * @example Produtos
+             * @enum {string}
+             */
+            categoria: "Produtos" | "Experiência";
+            /** @example Cesta com hortaliças frescas cultivadas sem agrotóxicos. */
+            descricao: string;
+            /**
+             * @description Reais, até 2 casas decimais
+             * @example 40
+             */
+            precoPorUnidade: number;
+            /** @example 500 */
+            gramasPorUnidade: number;
+            /**
+             * @description Caminhos das fotos, na ordem enviada, relativos à URL base da API. Mudam a cada foto nova, então podem ficar em cache indefinidamente.
+             * @example [
+             *       "/products/64b0c0ffee0000000000beef/photos/64b0c0ffee0000000000f001?v=Q2FmdXJpbmdhRm90"
+             *     ]
+             */
+            fotos: string[];
+            /**
+             * @description Id do vídeo do YouTube divulgado pelo produtor, ou `null` sem vídeo. O app monta o embed em https://www.youtube-nocookie.com/embed/{videoId}.
+             * @example dQw4w9WgXcQ
+             */
+            videoId: string | null;
+            produtor: components["schemas"]["ProductProducerResponse"];
+            /**
+             * @description Data do cadastro
+             * @example 2026-11-13T12:00:00.000Z
+             */
+            criadoEm: string;
+            /**
+             * @description Se a oferta está disponível (RN10). As rotas públicas só devolvem disponíveis; o campo existe para a gestão de disponibilidade (RF18).
+             * @example true
+             */
+            disponivel: boolean;
+        };
+        ProductListResponse: {
+            /** @description Produtos da página, do mais novo ao mais antigo; vazio quando não há registros. Cada item tem o mesmo formato de `GET /products/{id}`. */
+            itens: components["schemas"]["ProductResponse"][];
+            /**
+             * @description Total de produtos que atendem aos filtros
+             * @example 42
+             */
+            total: number;
+            /**
+             * @description Página devolvida
+             * @example 1
+             */
+            pagina: number;
+            /**
+             * @description Tamanho da página
+             * @example 20
+             */
+            limite: number;
+        };
+        ExperienceScheduleDto: {
+            /**
+             * @description Dias de funcionamento: 0 (domingo) a 6 (sábado)
+             * @example [
+             *       1,
+             *       2
+             *     ]
+             */
+            dias: number[];
+            /**
+             * @description Início do atendimento (HH:MM)
+             * @example 08:00
+             */
+            inicio: string;
+            /**
+             * @description Fim do atendimento (HH:MM)
+             * @example 12:00
+             */
+            fim: string;
+        };
+        UpdateExperienceScheduleDto: {
+            agenda: components["schemas"]["ExperienceScheduleDto"];
+        };
+        ExperienceScheduleResponse: {
+            /**
+             * @description Dias de 0 (domingo) a 6 (sábado)
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            dias: number[];
+            /** @example 08:00 */
+            inicio: string;
+            /** @example 12:00 */
+            fim: string;
+        };
+        ExperienceSessionResponse: {
+            /** @example 08:00 */
+            inicio: string;
+            /** @example 09:00 */
+            fim: string;
+        };
+        ExperienceResponse: {
+            /** @example 64b0c0ffee0000000000e001 */
+            id: string;
+            /** @example Trilha guiada da nascente */
+            nome: string;
+            /**
+             * @example Experiência
+             * @enum {string}
+             */
+            categoria: "Experiência";
+            /** @example Caminhada de 3 km até a nascente, com parada para café da roça. */
+            descricao: string;
+            /**
+             * @description Reais, até 2 casas decimais
+             * @example 45
+             */
+            valorPorPessoa: number;
+            /** @example Sítio Boa Vista, Núcleo Rural Cafuringa */
+            local: string;
+            /** @example 2 horas */
+            duracao: string;
+            /** @description Dias e período no horário de Brasília */
+            agenda?: components["schemas"]["ExperienceScheduleResponse"];
+            /** @description Sessões completas do período configurado */
+            sessoes?: components["schemas"]["ExperienceSessionResponse"][];
+            /**
+             * @description Caminhos das fotos, na ordem enviada, relativos à URL base da API. Mudam a cada foto nova, então podem ficar em cache indefinidamente.
+             * @example [
+             *       "/experiences/64b0c0ffee0000000000e001/photos/64b0c0ffee0000000000f001?v=Q2FmdXJpbmdhRm90"
+             *     ]
+             */
+            fotos: string[];
+            /** @description Responsável pela oferta (CA03, CA08, RN09): só dados de divulgação, nunca e-mail, telefone ou documentos */
+            produtor: components["schemas"]["ProductProducerResponse"];
+            /**
+             * @description Id do vídeo do YouTube divulgado pelo produtor, ou `null` sem vídeo. O app monta o embed em https://www.youtube-nocookie.com/embed/{videoId}.
+             * @example dQw4w9WgXcQ
+             */
+            videoId: string | null;
+            /**
+             * @description Data do cadastro
+             * @example 2026-11-16T12:00:00.000Z
+             */
+            criadoEm: string;
+            /**
+             * @description Se a oferta está disponível (RN10). As rotas públicas só devolvem disponíveis.
+             * @example true
+             */
+            disponivel: boolean;
+            /**
+             * @description Pagamento por Pix: se o aceite pede sinal de 50% para garantir a vaga
+             * @example true
+             */
+            exigeSinal: boolean;
+            /**
+             * @description Formas que a produtora aceita no dia; vazio é combinar com ela
+             * @example [
+             *       "dinheiro",
+             *       "pix"
+             *     ]
+             */
+            formasPagamentoNoDia: ("pix" | "dinheiro" | "cartao_credito" | "cartao_debito")[];
+        };
+        ExperienceListResponse: {
+            /** @description Experiências da página, da mais nova à mais antiga; vazio quando não há registros. */
+            itens: components["schemas"]["ExperienceResponse"][];
+            /**
+             * @description Total que atende aos filtros
+             * @example 12
+             */
+            total: number;
+            /**
+             * @description Página devolvida
+             * @example 1
+             */
+            pagina: number;
+            /**
+             * @description Tamanho da página
+             * @example 20
+             */
+            limite: number;
+        };
+        ReceivedBookingResponse: {
+            /** @example 64b0c0ffee0000000000b001 */
+            id: string;
+            /**
+             * @description Experiência solicitada
+             * @example 64b0c0ffee0000000000e001
+             */
+            experienciaId: string;
+            /**
+             * Format: date
+             * @example 2026-12-10
+             */
+            data: string;
+            /** @example 09:00 */
+            horario: string;
+            /** @example 4 */
+            participantes: number;
+            /**
+             * @example pix
+             * @enum {string}
+             */
+            formaPagamento: "pix" | "dinheiro" | "cartao_credito" | "cartao_debito";
+            /**
+             * @description Ausente quando o solicitante não deixou recado
+             * @example Vamos com duas crianças.
+             */
+            mensagem?: string;
+            /**
+             * @description Situação da solicitação. Nasce pendente, aguardando a resposta do produtor (RN19, CA06).
+             * @example pendente
+             * @enum {string}
+             */
+            status: "pendente" | "aceita" | "recusada" | "cancelada";
+            /**
+             * @description Data do envio
+             * @example 2026-11-21T12:00:00.000Z
+             */
+            criadoEm: string;
+            /**
+             * @description Código curto para identificar a solicitação
+             * @example CAF-4A12BC
+             */
+            codigo: string;
+            /** @example Visita e Degustação de Queijos */
+            experienciaNome: string;
+            /** @example Ana Oliveira */
+            consumidorNome: string;
+            /**
+             * @description Valor total em reais, calculado a partir da oferta e pessoas
+             * @example 182
+             */
+            valorTotal: number;
+            /**
+             * @description Mensagem enviada pelo produtor ao responder
+             * @example Podemos receber vocês às 9h.
+             */
+            mensagemResposta?: string;
+        };
+        RespondBookingDto: {
+            /**
+             * @description Decisão do produtor sobre a pré-reserva
+             * @enum {string}
+             */
+            status: "aceita" | "recusada";
+            /**
+             * @description Mensagem do produtor ao responder a solicitação
+             * @example Podemos receber vocês às 9h.
+             */
+            mensagemResposta?: string;
+        };
+        CreateBookingDto: {
+            /**
+             * @description Identificador da experiência desejada (RN19)
+             * @example 64b0c0ffee0000000000e001
+             */
+            experienciaId: string;
+            /**
+             * Format: date
+             * @description Dia desejado (AAAA-MM-DD), no horário de Brasília. Não pode estar no passado.
+             * @example 2026-12-10
+             */
+            data: string;
+            /**
+             * @description Início de uma sessão da experiência, em HH:MM no horário de Brasília.
+             * @example 09:00
+             */
+            horario: string;
+            /**
+             * @description Quantidade de pessoas, número inteiro
+             * @example 4
+             */
+            participantes: number;
+            /**
+             * @description Forma de pagamento a combinar com o produtor; a plataforma não cobra (OE3)
+             * @example pix
+             * @enum {string}
+             */
+            formaPagamento: "pix" | "dinheiro" | "cartao_credito" | "cartao_debito";
+            /**
+             * @description Recado ao produtor. Texto simples, até 500 caracteres
+             * @example Vamos com duas crianças.
+             */
+            mensagem?: string;
+        };
+        BookingResponse: {
+            /** @example 64b0c0ffee0000000000b001 */
+            id: string;
+            /**
+             * @description Experiência solicitada
+             * @example 64b0c0ffee0000000000e001
+             */
+            experienciaId: string;
+            /**
+             * Format: date
+             * @example 2026-12-10
+             */
+            data: string;
+            /** @example 09:00 */
+            horario: string;
+            /** @example 4 */
+            participantes: number;
+            /**
+             * @example pix
+             * @enum {string}
+             */
+            formaPagamento: "pix" | "dinheiro" | "cartao_credito" | "cartao_debito";
+            /**
+             * @description Ausente quando o solicitante não deixou recado
+             * @example Vamos com duas crianças.
+             */
+            mensagem?: string;
+            /**
+             * @description Situação da solicitação. Nasce pendente, aguardando a resposta do produtor (RN19, CA06).
+             * @example pendente
+             * @enum {string}
+             */
+            status: "pendente" | "aceita" | "recusada" | "cancelada";
+            /**
+             * @description Data do envio
+             * @example 2026-11-21T12:00:00.000Z
+             */
+            criadoEm: string;
+        };
+        BookingExperienceResponse: {
+            /** @example Trilha guiada da nascente */
+            nome: string;
+            /** @example Sítio Boa Vista, Núcleo Rural Cafuringa */
+            local: string;
+            /**
+             * @description Reais por pessoa, até 2 casas
+             * @example 45
+             */
+            valorPorPessoa: number;
+            /**
+             * @description Se a experiência ainda está na oferta pública (RN10). A solicitação continua consultável mesmo depois que ela sai.
+             * @example true
+             */
+            disponivel: boolean;
+            /**
+             * @description Caminho da primeira foto, relativo à URL base da API. Ausente quando a experiência não está mais disponível, porque a foto pública deixa de existir.
+             * @example /experiences/64b0c0ffee0000000000e001/photos/64b0c0ffee0000000000f001?v=Q2FmdXJpbmdhRm90
+             */
+            foto?: string;
+        };
+        BookingCounterpartResponse: {
+            /** @example 64b0c0ffee0000000000a001 */
+            id: string;
+            /**
+             * @description Para o consumidor: nome da iniciativa do produtor (ou o nome dele, se não houver). Para o produtor: nome do consumidor. Nunca e-mail, telefone ou documentos (RNF11).
+             * @example Sítio Raízes
+             */
+            nome: string;
+        };
+        BookingPaymentResponse: {
+            /**
+             * @description Total em reais, com o preço congelado no aceite
+             * @example 182
+             */
+            total: number;
+            /**
+             * @description Sinal em reais (50%), pago antes para garantir a vaga
+             * @example 91
+             */
+            sinal: number;
+            /**
+             * @description Restante em reais, pago no dia com a produtora
+             * @example 91
+             */
+            restante: number;
+            /**
+             * @description Situação do sinal valendo agora: o prazo vencido já aparece como expirado
+             * @example aguardando-sinal
+             * @enum {string}
+             */
+            situacao: "aguardando-sinal" | "comprovante-enviado" | "sinal-confirmado" | "expirado" | "dispensado" | "pagamento-recebido";
+            /**
+             * @description Prazo para pagar o sinal; ausente quando o sinal é dispensado
+             * @example 2026-11-22T13:30:00.000Z
+             */
+            prazoSinal?: string;
+            /**
+             * @description Depois de um cancelamento com sinal pago: a produtora ainda deve devolver (`pendente`), já devolveu (`feita`) ou o sinal ficou com ela (`retido`)
+             * @example pendente
+             * @enum {string}
+             */
+            devolucao?: "pendente" | "feita" | "retido";
+        };
+        BookingPixResponse: {
+            /**
+             * @description Chave normalizada
+             * @example +5561999998888
+             */
+            chave: string;
+            /** @example Maria da Silva */
+            nomeRecebedor: string;
+            /** @example BRASILIA */
+            cidade: string;
+            /**
+             * @description Identificador da cobrança: o id da pré-reserva
+             * @example 65f0c0ffee0000000000abcd
+             */
+            txid: string;
+        };
+        BookingDetailResponse: {
+            /** @example 64b0c0ffee0000000000b001 */
+            id: string;
+            /**
+             * @description Experiência solicitada
+             * @example 64b0c0ffee0000000000e001
+             */
+            experienciaId: string;
+            /**
+             * Format: date
+             * @example 2026-12-10
+             */
+            data: string;
+            /** @example 09:00 */
+            horario: string;
+            /** @example 4 */
+            participantes: number;
+            /**
+             * @example pix
+             * @enum {string}
+             */
+            formaPagamento: "pix" | "dinheiro" | "cartao_credito" | "cartao_debito";
+            /**
+             * @description Ausente quando o solicitante não deixou recado
+             * @example Vamos com duas crianças.
+             */
+            mensagem?: string;
+            /**
+             * @description Situação da solicitação. Nasce pendente, aguardando a resposta do produtor (RN19, CA06).
+             * @example pendente
+             * @enum {string}
+             */
+            status: "pendente" | "aceita" | "recusada" | "cancelada";
+            /**
+             * @description Data do envio
+             * @example 2026-11-21T12:00:00.000Z
+             */
+            criadoEm: string;
+            /** @description Resposta do produtor à solicitação */
+            mensagemResposta?: string;
+            experiencia: components["schemas"]["BookingExperienceResponse"];
+            contraparte: components["schemas"]["BookingCounterpartResponse"];
+            /**
+             * @description Última alteração (mudança de situação, por exemplo)
+             * @example 2026-11-21T12:30:00.000Z
+             */
+            atualizadoEm: string;
+            /** @description Só existe depois do aceite */
+            pagamento?: components["schemas"]["BookingPaymentResponse"];
+            /** @description Só no detalhe da consumidora, enquanto o sinal está por pagar e se a produtora autorizou */
+            pix?: components["schemas"]["BookingPixResponse"];
+        };
+        BookingListResponse: {
+            /** @description Solicitações da página; vazio quando não há nenhuma (CA06), nunca erro. */
+            itens: components["schemas"]["BookingDetailResponse"][];
+            /**
+             * @description Total que atende aos filtros
+             * @example 12
+             */
+            total: number;
+            /**
+             * @description Página devolvida
+             * @example 1
+             */
+            pagina: number;
+            /**
+             * @description Tamanho da página
+             * @example 20
+             */
+            limite: number;
+        };
+        BookingNotificationResponse: {
+            /** @description Identificador da alteração. Inclui a situação do sinal e da devolução: cada mudança do pagamento por Pix gera um id novo (notificação não lida). */
+            id: string;
+            /** @description Id da pré-reserva para abrir a consulta */
+            reservaId: string;
+            /** @description Código exibido na consulta */
+            codigo: string;
+            /** @description Nome da experiência solicitada */
+            experienciaNome: string;
+            /** @description Data da pré-reserva (AAAA-MM-DD) */
+            data: string;
+            /** @description Horário da pré-reserva (HH:MM) */
+            horario: string;
+            /** @description Quantidade de participantes */
+            participantes: number;
+            /**
+             * @description Situação registrada
+             * @enum {string}
+             */
+            status: "aceita" | "recusada" | "cancelada";
+            /**
+             * @description Situação do sinal valendo agora (o prazo vencido aparece como expirado); ausente sem pagamento
+             * @enum {string}
+             */
+            pagamento?: "aguardando-sinal" | "comprovante-enviado" | "sinal-confirmado" | "expirado" | "dispensado" | "pagamento-recebido";
+            /**
+             * @description Depois de um cancelamento com sinal pago
+             * @enum {string}
+             */
+            devolucao?: "pendente" | "feita" | "retido";
+        };
+        CancelDepositResponse: {
+            /**
+             * @description `devolver`: a produtora devolve o sinal por Pix; `retido`: o sinal fica com ela (menos de 72 horas)
+             * @example devolver
+             * @enum {string}
+             */
+            resultado: "devolver" | "retido";
+            /**
+             * @description Valor do sinal, em reais
+             * @example 91
+             */
+            valor: number;
+        };
+        CancelBookingResponse: {
+            /** @example 64b0c0ffee0000000000b001 */
+            id: string;
+            /**
+             * @description Experiência solicitada
+             * @example 64b0c0ffee0000000000e001
+             */
+            experienciaId: string;
+            /**
+             * Format: date
+             * @example 2026-12-10
+             */
+            data: string;
+            /** @example 09:00 */
+            horario: string;
+            /** @example 4 */
+            participantes: number;
+            /**
+             * @example pix
+             * @enum {string}
+             */
+            formaPagamento: "pix" | "dinheiro" | "cartao_credito" | "cartao_debito";
+            /**
+             * @description Ausente quando o solicitante não deixou recado
+             * @example Vamos com duas crianças.
+             */
+            mensagem?: string;
+            /**
+             * @description Situação da solicitação. Nasce pendente, aguardando a resposta do produtor (RN19, CA06).
+             * @example pendente
+             * @enum {string}
+             */
+            status: "pendente" | "aceita" | "recusada" | "cancelada";
+            /**
+             * @description Data do envio
+             * @example 2026-11-21T12:00:00.000Z
+             */
+            criadoEm: string;
+            /** @description Só quando havia sinal pago */
+            sinal?: components["schemas"]["CancelDepositResponse"];
+        };
+        SearchProducersResult: {
+            /** @description Produtores com perfil publicado que combinam com o termo (iniciativa, trajetória ou atividades), até o limite pedido */
+            itens: components["schemas"]["PublicTrajectoryResponse"][];
+            /**
+             * @description Total de produtores que combinam, mesmo além do limite
+             * @example 3
+             */
+            total: number;
+        };
+        SearchProductsResult: {
+            /** @description Produtos disponíveis que combinam com o termo (nome ou iniciativa), do mais novo ao mais antigo */
+            itens: components["schemas"]["ProductResponse"][];
+            /**
+             * @description Total de produtos que combinam, mesmo além do limite
+             * @example 8
+             */
+            total: number;
+        };
+        SearchExperiencesResult: {
+            /** @description Experiências disponíveis que combinam com o termo (nome ou iniciativa), da mais nova à mais antiga */
+            itens: components["schemas"]["ExperienceResponse"][];
+            /**
+             * @description Total de experiências que combinam, mesmo além do limite
+             * @example 2
+             */
+            total: number;
+        };
+        SearchResponse: {
+            /**
+             * @description Termo pesquisado, sem espaços sobrando
+             * @example cafe
+             */
+            termo: string;
+            produtores: components["schemas"]["SearchProducersResult"];
+            produtos: components["schemas"]["SearchProductsResult"];
+            experiencias: components["schemas"]["SearchExperiencesResult"];
         };
     };
     responses: never;
@@ -1292,6 +2627,61 @@ export interface operations {
             };
         };
     };
+    usersAcceptTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptTermsDto"];
+            };
+        };
+        responses: {
+            /** @description Aceite registrado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: CONSUMIDOR, PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     usersCreateConsumer: {
         parameters: {
             query?: never;
@@ -1337,6 +2727,184 @@ export interface operations {
                 headers: {
                     /** @description Segundos até a próxima tentativa ser aceita */
                     "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    usersUpdateConsumerName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateConsumerNameDto"];
+            };
+        };
+        responses: {
+            /** @description Nome atualizado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: CONSUMIDOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    usersCheckProducerIdentity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckProducerIdentityDto"];
+            };
+        };
+        responses: {
+            /** @description Dados disponíveis para cadastro */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    /** @description Segundos até a próxima tentativa ser aceita */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    usersGetProducerAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProducerAccountDto"];
+                };
+            };
+            /** @description Exclusivo para: PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    usersUpdateProducerAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProducerAccountDto"];
+            };
+        };
+        responses: {
+            /** @description Dados da conta salvos */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: PRODUTOR */
+            403: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -1554,6 +3122,78 @@ export interface operations {
             };
             /** @description Usuário não encontrado */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    usersRemove: {
+        parameters: {
+            query: {
+                /** @description Por que a conta está sendo excluída (RN04). INATIVIDADE permite um novo cadastro com os mesmos dados; DESCUMPRIMENTO_REGRAS (banimento) bloqueia novos cadastros com o mesmo CPF, CNPJ ou e-mail. Fica no log de auditoria, sem dados pessoais. */
+                motivo: "INATIVIDADE" | "DESCUMPRIMENTO_REGRAS";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conta excluída */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Motivo ausente ou inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description Perfil diferente de administrador
+             *
+             *     Exclusivo para: ADMINISTRADOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conta inexistente ou já excluída */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A própria conta ou a conta administrativa inicial, que não podem ser excluídas */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1782,6 +3422,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    producerprofileListPublic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Perfis públicos disponíveis */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTrajectoryResponse"][];
                 };
             };
         };
@@ -2106,6 +3766,1465 @@ export interface operations {
                 };
                 content: {
                     "image/webp": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    productsList: {
+        parameters: {
+            query?: {
+                /** @description Só os produtos deste produtor (catálogo do perfil) */
+                produtor?: string;
+                categoria?: "Produtos" | "Experiência";
+                /** @description Trecho do nome do produto ou do nome da iniciativa do produtor, sem diferenciar acentos e maiúsculas (HU19, RN15) */
+                busca?: string;
+                /** @description Página desejada, a partir de 1 */
+                pagina?: number;
+                /** @description Quantidade de produtos por página */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página do catálogo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductListResponse"];
+                };
+            };
+            /** @description Filtro ou paginação inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    productsCreate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opcional. Identificador gerado pelo app para este cadastro (8 a 64 letras, números, "-" ou "_"). Reenviar com a mesma chave após uma falha de conexão devolve o produto já criado, sem duplicar (CA07). */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    nome: string;
+                    /** @enum {string} */
+                    categoria: "Produtos" | "Experiência";
+                    descricao: string;
+                    /** @description Reais, com ponto e até 2 casas decimais */
+                    precoPorUnidade: number;
+                    gramasPorUnidade: number;
+                    /**
+                     * @description Opcional. Link de um vídeo do YouTube (watch, youtu.be, shorts ou embed). A API guarda só o id e devolve `videoId`. Em branco equivale a sem vídeo.
+                     * @example https://www.youtube.com/watch?v=dQw4w9WgXcQ
+                     */
+                    videoUrl?: string;
+                    /** @description De 1 a 10 imagens PNG, JPEG ou WebP de até 5 MB cada, na ordem da galeria (a primeira é a capa) */
+                    fotos: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Produto cadastrado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponse"];
+                };
+            };
+            /** @description Campos ausentes ou inválidos, sem foto, fotos demais ou ilegíveis (mensagens em `message`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description Perfil diferente de produtor (consumidor ou administrador)
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conta de produtor inexistente ou desativada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alguma foto acima de 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alguma foto não é PNG, JPEG ou WebP */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    productsGetOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Produto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponse"];
+                };
+            };
+            /** @description Produto inexistente, indisponível, de produtor desativado ou identificador inválido */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    productsGetPhoto: {
+        parameters: {
+            query?: {
+                /** @description Versão da foto, como vem em `fotos`. Com a versão atual a resposta fica em cache para sempre; sem ela, o navegador revalida. */
+                v?: unknown;
+            };
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Imagem WebP sem metadados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            /** @description O navegador já tem esta versão */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Produto ou foto inexistente, ou produto não visível */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    experiencesUpdateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExperienceScheduleDto"];
+            };
+        };
+        responses: {
+            /** @description Agenda atualizada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    experiencesList: {
+        parameters: {
+            query?: {
+                /** @description Só as experiências deste produtor (catálogo do perfil) */
+                produtor?: string;
+                /** @description Trecho do nome da experiência ou do nome da iniciativa do produtor, sem diferenciar acentos e maiúsculas (HU36, RN15) */
+                busca?: string;
+                /** @description Página desejada, a partir de 1 */
+                pagina?: number;
+                /** @description Quantidade de experiências por página */
+                limite?: number;
+            };
+            header?: {
+                /** @description ETag de uma consulta anterior. Se o catálogo não mudou, a resposta é 304 sem corpo (CA06, RNF06). */
+                "If-None-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página do catálogo */
+            200: {
+                headers: {
+                    /** @description Versão desta página do catálogo */
+                    ETag?: string;
+                    /** @description Sempre `no-cache`: revalidar a cada acesso (CA06) */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceListResponse"];
+                };
+            };
+            /** @description O catálogo não mudou desde o `ETag` enviado (CA06) */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Filtro ou paginação inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    experiencesCreate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opcional. Identificador gerado pelo app para este cadastro (8 a 64 letras, números, "-" ou "_"). Reenviar com a mesma chave após uma falha de conexão devolve a experiência já criada, sem duplicar (CA07). */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    nome: string;
+                    /** @enum {string} */
+                    categoria: "Experiência";
+                    descricao: string;
+                    /** @description Reais, com ponto e até 2 casas decimais */
+                    valorPorPessoa: number;
+                    local: string;
+                    /**
+                     * @description Número inteiro seguido de minutos ou horas
+                     * @example 2 horas
+                     */
+                    duracao: string;
+                    /** @description Agenda JSON com dias, inicio e fim */
+                    agenda?: string;
+                    /**
+                     * @description Opcional. Se o aceite pede sinal de 50% por Pix. Padrão: sim.
+                     * @example true
+                     */
+                    exigeSinal?: boolean;
+                    /**
+                     * @description Opcional. Formas aceitas no dia, separadas por vírgula (pix, dinheiro, cartao_credito, cartao_debito).
+                     * @example dinheiro,pix
+                     */
+                    formasPagamentoNoDia?: string;
+                    /**
+                     * @description Opcional. Link de um vídeo do YouTube (watch, youtu.be, shorts ou embed). A API guarda só o id e devolve `videoId`. Em branco equivale a sem vídeo.
+                     * @example https://www.youtube.com/watch?v=dQw4w9WgXcQ
+                     */
+                    videoUrl?: string;
+                    /** @description De 1 a 10 imagens PNG, JPEG ou WebP de até 5 MB cada, na ordem da galeria (a primeira é a capa) */
+                    fotos: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Experiência cadastrada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceResponse"];
+                };
+            };
+            /** @description Campos ausentes ou inválidos, sem foto, fotos demais ou ilegíveis (mensagens em `message`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description Perfil diferente de produtor (consumidor ou administrador) (CA06)
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conta de produtor inexistente ou desativada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alguma foto acima de 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alguma foto não é PNG, JPEG ou WebP */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    experiencesGetOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Experiência */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceResponse"];
+                };
+            };
+            /** @description Experiência inexistente, indisponível, de produtor desativado ou identificador inválido */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    experiencesGetPhoto: {
+        parameters: {
+            query?: {
+                /** @description Versão da foto, como vem em `fotos`. Com a versão atual a resposta fica em cache para sempre; sem ela, o navegador revalida. */
+                v?: unknown;
+            };
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Imagem WebP sem metadados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            /** @description O navegador já tem esta versão */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Experiência ou foto inexistente, ou experiência não visível */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsGetReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedBookingResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A solicitação pertence a outro produtor
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsRespond: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespondBookingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedBookingResponse"];
+                };
+            };
+            /** @description A resposta enviada é inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A solicitação pertence a outro produtor
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A solicitação não está mais pendente */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookingDto"];
+            };
+        };
+        responses: {
+            /** @description Solicitação registrada, aguardando o produtor (CA06) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"];
+                };
+            };
+            /** @description Campos ausentes ou inválidos, ou data e horário no passado (mensagens em `message`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description Perfil diferente de consumidor (produtor ou administrador)
+             *
+             *     Exclusivo para: CONSUMIDOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Experiência inexistente, indisponível ou de produtor desativado (CA07) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsListMine: {
+        parameters: {
+            query?: {
+                /** @description Só as solicitações nesta situação (RN21) */
+                status?: "pendente" | "aceita" | "recusada" | "cancelada";
+                /** @description Página desejada, a partir de 1 */
+                pagina?: number;
+                /** @description Quantidade de solicitações por página */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de solicitações (pode vir vazia, CA06) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingListResponse"];
+                };
+            };
+            /** @description `status` fora do ciclo de vida, `pagina`/`limite` inválidos ou filtro desconhecido (mensagens em `message`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: CONSUMIDOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsListReceived: {
+        parameters: {
+            query?: {
+                /** @description Só as solicitações nesta situação (RN21) */
+                status?: "pendente" | "aceita" | "recusada" | "cancelada";
+                /** @description Página desejada, a partir de 1 */
+                pagina?: number;
+                /** @description Quantidade de solicitações por página */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de solicitações recebidas (pode vir vazia, CA06) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingListResponse"];
+                };
+            };
+            /** @description `status` fora do ciclo de vida, `pagina`/`limite` inválidos ou filtro desconhecido (mensagens em `message`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsListNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingNotificationResponse"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: CONSUMIDOR, PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsFindOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id da pré-reserva */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingDetailResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exclusivo para: CONSUMIDOR, PRODUTOR */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solicitação inexistente, de outra conta ou de experiência de outro produtor, ou id inválido (CA05) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id da pré-reserva a cancelar */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Solicitação cancelada, já com a situação atualizada (CA06). Com sinal pago, `sinal` diz se a produtora devolve ou retém o valor. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "64b0c0ffee0000000000b001",
+                     *       "experienciaId": "64b0c0ffee0000000000e001",
+                     *       "data": "2026-12-10",
+                     *       "horario": "09:00",
+                     *       "participantes": 4,
+                     *       "formaPagamento": "pix",
+                     *       "mensagem": "Vamos com duas crianças.",
+                     *       "status": "cancelada",
+                     *       "criadoEm": "2026-11-21T12:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CancelBookingResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 401,
+                     *       "message": "Autenticação necessária",
+                     *       "error": "Unauthorized"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description Perfil diferente de consumidor (produtor ou administrador)
+             *
+             *     Exclusivo para: CONSUMIDOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Seu perfil não tem permissão para acessar este recurso",
+                     *       "error": "Forbidden"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva inexistente, com id inválido ou pertencente a outro usuário (CA05) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Pré-reserva não encontrada",
+                     *       "error": "Not Found"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A solicitação foi recusada, já foi cancelada ou mudou no meio. Nada é alterado (RN20, RN21). A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "Esta pré-reserva já foi cancelada",
+                     *       "error": "Conflict"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsReportPaymentSent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPaymentResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description Perfil sem permissão
+             *
+             *     Exclusivo para: CONSUMIDOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A situação não permite: prazo vencido, aviso já feito, sinal já confirmado ou dispensado. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsConfirmPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPaymentResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A pré-reserva é de outro produtor, ou perfil sem permissão
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A situação não permite: sinal já confirmado, dispensado ou pré-reserva não aceita. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsReportPaymentNotFound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPaymentResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A pré-reserva é de outro produtor, ou perfil sem permissão
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A consumidora ainda não avisou o pagamento, ou o sinal já foi confirmado. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsCancelByProducer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelBookingResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A pré-reserva é de outro produtor, ou perfil sem permissão
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A solicitação não está aceita (pendente, recusada ou já cancelada), ou mudou no meio. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsReportRefunded: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPaymentResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A pré-reserva é de outro produtor, ou perfil sem permissão
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Não há sinal a devolver, ou a devolução já foi registrada. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsWaiveDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPaymentResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A pré-reserva é de outro produtor, ou perfil sem permissão
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sinal já confirmado, já dispensado, aviso de pagamento a conferir ou pré-reserva não aceita. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bookingsReportPaymentReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPaymentResponse"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description A pré-reserva é de outro produtor, ou perfil sem permissão
+             *
+             *     Exclusivo para: PRODUTOR
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Pré-reserva não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O sinal ainda não foi confirmado nem dispensado, ou o pagamento já foi registrado. A mensagem diz o motivo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    searchFind: {
+        parameters: {
+            query?: {
+                /** @description Termo da busca: de 2 a 100 caracteres, com ao menos uma letra ou número. Procura sem diferenciar acentos e maiúsculas. Obrigatório: sem ele a resposta é 400 com a orientação de correção. */
+                busca?: string;
+                /** @description Quantidade máxima de resultados em cada tipo de oferta */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultados agrupados por tipo de oferta (podem estar vazios) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Termo de busca inválido ou limite fora do intervalo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

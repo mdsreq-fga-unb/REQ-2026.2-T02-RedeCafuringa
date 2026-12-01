@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,8 +11,14 @@ import { PasswordHasher } from '../../common/crypto/password-hasher.js';
 import { PiiCipher } from '../../common/crypto/pii-cipher.js';
 import { maskCnpj, maskCpf } from '../../common/validators/documento.js';
 import type { SessionState } from '../auth/domain/session.js';
+import {
+  BannedIdentitiesService,
+  type Identity,
+} from './banned-identities.service.js';
 import { isAdult } from './domain/age.js';
-import { Role } from './domain/role.js';
+import { ProducerCategory } from './domain/producer-category.js';
+import { hasAcceptedTerms, TERMS_VERSION } from './domain/terms.js';
+import { type LoginProfile, Role } from './domain/role.js';
 import { buildUserFilter } from './domain/user-filter.js';
 import { DEFAULT_PAGE_SIZE, ListUsersQuery } from './dto/list-users.query.js';
 import { UserDetailResponse } from './dto/user-detail.response.js';
@@ -20,7 +27,11 @@ import { UserSummaryResponse } from './dto/user-summary.response.js';
 import { AdminResponse } from './dto/admin.response.js';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
 import { CreateConsumerDto } from './dto/create-consumer.dto.js';
-import { CreateProducerDto } from './dto/create-producer.dto.js';
+import {
+  CheckProducerIdentityDto,
+  CreateProducerDto,
+  ProducerAccountDto,
+} from './dto/create-producer.dto.js';
 import { UserResponse } from './dto/user.response.js';
 import { ProducerResponse } from './dto/producer.response.js';
 import { User, UserDocument } from './schemas/user.schema.js';
@@ -31,6 +42,12 @@ const DETAIL_EXCLUDED_FIELDS = '-senhaHash -cpfHash -cnpjHash';
 const SUMMARY_EXCLUDED_FIELDS = `${DETAIL_EXCLUDED_FIELDS} -cpfCifrado -cnpjCifrado`;
 /** Conta administrativa só tem e-mail e senha (HU03); o nome é fixo. */
 const ADMIN_DISPLAY_NAME = 'Administrador';
+/**
+ * Conta excluída por banimento não volta. A mensagem não confirma o
+ * banimento para quem tenta (não expõe dados de terceiros), só orienta.
+ */
+const BANNED =
+  'Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.';
 
 @Injectable()
 export class UsersService {
@@ -38,7 +55,31 @@ export class UsersService {
     @InjectModel(User.name) private readonly users: Model<User>,
     private readonly cipher: PiiCipher,
     private readonly hasher: PasswordHasher,
+    private readonly bans: BannedIdentitiesService,
   ) {}
+
+  /** Recusa o cadastro de quem foi banido (CPF, CNPJ ou e-mail). */
+  private async assertNotBanned(identity: Identity): Promise<void> {
+    if (await this.bans.isBanned(identity))
+      throw new ForbiddenException(BANNED);
+  }
+
+  /**
+   * E-mail e CPF são únicos dentro do perfil: a mesma pessoa pode ser
+   * consumidora e produtora. O e-mail de um administrador segue exclusivo.
+   */
+  private async assertAvailable(
+    perfil: Role,
+    { cpfHash, email }: { cpfHash: string; email: string },
+  ): Promise<void> {
+    if (await this.users.exists({ cpfHash, perfil }).exec()) {
+      throw new ConflictException('CPF já cadastrado');
+    }
+    const perfis = { $in: [perfil, Role.ADMINISTRADOR] };
+    if (await this.users.exists({ email, perfil: perfis }).exec()) {
+      throw new ConflictException('E-mail já cadastrado');
+    }
+  }
 
   /** HU01: o cadastro público sempre cria um consumidor (RN01). */
   createConsumer(dto: CreateConsumerDto): Promise<UserDocument> {
@@ -48,6 +89,7 @@ export class UsersService {
   /** HU03: cria uma conta ADMINISTRADOR só com e-mail e senha (RF03). */
   async createAdmin(dto: CreateAdminDto): Promise<UserDocument> {
     const email = dto.email.toLowerCase();
+    await this.assertNotBanned({ email });
     if (await this.users.exists({ email }).exec()) {
       throw new ConflictException('E-mail já cadastrado');
     }
@@ -73,24 +115,68 @@ export class UsersService {
     }
   }
 
-  /** HU02: cria uma conta pública com perfil PRODUTOR. */
-  async createProducer(dto: CreateProducerDto): Promise<UserDocument> {
+  async checkProducerIdentity(dto: CheckProducerIdentityDto) {
     const email = dto.email.toLowerCase();
     const cpfHash = this.cipher.blindIndex(dto.cpf);
-
-    if (await this.users.exists({ cpfHash }).exec()) {
-      throw new ConflictException('CPF já cadastrado');
-    }
-    if (await this.users.exists({ email }).exec()) {
-      throw new ConflictException('E-mail já cadastrado');
-    }
-
     const cnpjHash = dto.cnpj ? this.cipher.blindIndex(dto.cnpj) : undefined;
+    await this.assertNotBanned({ cpfHash, cnpjHash, email });
+    await this.assertAvailable(Role.PRODUTOR, { cpfHash, email });
+
     if (cnpjHash && (await this.users.exists({ cnpjHash }).exec())) {
       throw new ConflictException('CNPJ já cadastrado');
     }
 
+    return { email, cpfHash, cnpjHash };
+  }
+
+  async updateConsumerName(id: string, nome: string): Promise<void> {
+    const result = await this.users
+      .updateOne(
+        { _id: id, perfil: Role.CONSUMIDOR, ativo: true },
+        { $set: { nome } },
+      )
+      .exec();
+    if (!result.matchedCount)
+      throw new NotFoundException('Conta não encontrada');
+  }
+
+  async getProducerAccount(id: string): Promise<ProducerAccountDto> {
+    const user = await this.users
+      .findOne({ _id: id, perfil: Role.PRODUTOR, ativo: true })
+      .select('nomeIniciativa categoriaOfertada formasPagamento -_id')
+      .lean()
+      .exec();
+    if (!user) throw new NotFoundException('Produtor não encontrado');
+    return {
+      nomeIniciativa: user.nomeIniciativa ?? '',
+      categoriaOfertada: user.categoriaOfertada ?? ProducerCategory.PRODUTOS,
+      formasPagamento: user.formasPagamento ?? [],
+    };
+  }
+
+  async updateProducerAccount(
+    id: string,
+    dto: ProducerAccountDto,
+  ): Promise<void> {
+    const result = await this.users
+      .updateOne({ _id: id, perfil: Role.PRODUTOR, ativo: true }, { $set: dto })
+      .exec();
+    if (!result.matchedCount)
+      throw new NotFoundException('Produtor não encontrado');
+  }
+
+  /** HU02: cria uma conta pública com perfil PRODUTOR. */
+  async createProducer(dto: CreateProducerDto): Promise<UserDocument> {
+    if (!isAdult(new Date(dto.dataNascimento))) {
+      throw new BadRequestException(
+        'É necessário ter 18 anos ou mais para se cadastrar',
+      );
+    }
+    const aceite = this.newTermsAcceptance(dto.versaoTermos);
+    const { email, cpfHash, cnpjHash } = await this.checkProducerIdentity(dto);
+
     const producerData = {
+      aceitesTermos: [aceite],
       nome: dto.nomeResponsavel,
       nomeIniciativa: dto.nomeIniciativa,
       nomeResponsavel: dto.nomeResponsavel,
@@ -133,14 +219,11 @@ export class UsersService {
       );
     }
 
+    const aceite = this.newTermsAcceptance(dto.versaoTermos);
     const cpfHash = this.cipher.blindIndex(dto.cpf);
-    if (await this.users.exists({ cpfHash }).exec()) {
-      throw new ConflictException('CPF já cadastrado');
-    }
     const email = dto.email.toLowerCase();
-    if (await this.users.exists({ email }).exec()) {
-      throw new ConflictException('E-mail já cadastrado');
-    }
+    await this.assertNotBanned({ cpfHash, email });
+    await this.assertAvailable(perfil, { cpfHash, email });
 
     try {
       return await this.users.create({
@@ -148,6 +231,7 @@ export class UsersService {
         email,
         telefone: dto.telefone,
         dataNascimento: new Date(dto.dataNascimento),
+        aceitesTermos: [aceite],
         perfil,
         cpfHash,
         cpfCifrado: this.cipher.encrypt(dto.cpf),
@@ -162,9 +246,29 @@ export class UsersService {
     }
   }
 
-  /** RN05: o login identifica a conta pelo e-mail. */
-  findByEmail(email: string): Promise<UserDocument | null> {
-    return this.users.findOne({ email: email.toLowerCase() }).exec();
+  /**
+   * RN05: o login identifica a conta pelo e-mail e pelo perfil da tela. O
+   * administrador entra por qualquer tela (o e-mail dele é exclusivo). Sem
+   * perfil, só devolve a conta quando o e-mail tem uma única conta.
+   */
+  async findByEmail(
+    email: string,
+    perfil?: LoginProfile,
+  ): Promise<UserDocument | null> {
+    const normalized = email.toLowerCase();
+    if (perfil) {
+      return this.users
+        .findOne({
+          email: normalized,
+          perfil: { $in: [perfil, Role.ADMINISTRADOR] },
+        })
+        .exec();
+    }
+    const accounts = await this.users
+      .find({ email: normalized })
+      .limit(2)
+      .exec();
+    return accounts.length === 1 ? accounts[0] : null;
   }
 
   /**
@@ -181,13 +285,53 @@ export class UsersService {
       .exec();
   }
 
-  /** O mínimo para o JwtAuthGuard decidir se a sessão do token ainda vale. */
+  private newTermsAcceptance(version: string) {
+    if (version !== TERMS_VERSION) {
+      throw new BadRequestException(
+        'Aceite a versão vigente dos termos de uso',
+      );
+    }
+    return { versao: version, aceitoEm: new Date() };
+  }
+
+  async acceptTerms(id: string, version: string): Promise<void> {
+    const acceptance = this.newTermsAcceptance(version);
+    const account = {
+      _id: id,
+      ativo: { $ne: false },
+      perfil: { $in: [Role.CONSUMIDOR, Role.PRODUTOR] },
+    };
+    const result = await this.users
+      .updateOne(
+        { ...account, 'aceitesTermos.versao': { $ne: version } },
+        { $push: { aceitesTermos: acceptance } },
+      )
+      .exec();
+    if (
+      !result.matchedCount &&
+      !(await this.users
+        .exists({
+          ...account,
+          'aceitesTermos.versao': version,
+        })
+        .exec())
+    ) {
+      throw new NotFoundException('Conta não encontrada');
+    }
+  }
+
+  /** Dados da conta usados pelo guard para verificar a sessão e o aceite. */
   async findSessionState(id: string): Promise<SessionState | null> {
     if (!isValidObjectId(id)) return null;
     const doc = await this.users
       .findById(id)
-      .select('ativo perfil credenciaisAlteradasEm')
-      .lean<Partial<SessionState> & Pick<SessionState, 'perfil'>>()
+      .select('ativo perfil credenciaisAlteradasEm aceitesTermos')
+      .lean<
+        Pick<
+          User,
+          'ativo' | 'perfil' | 'credenciaisAlteradasEm' | 'aceitesTermos'
+        >
+      >()
       .exec();
     if (!doc) return null;
 
@@ -196,6 +340,9 @@ export class UsersService {
     return {
       perfil: doc.perfil,
       ativo: doc.ativo !== false,
+      ...(doc.perfil !== Role.ADMINISTRADOR
+        ? { termosAceitos: hasAcceptedTerms(doc.aceitesTermos) }
+        : {}),
       ...(doc.credenciaisAlteradasEm
         ? { credenciaisAlteradasEm: doc.credenciaisAlteradasEm }
         : {}),
@@ -298,6 +445,9 @@ export class UsersService {
 
   toResponse(user: UserDocument): UserResponse {
     return {
+      ...(user.perfil !== Role.ADMINISTRADOR
+        ? { termosAceitos: hasAcceptedTerms(user.aceitesTermos) }
+        : {}),
       id: user.id as string,
       nome: user.nome,
       email: user.email,

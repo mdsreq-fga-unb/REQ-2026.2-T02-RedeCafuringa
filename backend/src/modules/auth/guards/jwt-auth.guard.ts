@@ -1,13 +1,15 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { isRole } from '../../users/domain/role.js';
+import { Role, isRole } from '../../users/domain/role.js';
 import { UsersService } from '../../users/users.service.js';
+import { ALLOW_WITHOUT_TERMS } from '../decorators/allow-without-terms.decorator.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
 import { isSessionValid } from '../domain/session.js';
 import type {
@@ -68,6 +70,17 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException(
         'Sessão encerrada. Faça login novamente.',
       );
+    }
+
+    if (
+      payload.perfil !== Role.ADMINISTRADOR &&
+      account?.termosAceitos !== true &&
+      !this.reflector.getAllAndOverride<boolean>(ALLOW_WITHOUT_TERMS, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      throw new ForbiddenException('Aceite os termos de uso para continuar');
     }
 
     request.user = { id: payload.sub, perfil: payload.perfil };

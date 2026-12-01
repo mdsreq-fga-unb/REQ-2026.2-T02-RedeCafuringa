@@ -18,11 +18,15 @@ Ao final da iteração, o projeto passou a contar com um MVP formalmente estrutu
 
 ---
 
+<!-- ISSUE10_AUP_INICIO -->
+**Marco da fase de Elaboração:** a documentação e a apresentação do protótipo registram uma versão de trabalho, não o aceite formal de uma baseline arquitetural. Consulte o [registro de passagem de fase, riscos e aprovações pendentes](marcos_aup.md); os critérios divergentes e as decisões ainda abertas não podem ser tratados como automaticamente aprovados.
+<!-- ISSUE10_AUP_FIM -->
+
 ## Evidências
 
 ### Representação de Requisitos
 
-??? info "MVP Totalmente Definido"
+??? info "MVP estruturado para validação"
     <div class="hu-button-container">
         <a href="/visao/mvp/" class="hu-button">
             <span>Consultar MVP</span>
@@ -36,6 +40,32 @@ Ao final da iteração, o projeto passou a contar com um MVP formalmente estrutu
     Construção de telas e fluxos interativos no Figma para simular visualmente a navegação do produtor, visitante e administrador.
 
     <iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src="https://embed.figma.com/design/oBDkQHMsaFJiU97kxFL58w/Rede-Cafuringa-%E2%80%A2-MVP-mobile?node-id=0-1&m=dev&t=92FuBPjtkTss9O9e-1&embed-host=share" allowfullscreen></iframe>     
+
+---
+
+<!-- ISSUE11_ER_INICIO -->
+A [síntese dos vídeos e das decisões de ER](registro_er.md) separa apresentação do protótipo, decisão de escopo e validação de comportamento. Testes de usabilidade com participantes e aceite específico dependem de evidência verificável.
+<!-- ISSUE11_ER_FIM -->
+
+### Correspondência entre representações e histórias
+
+A Iteração 4 registra a construção e a apresentação de um protótipo navegável, abrangendo jornadas de visitantes, produtores e administradores. As fichas das HUs oferecem as seguintes referências visuais:
+
+| Jornada | HUs com representação disponível | Limite da evidência da apresentação |
+|---|---|---|
+| Cadastro e acesso | [HU01](../historias/HU1.md), [HU02](../historias/HU2.md), [HU09](../historias/HU9.md) | Existem protótipos nas fichas, mas o registro da apresentação não individualiza as telas exibidas e o resultado da avaliação de cada fluxo. |
+| Perfil do produtor | [HU12](../historias/HU12.md), [HU14](../historias/HU14.md) | Há representações associadas às histórias; não se deve presumir validação específica de cada critério. |
+| Experiências e contato | [HU24](../historias/HU24.md), [HU39](../historias/HU39.md) | Existem protótipos de referência. O fluxo de autenticação da HU39 precisa ser comparado à decisão técnica do PR #77. |
+| Administração | [HU03](../historias/HU3.md), [HU04](../historias/HU4.md) | Há representações das funcionalidades administrativas, sem comprovação individual de aceite na sessão. |
+
+
+---
+
+### Papel da apresentação do protótipo no marco de Elaboração
+
+O [vídeo de apresentação do protótipo do MVP](https://www.youtube.com/watch?v=DCNR_vjC-uk), incorporado nesta página, registra a apresentação do trabalho de representação. A revisão com o cliente ocorreu em uma reunião intitulada **16/10/2026**, cujo vídeo foi posteriormente incorporado à [página da Iteração 6](iteracao6.md). A reunião tratou do protótipo, do cronograma e de decisões sobre o escopo de pagamentos. Essas são duas evidências distintas: **apresentação das representações** e **validação/discussão com o cliente**.
+
+A equipe informa que o conjunto das telas do MVP foi apresentado ao cliente e que observações foram incorporadas. Para comprovar cada modificação no protótipo, ainda é necessário vincular apontamento, HU, versão e commit; o vídeo da Iteração 4, isoladamente, não prova aceite formal de cada tela.
 
 ---
 

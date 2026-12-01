@@ -3,6 +3,7 @@ import type { AuthResult } from "@/shared/types";
 import { login } from "@/features/auth/authService";
 import { buildRegisterPayload } from "@/features/register/registerForm";
 import type { RegisterFormValues } from "@/features/register/registerForm";
+import type { RegisterResult } from "@/features/register/registerService";
 import { registerProducer } from "@/features/register/registerService";
 import { emptyTrajectory, trajectoryBody } from "./trajectoryModel";
 import type { TrajectoryDraft } from "./trajectoryModel";
@@ -14,12 +15,19 @@ import {
 } from "./trajectoryService";
 import { ApiHttpError } from "@/shared/api";
 
-export function useProducerSignup(onSuccess: (auth: AuthResult) => void) {
+type Duplicate = Extract<RegisterResult, { ok: false; reason: "duplicate" }>;
+
+export function useProducerSignup(
+    onSuccess: (auth: AuthResult) => void,
+    onDuplicate: () => void,
+) {
     const [details, setDetails] = useState<RegisterFormValues | null>(null);
     const [draft, setDraft] = useState<TrajectoryDraft>(emptyTrajectory);
     const [error, setError] = useState("");
+    const [duplicate, setDuplicate] = useState<Duplicate>();
     const [created, setCreated] = useState(false);
     const auth = useRef<AuthResult | null>(null);
+    const termsVersion = useRef<string | null>(null);
     const busy = useRef(false);
     const active = useRef(true);
     const generation = useRef(0);
@@ -37,18 +45,22 @@ export function useProducerSignup(onSuccess: (auth: AuthResult) => void) {
         setDraft(emptyTrajectory);
         setError("");
         setCreated(false);
+        setDuplicate(undefined);
         auth.current = null;
+        termsVersion.current = null;
     }, []);
-    const start = (values: RegisterFormValues) => {
+    const start = (values: RegisterFormValues, version: string) => {
+        termsVersion.current = version;
         if (!details)
             setDraft((current) => ({ ...current, phone: values.phone }));
         generation.current += 1;
         active.current = true;
         setDetails(values);
+        setDuplicate(undefined);
         setError("");
     };
     const submit = async () => {
-        if (!details || busy.current) return;
+        if (!details || !termsVersion.current || busy.current) return;
         busy.current = true;
         setError("");
         const currentGeneration = generation.current;
@@ -59,27 +71,30 @@ export function useProducerSignup(onSuccess: (auth: AuthResult) => void) {
             if (!created) {
                 const result = await registerProducer(
                     buildRegisterPayload(details),
+                    {
+                        version: termsVersion.current,
+                        birthDate: details.birthDate,
+                    },
                 );
                 if (!isCurrent()) return;
                 if (!result.ok) {
-                    if (result.reason === "duplicate")
-                        throw new Error(
-                            result.field === "email"
-                                ? "E-mail já cadastrado. Entre na sua conta ou corrija os dados anteriores."
-                                : result.field === "cnpj"
-                                  ? "CNPJ já cadastrado. Confira os dados anteriores."
-                                  : "CPF/CNPJ ou e-mail já cadastrado. Confira os dados anteriores ou entre na sua conta.",
-                        );
+                    if (result.reason === "duplicate") {
+                        setDuplicate(result);
+                        onDuplicate();
+                        return;
+                    }
                     if (result.reason === "invalid")
                         throw new Error(result.messages.join(" "));
+                    if (result.reason === "blocked")
+                        throw new Error(result.message);
                     if (result.reason === "rate_limit")
                         throw new Error(
                             result.retryAfterSeconds
-                                ? `Muitas tentativas. Aguarde ${result.retryAfterSeconds} segundos.`
-                                : "Muitas tentativas. Aguarde e tente novamente.",
+                                ? `Muitas tentativas. Aguarde ${result.retryAfterSeconds} segundos`
+                                : "Muitas tentativas. Aguarde e tente novamente",
                         );
                     throw new Error(
-                        "Não foi possível concluir o cadastro. Verifique a conexão e tente novamente.",
+                        "Não foi possível concluir o cadastro. Verifique a conexão e tente novamente",
                     );
                 }
                 setCreated(true);
@@ -112,7 +127,7 @@ export function useProducerSignup(onSuccess: (auth: AuthResult) => void) {
                     auth.current = null;
                 setError(
                     phase === "login"
-                        ? "Sua conta foi criada, mas não foi possível entrar para registrar a trajetória. Verifique a conexão e tente novamente."
+                        ? "Sua conta foi criada, mas não foi possível entrar para registrar a trajetória. Verifique a conexão e tente novamente"
                         : phase === "photo"
                           ? `Sua conta foi criada e a trajetória foi salva, mas ${photoError(cause)}`
                           : cause instanceof Error &&
@@ -128,6 +143,7 @@ export function useProducerSignup(onSuccess: (auth: AuthResult) => void) {
     };
     return {
         details,
+        duplicate,
         draft,
         setDraft,
         start,

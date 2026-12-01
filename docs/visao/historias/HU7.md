@@ -1,15 +1,19 @@
 # HU07 — Remover conteúdo inadequado
 
 ## 1. Identificação
-
+<!-- REQUISITOS_HU_META_AUTO_INICIO -->
 | Campo | Informação |
 |---|---|
 | **ID da História** | HU07 |
 | **Requisito Funcional** | [RF07 — Remover conteúdo inadequado](../requisitos_software.md#71-requisitos-funcionais) |
-| **Requisito Não Funcional** | [RNF03, RNF08, RNF10, RNF11](../requisitos_software.md#72-requisitos-nao-funcionais) |
-| **Regra de Negócio** | [RN01, RN03, RN04, RN10](../requisitos_software.md#73-lista-de-regras-de-negocio) |
-| **Característica de Produto** | [CP2, CP3](../solucao.md#23-caracteristicas-do-produto) |
+| **Requisito Não Funcional** | [RNF03](../requisitos_software.md#72-requisitos-nao-funcionais), [RNF08](../requisitos_software.md#72-requisitos-nao-funcionais), [RNF10](../requisitos_software.md#72-requisitos-nao-funcionais), [RNF11](../requisitos_software.md#72-requisitos-nao-funcionais) |
+| **Regra de Negócio** | [RN01](../requisitos_software.md#73-lista-de-regras-de-negocio), [RN03](../requisitos_software.md#73-lista-de-regras-de-negocio), [RN04](../requisitos_software.md#73-lista-de-regras-de-negocio), [RN10](../requisitos_software.md#73-lista-de-regras-de-negocio) |
+| **Característica de Produto** | [CP2](../solucao.md#23-caracteristicas-do-produto), [CP3](../solucao.md#23-caracteristicas-do-produto) |
 | **Objetivos Específicos** | [OE2](../solucao.md#22-objetivos-especificos-oe-do-produto) |
+| **Prioridade** | Baixa |
+| **Escopo** | Fora do MVP |
+| **Iteração** | Não atribuída |
+<!-- REQUISITOS_HU_META_AUTO_FIM -->
 
 ---
 
@@ -55,67 +59,7 @@
 
 ---
 
-## 4. Relação com os Requisitos Não Funcionais
-
-**[RNF03 — Prevenção e Recuperação de Erros](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que o administrador receba mensagens claras durante o processo de remoção, incluindo avisos de confirmação, cancelamento e falhas na operação, evitando ações equivocadas.
-
-**[RNF08 — Controle de Acesso por Perfil](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Contribui para que as funcionalidades sejam protegidas conforme as permissões dos perfis. Na remoção administrativa, o acesso deve ser restrito ao administrador, impedindo que consumidores e produtores executem essa operação.
-
-**[RNF10 — Proteção da Comunicação](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que as solicitações de remoção e a comunicação com os serviços responsáveis pelo gerenciamento dos conteúdos ocorram por meio de HTTPS, protegendo os dados transmitidos durante a operação.
-
-**[RNF11 — Proteção de Dados Pessoais](../requisitos_software.md#72-requisitos-nao-funcionais)**
-
-Garante que a operação de remoção considere a proteção dos dados pessoais associados aos conteúdos e aos responsáveis pelas ofertas, evitando a exposição pública de informações privadas.
-
----
-
-## 5. Relação com as Regras de Negócio
-
-**[RN01 — Perfis e permissões](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina que cada perfil acesse somente as funcionalidades compatíveis com suas permissões, restringindo a remoção administrativa de conteúdos aos usuários autorizados.
-
-**[RN03 — Gestão administrativa](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Estabelece que consultas e intervenções administrativas sobre conteúdos sejam de responsabilidade exclusiva dos administradores, garantindo que consumidores e produtores não realizem remoções administrativas de conteúdos de terceiros.
-
-**[RN04 — Exclusão administrativa](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Determina que a remoção de conteúdos ocorra somente quando houver necessidade administrativa ou descumprimento das regras da plataforma, evitando remoções arbitrárias ou sem justificativa.
-
-**[RN10 — Disponibilidade das ofertas](../requisitos_software.md#73-lista-de-regras-de-negocio)**
-
-Estabelece que o responsável pode disponibilizar ou retirar produtos, experiências e eventos da oferta pública sem necessariamente excluir seus registros. Essa regra deve ser considerada na implementação da remoção, diferenciando a retirada da oferta pública da exclusão definitiva do registro.
-
----
-
-## 6. Relação com as Características de Produto
-
-**[CP2 — Conteúdos](../solucao.md#23-caracteristicas-do-produto)**
-
-A remoção de conteúdos inadequados contribui para manter a organização e a qualidade dos produtos, experiências e eventos disponibilizados na plataforma, garantindo que os conteúdos apresentados estejam de acordo com as regras estabelecidas.
-
-**[CP3 — Divulgação e acesso à oferta local](../solucao.md#23-caracteristicas-do-produto)**
-
-A possibilidade de remover conteúdos que violem as regras da plataforma contribui para a confiabilidade das informações divulgadas, preservando a qualidade da oferta local apresentada aos consumidores e visitantes.
-
----
-
-## 7. Relação com os Objetivos Específicos
-
-**[OE2 — Visibilidade e oferta local](../solucao.md#22-objetivos-especificos-oe-do-produto)**
-
-A remoção administrativa de conteúdos inadequados contribui para manter a confiabilidade das informações disponibilizadas na Rede Cafuringa. Dessa forma, a plataforma preserva um ambiente adequado para a divulgação dos produtos, experiências e eventos das iniciativas locais.
-
----
-
-## 8. Atividades Relacionadas
+## 4. Atividades Relacionadas
 
 | ID | Atividade | Descrição |
 |---|---|---|
@@ -134,7 +78,7 @@ A remoção administrativa de conteúdos inadequados contribui para manter a con
 
 ---
 
-## 9. Checklist do Definition of Ready (DoR)
+## 5. Checklist do Definition of Ready (DoR)
 
 Marque os itens conforme a história atender a cada condição.
 
@@ -149,3 +93,13 @@ Marque os itens conforme a história atender a cada condição.
 - [ ] As dependências estão mapeadas?
 - [ ] Os responsáveis estão definidos?
 - [x] O requisito está implementado no protótipo e validado?
+
+---
+
+## Evidências
+
+Registre abaixo **uma linha por contribuição**. Cada integrante deve informar o que realizou e inserir um link verificável para a evidência (por exemplo: **Pull Request, commit, resultado de teste, imagem ou vídeo**). Não registre atividades como concluídas sem comprovação.
+
+| Integrante | Atividade realizada | Evidência (link ou arquivo) | Data |
+|---|---|---|---|
+| *A preencher* | *A preencher* | *A preencher* | *A preencher* |

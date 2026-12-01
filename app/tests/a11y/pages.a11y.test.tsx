@@ -5,7 +5,14 @@ import { App } from "@/app/App";
 import { login } from "@/features/auth/authService";
 import userEvent from "@testing-library/user-event";
 import { requestAccessRecovery } from "@/features/recovery/recoveryService";
+import { getProductDetails } from "@/features/offers/productDetailsService";
+import { listProducts } from "@/features/offers/productService";
+import type { Product } from "@/features/offers/productTypes";
+import { BookingFormPage } from "@/features/bookings/BookingFormPage";
+import { BookingRoutePage } from "@/features/bookings/BookingRoutePage";
 
+vi.mock("@/features/offers/productService");
+vi.mock("@/features/offers/productDetailsService");
 vi.mock("@/features/auth/authService");
 vi.mock("@/features/recovery/recoveryService");
 vi.mock("@/features/auth/authService");
@@ -17,6 +24,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const ROUTES = [
     "/perfil",
+    "/termos",
     "/catalogo",
     "/entrar",
     "/cadastro",
@@ -26,6 +34,26 @@ const ROUTES = [
     "/recuperar-acesso",
     "/nova-senha?token=abc123",
     "/nova-senha",
+    "/pre-reserva-enviada",
+];
+
+const catalogProducts: Product[] = [
+    {
+        id: "mel",
+        name: "Mel do Cerrado",
+        producerName: "Dona Maria",
+        price: 32,
+        unit: "unidade",
+        image: "https://exemplo.com/mel.jpg",
+    },
+    {
+        id: "cesta",
+        name: "Cesta da estação",
+        producerName: "Sítio Raízes",
+        price: 40,
+        unit: "cesta",
+        image: "https://exemplo.com/cesta.jpg",
+    },
 ];
 
 async function violationsIn(container: HTMLElement) {
@@ -49,6 +77,10 @@ beforeEach(() => {
         user: { id: 1, name: "Gabriela", role: "consumer" },
     });
     vi.mocked(requestAccessRecovery).mockResolvedValue({ ok: true });
+    vi.mocked(listProducts).mockResolvedValue(catalogProducts);
+    vi.mocked(getProductDetails).mockImplementation(
+        async (id) => catalogProducts.find((item) => item.id === id) ?? null,
+    );
     localStorage.clear();
 });
 
@@ -100,7 +132,7 @@ describe("acessibilidade (axe, WCAG 2.1 A/AA)", () => {
             .setup()
             .click(await screen.findByRole("button", { name: "Continuar" }));
 
-        expect(await screen.findByText("Informe o nome.")).toBeTruthy();
+        expect(await screen.findByText("Informe o nome")).toBeTruthy();
         expect(
             screen
                 .getByLabelText("Nome da iniciativa")
@@ -144,7 +176,7 @@ describe("acessibilidade (axe, WCAG 2.1 A/AA)", () => {
             }),
         );
 
-        expect(await screen.findByText("Informe o e-mail.")).toBeTruthy();
+        expect(await screen.findByText("Informe o e-mail")).toBeTruthy();
         expect(
             screen.getByLabelText("E-mail").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -189,10 +221,85 @@ describe("acessibilidade (axe, WCAG 2.1 A/AA)", () => {
                 await screen.findByRole("button", { name: "Salvar e entrar" }),
             );
 
-        expect(await screen.findByText("Informe a nova senha.")).toBeTruthy();
+        expect(await screen.findByText("Informe a nova senha")).toBeTruthy();
         expect(
             screen.getByLabelText("Nova senha").getAttribute("aria-invalid"),
         ).toBe("true");
+        expect(await violationsIn(container)).toEqual([]);
+    });
+
+    it("o catálogo de produtos carregado não tem violações", async () => {
+        window.location.hash = "#/produtos";
+        const { container } = render(<App />);
+
+        expect(await screen.findByText("Mel do Cerrado")).toBeTruthy();
+        expect(await violationsIn(container)).toEqual([]);
+    });
+
+    it("o catálogo de produtos com erro ao carregar não tem violações", async () => {
+        vi.mocked(listProducts).mockRejectedValue(new Error("falhou"));
+        window.location.hash = "#/produtos";
+        const { container } = render(<App />);
+
+        expect(await screen.findByRole("alert")).toBeTruthy();
+        expect(await violationsIn(container)).toEqual([]);
+    });
+});
+
+describe("acessibilidade da pré-reserva (HU44, RNF04)", () => {
+    const experience = {
+        id: "queijos",
+        name: "Visita e Degustação de Queijos",
+        producerName: "Jefferson Sooma",
+        local: "Cafuringa, DF",
+        duracao: "2 horas",
+    };
+
+    const renderForm = () =>
+        render(
+            <BookingFormPage
+                experience={experience}
+                onBack={vi.fn()}
+                onSent={vi.fn()}
+            />,
+        );
+
+    it("o formulário de pré-reserva tem rótulos e campos acessíveis", async () => {
+        const { container } = renderForm();
+
+        expect(screen.getByLabelText("Data desejada")).toBeTruthy();
+        expect(screen.getByLabelText("Horário")).toBeTruthy();
+        expect(screen.getByLabelText("Participantes")).toBeTruthy();
+        expect(screen.getByLabelText("Forma de pagamento")).toBeTruthy();
+        expect(screen.getByLabelText("Mensagem ao produtor")).toBeTruthy();
+        expect(await violationsIn(container)).toEqual([]);
+    });
+
+    it("o formulário de pré-reserva com erros por campo continua sem violações", async () => {
+        const { container } = renderForm();
+
+        await userEvent
+            .setup()
+            .click(screen.getByRole("button", { name: "Enviar pré-reserva" }));
+
+        expect(await screen.findByText("Informe a data desejada")).toBeTruthy();
+        expect(
+            screen.getByLabelText("Data desejada").getAttribute("aria-invalid"),
+        ).toBe("true");
+        expect(await violationsIn(container)).toEqual([]);
+    });
+
+    it("o aviso de experiência indisponível não tem violações", async () => {
+        const { container } = render(
+            <BookingRoutePage
+                experienceId="sumiu"
+                onBack={vi.fn()}
+                onSent={vi.fn()}
+                loadExperience={vi.fn().mockResolvedValue(null)}
+            />,
+        );
+
+        expect(await screen.findByRole("alert")).toBeTruthy();
         expect(await violationsIn(container)).toEqual([]);
     });
 });

@@ -33,7 +33,7 @@ describe("HU10 — fluxo completo de recuperação de acesso", () => {
 
         // Telas 08 e 09: pedir o link
         await user.click(
-            await screen.findByRole("button", { name: "Recuperar acesso" }),
+            await screen.findByRole("button", { name: "Esqueci minha senha" }),
         );
         await user.type(
             await screen.findByLabelText("E-mail"),
@@ -64,13 +64,14 @@ describe("HU10 — fluxo completo de recuperação de acesso", () => {
         // Login com a senha nova
         expect(
             await screen.findByText(
-                "Senha redefinida. Entre com seu e-mail e a nova senha.",
+                "Senha redefinida. Entre com seu e-mail e a nova senha",
             ),
         ).toBeTruthy();
         await user.type(screen.getByLabelText("E-mail"), "maria@teste.com");
         await user.type(screen.getByLabelText("Senha"), "novaSenha1");
         await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        await waitFor(() => expect(window.location.hash).toBe("#/conta"));
+        // Depois do login, a página principal (HU39: não mais a Conta).
+        await waitFor(() => expect(window.location.hash).toBe("#/explorar"));
     });
 });

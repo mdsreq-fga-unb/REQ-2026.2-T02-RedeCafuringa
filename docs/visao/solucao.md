@@ -31,7 +31,7 @@ Uma característica pode contribuir para mais de um objetivo, sendo identificado
 | **CP3** | Atrativos e Experiências Rurais | Permitir a divulgação de atrativos e experiências oferecidos no território, como trilhas, visitas, vivências agroecológicas, passeios e hospedagens. | **OE2** | OE1, OE3 |
 | **CP4** | Busca e Descoberta | Permitir que consumidores e visitantes encontrem produtores, produtos, propriedades e atrativos por meio de critérios de busca. | **OE2** | OE1, OE3 |
 | **CP5** | Intenção de Compra e Conexão Direta | Permitir que consumidores manifestem interesse nos produtos e estabeleçam contato direto com os respectivos produtores para continuidade da negociação fora da plataforma. | **OE3** | OE1 |
-| **CP6** | Pré-reserva de Experiências | Permitir que visitantes manifestem interesse e solicitem previamente participação em visitas, experiências ou hospedagens, sujeitas à confirmação do respectivo responsável. | **OE3** | OE1 |
+| **CP6** | Pré-reserva de Experiências | Permitir que visitantes manifestem interesse e solicitem previamente participação em visitas, experiências ou hospedagens, sujeitas à confirmação do respectivo responsável, inclusive pelo sinal combinado diretamente entre as partes. | **OE3** | OE1 |
 
 ### Matriz de Rastreabilidade OE × CP
 
@@ -42,6 +42,20 @@ Uma característica pode contribuir para mais de um objetivo, sendo identificado
 | **OE3 — Conexão direta e autonomia dos produtores** | | **X** | **X** | **X** | **X** | **X** |
 
 
+
+### Alcance da primeira versão (MVP)
+
+As características do produto descrevem a visão de evolução da Rede Cafuringa, mas nem todas as capacidades estão integralmente contempladas na primeira entrega. O [recorte do MVP](mvp.md) é detalhado pelas histórias priorizadas.
+
+| Característica | O que o MVP contempla | Limitação ou evolução posterior |
+|---|---|---|
+| **CP2 — Catálogo e Disponibilidade de Produtos** | Cadastro e consulta de produtos, permitindo que consumidores conheçam as ofertas divulgadas. | A [HU18 — Informar disponibilidade de produto](historias/HU18.md) está fora do MVP. Portanto, não se deve considerar implementado o registro específico de disponibilidade e sazonalidade. A confirmação da oferta pode depender de contato com o produtor. |
+| **CP3 — Atrativos e Experiências Rurais** | A [HU24](historias/HU24.md) contempla o catálogo e a navegação até a experiência selecionada, conforme evidenciado no PR #78. | A [HU25](historias/HU25.md), com critérios próprios para a consulta detalhada, permanece fora do MVP. O acesso à página não comprova automaticamente todos os seus critérios. |
+| **CP5 — Conexão Direta** | A [HU39](historias/HU39.md) contempla o acesso ao WhatsApp para usuários autenticados, quando o responsável autorizou a divulgação do contato. | A negociação ocorre fora da plataforma. Não há garantia de resposta, disponibilidade comercial ou concretização de uma venda. |
+
+**Resultados esperados e limites de comprovação:** a implementação dessas funcionalidades pode apoiar a visibilidade da produção local, a aproximação entre produtores e consumidores e a divulgação das experiências. Entretanto, resultados como aumento de renda, redução de intermediários e preservação ambiental dependem também da adesão dos participantes, da atualização do catálogo e de condições externas ao software. A existência das funcionalidades não constitui, isoladamente, evidência de que esses impactos foram alcançados.
+
+---
 
 ## **2.4 Tecnologias a serem utilizadas**
 
@@ -82,7 +96,7 @@ Dessa forma, a viabilidade da proposta está condicionada aos seguintes fatores-
 
 * A manutenção de um escopo controlado, com foco rigoroso nas características essenciais e corte inflexível de escopos secundários para garantir a entrega do MVP;
 
-* A estruturação da reserva de experiências e hospedagem estritamente como pré-reserva com aceite do anfitrião, sem pagamentos ou contratos integrados;
+* A estruturação da reserva de experiências e hospedagem estritamente como pré-reserva com aceite do anfitrião, sem intermediação financeira nem contratos integrados;
 
 * A definição clara de um responsável (dono) pela conferência dos cadastros e auditoria contínua de conteúdo.
 

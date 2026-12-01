@@ -8,13 +8,17 @@ import type { RecoverAccessResult } from "@/features/recovery/recoveryService";
 vi.mock("@/features/recovery/recoveryService");
 
 function renderPage(
-    props: { getDemoLink?: (email: string) => string | null } = {},
+    props: {
+        getDemoLink?: (email: string) => string | null;
+        profile?: "consumer" | "producer";
+    } = {},
 ) {
     const onNavigate = vi.fn();
     render(
         <RecoverAccessPage
             onNavigate={onNavigate}
             getDemoLink={props.getDemoLink}
+            profile={props.profile}
         />,
     );
     return { onNavigate, user: userEvent.setup() };
@@ -62,6 +66,25 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
     });
 
     // Critério 6
+    it("pede a recuperação da conta do perfil do login de origem", async () => {
+        const { user } = renderPage({ profile: "consumer" });
+
+        await sendEmail(user);
+
+        expect(requestAccessRecovery).toHaveBeenCalledWith(
+            "ana@exemplo.com",
+            "consumer",
+        );
+    });
+
+    it("volta para o login do perfil de origem", async () => {
+        const { onNavigate, user } = renderPage({ profile: "consumer" });
+
+        await user.click(backButton());
+
+        expect(onNavigate).toHaveBeenCalledWith("/login/consumer");
+    });
+
     it("sinaliza e-mail vazio e não pede a recuperação", async () => {
         const { user } = renderPage();
 
@@ -69,7 +92,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
             screen.getByRole("button", { name: "Enviar instruções" }),
         );
 
-        expect(screen.getByText("Informe o e-mail.")).toBeTruthy();
+        expect(screen.getByText("Informe o e-mail")).toBeTruthy();
         expect(requestAccessRecovery).not.toHaveBeenCalled();
     });
 
@@ -78,7 +101,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
 
         await sendEmail(user, "ana@");
 
-        expect(screen.getByText("E-mail com formato inválido.")).toBeTruthy();
+        expect(screen.getByText("E-mail com formato inválido")).toBeTruthy();
         expect(
             screen.getByLabelText("E-mail").getAttribute("aria-invalid"),
         ).toBe("true");
@@ -94,7 +117,10 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         expect(
             await screen.findByRole("heading", { name: "Confira seu e-mail" }),
         ).toBeTruthy();
-        expect(requestAccessRecovery).toHaveBeenCalledWith("ana@exemplo.com");
+        expect(requestAccessRecovery).toHaveBeenCalledWith(
+            "ana@exemplo.com",
+            undefined,
+        );
         expect(
             screen.getByText("Endereço informado: ana@exemplo.com"),
         ).toBeTruthy();
@@ -123,7 +149,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
 
         expect(
             await screen.findByText(
-                "Se houver uma conta com esse endereço, você receberá as instruções para recuperar o acesso.",
+                "Se houver uma conta com esse endereço, você receberá as instruções para recuperar o acesso",
             ),
         ).toBeTruthy();
     });
@@ -137,10 +163,11 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
             screen.getByRole("button", { name: "Reenviar e-mail" }),
         );
 
-        expect(await screen.findByText("E-mail reenviado.")).toBeTruthy();
+        expect(await screen.findByText("E-mail reenviado")).toBeTruthy();
         expect(requestAccessRecovery).toHaveBeenCalledTimes(2);
         expect(requestAccessRecovery).toHaveBeenLastCalledWith(
             "ana@exemplo.com",
+            undefined,
         );
     });
 
@@ -158,12 +185,12 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         );
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Aguarde alguns instantes e tente novamente.",
+            "Muitas tentativas. Aguarde alguns instantes e tente novamente",
         );
         expect(
             screen.getByRole("heading", { name: "Confira seu e-mail" }),
         ).toBeTruthy();
-        expect(screen.queryByText("E-mail reenviado.")).toBeNull();
+        expect(screen.queryByText("E-mail reenviado")).toBeNull();
     });
 
     it("volta para a entrada pelo botão Voltar para entrar", async () => {
@@ -205,7 +232,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         await sendEmail(user);
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Tente novamente em 30 segundos.",
+            "Muitas tentativas. Tente novamente em 30 segundos",
         );
         expect(
             screen.getByRole("heading", { name: "Vamos recuperar seu acesso" }),
@@ -222,7 +249,7 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         await sendEmail(user);
 
         expect((await screen.findByRole("alert")).textContent).toBe(
-            "Muitas tentativas. Aguarde alguns instantes e tente novamente.",
+            "Muitas tentativas. Aguarde alguns instantes e tente novamente",
         );
     });
 
@@ -281,5 +308,22 @@ describe("RecoverAccessPage — HU10 Recuperar acesso à conta", () => {
         await screen.findByRole("heading", { name: "Confira seu e-mail" });
 
         expect(screen.queryByRole("link")).toBeNull();
+    });
+
+    // Protótipo 09: o endereço informado aparece em um bloco de destaque próprio
+    it("destaca o endereço informado em um bloco próprio, separado do aviso de reenvio", async () => {
+        const { user } = renderPage();
+        await sendEmail(user);
+
+        const shown = await screen.findByText(
+            "Endereço informado: ana@exemplo.com",
+        );
+        expect(shown.className).toContain("recovery-sent");
+
+        await user.click(
+            screen.getByRole("button", { name: "Reenviar e-mail" }),
+        );
+        const resent = await screen.findByText("E-mail reenviado");
+        expect(resent.className).not.toContain("recovery-sent");
     });
 });

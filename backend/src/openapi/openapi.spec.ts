@@ -3,6 +3,8 @@ import type { OpenAPIObject } from '@nestjs/swagger';
 import { getMetadataStorage } from 'class-validator';
 import { OPENAPI_VERSION } from '../app.setup.js';
 import { ErrorResponse } from '../common/dto/error.response.js';
+import { ReceivedBookingResponse } from '../modules/bookings/dto/received-booking.response.js';
+import { RespondBookingDto } from '../modules/bookings/dto/respond-booking.dto.js';
 import { LoginDto } from '../modules/auth/dto/login.dto.js';
 import { LoginResponse } from '../modules/auth/dto/login.response.js';
 import { CreateConsumerDto } from '../modules/users/dto/create-consumer.dto.js';
@@ -64,24 +66,56 @@ describe('contrato OpenAPI', () => {
       operations.map((o) => `${o.method.toUpperCase()} ${o.path}`).sort(),
     ).toEqual([
       'DELETE /api/v1/producers/me/photo',
+      'DELETE /api/v1/users/{id}',
       'GET /api/v1/auth/me',
+      'GET /api/v1/bookings/mine',
+      'GET /api/v1/bookings/notifications',
+      'GET /api/v1/bookings/received',
+      'GET /api/v1/bookings/received/{id}',
+      'GET /api/v1/bookings/{id}',
+      'GET /api/v1/experiences',
+      'GET /api/v1/experiences/{id}',
+      'GET /api/v1/experiences/{id}/photos/{photoId}',
       'GET /api/v1/health',
       'GET /api/v1/health/live',
       'GET /api/v1/health/ready',
+      'GET /api/v1/producers',
       'GET /api/v1/producers/me/trajectory',
       'GET /api/v1/producers/{id}/photo',
       'GET /api/v1/producers/{id}/trajectory',
+      'GET /api/v1/products',
+      'GET /api/v1/products/{id}',
+      'GET /api/v1/products/{id}/photos/{photoId}',
+      'GET /api/v1/search',
       'GET /api/v1/users',
+      'GET /api/v1/users/producers/me',
       'GET /api/v1/users/{id}',
+      'PATCH /api/v1/bookings/received/{id}/cancel',
+      'PATCH /api/v1/bookings/received/{id}/payment/confirm',
+      'PATCH /api/v1/bookings/received/{id}/payment/not-found',
+      'PATCH /api/v1/bookings/received/{id}/payment/received',
+      'PATCH /api/v1/bookings/received/{id}/payment/refunded',
+      'PATCH /api/v1/bookings/received/{id}/payment/waive',
+      'PATCH /api/v1/bookings/received/{id}/response',
+      'PATCH /api/v1/bookings/{id}/cancel',
+      'PATCH /api/v1/bookings/{id}/payment/sent',
+      'PATCH /api/v1/experiences/{id}/agenda',
       'POST /api/v1/auth/login',
       'POST /api/v1/auth/password-reset/confirm',
       'POST /api/v1/auth/password-reset/request',
       'POST /api/v1/auth/password-reset/validate',
+      'POST /api/v1/bookings',
+      'POST /api/v1/experiences',
+      'POST /api/v1/products',
       'POST /api/v1/users/admins',
       'POST /api/v1/users/consumers',
       'POST /api/v1/users/producers',
+      'POST /api/v1/users/producers/check-identity',
       'PUT /api/v1/producers/me/photo',
       'PUT /api/v1/producers/me/trajectory',
+      'PUT /api/v1/users/consumers/me',
+      'PUT /api/v1/users/me/terms',
+      'PUT /api/v1/users/producers/me',
     ]);
   });
 
@@ -104,19 +138,43 @@ describe('contrato OpenAPI', () => {
     }
   });
 
-  it('só /auth/me, as rotas administrativas e a trajetória e a foto próprias exigem Bearer; o resto é público', () => {
+  it('só /auth/me, aceite dos termos, rotas administrativas, trajetória e foto próprias, cadastros de oferta e rotas de pré-reserva exigem Bearer; o resto é público', () => {
     const protectedOps = operations
       .filter((o) => o.op.security?.some((s) => 'bearer' in s))
       .map((o) => `${o.method} ${o.path}`);
     expect(protectedOps.sort()).toEqual([
       'delete /api/v1/producers/me/photo',
+      'delete /api/v1/users/{id}',
       'get /api/v1/auth/me',
+      'get /api/v1/bookings/mine',
+      'get /api/v1/bookings/notifications',
+      'get /api/v1/bookings/received',
+      'get /api/v1/bookings/received/{id}',
+      'get /api/v1/bookings/{id}',
       'get /api/v1/producers/me/trajectory',
       'get /api/v1/users',
+      'get /api/v1/users/producers/me',
       'get /api/v1/users/{id}',
+      'patch /api/v1/bookings/received/{id}/cancel',
+      'patch /api/v1/bookings/received/{id}/payment/confirm',
+      'patch /api/v1/bookings/received/{id}/payment/not-found',
+      'patch /api/v1/bookings/received/{id}/payment/received',
+      'patch /api/v1/bookings/received/{id}/payment/refunded',
+      'patch /api/v1/bookings/received/{id}/payment/waive',
+      'patch /api/v1/bookings/received/{id}/response',
+      'patch /api/v1/bookings/{id}/cancel',
+      'patch /api/v1/bookings/{id}/payment/sent',
+      'patch /api/v1/experiences/{id}/agenda',
+      'post /api/v1/bookings',
+      'post /api/v1/experiences',
+      'post /api/v1/products',
       'post /api/v1/users/admins',
+
       'put /api/v1/producers/me/photo',
       'put /api/v1/producers/me/trajectory',
+      'put /api/v1/users/consumers/me',
+      'put /api/v1/users/me/terms',
+      'put /api/v1/users/producers/me',
     ]);
   });
 
@@ -205,7 +263,7 @@ describe('contrato OpenAPI', () => {
       { required?: string[] }
     >;
     const storage = getMetadataStorage();
-    for (const dto of [LoginDto, CreateConsumerDto]) {
+    for (const dto of [LoginDto, CreateConsumerDto, RespondBookingDto]) {
       const optional = storage
         .getTargetValidationMetadatas(dto, '', false, false)
         .filter((m) => m.type === 'conditionalValidation')
@@ -216,6 +274,131 @@ describe('contrato OpenAPI', () => {
           `${dto.name}.${prop}`,
         ).not.toContain(prop);
       }
+    }
+  });
+
+  it('pagamento por Pix: chave da produtora, sinal, cancelamento e notificações', () => {
+    type Prop = {
+      type?: string;
+      nullable?: boolean;
+      enum?: string[];
+      $ref?: string;
+      allOf?: Array<{ $ref?: string }>;
+      items?: { enum?: string[] };
+    };
+    const schemas = doc.components?.schemas as Record<
+      string,
+      { required?: string[]; properties?: Record<string, Prop> }
+    >;
+    const props = (name: string) => schemas[name]?.properties ?? {};
+    const refersTo = (prop: Prop | undefined, schema: string) =>
+      JSON.stringify(prop ?? {}).includes(`#/components/schemas/${schema}`);
+
+    // Chave Pix: a produtora envia e vê; o perfil público nunca traz.
+    expect(refersTo(props('SaveTrajectoryDto').pix, 'SavePixDto')).toBe(true);
+    expect(props('SaveTrajectoryDto').pix?.nullable).toBe(true);
+    expect(props('SavePixDto').tipo?.enum).toEqual([
+      'cpf',
+      'cnpj',
+      'telefone',
+      'email',
+      'aleatoria',
+    ]);
+    expect(refersTo(props('OwnTrajectoryResponse').pix, 'OwnPixResponse')).toBe(
+      true,
+    );
+    expect(props('PublicTrajectoryResponse')).not.toHaveProperty('pix');
+
+    // Sinal no detalhe da pré-reserva, com a situação valendo agora.
+    expect(
+      refersTo(
+        props('BookingDetailResponse').pagamento,
+        'BookingPaymentResponse',
+      ),
+    ).toBe(true);
+    expect(
+      refersTo(props('BookingDetailResponse').pix, 'BookingPixResponse'),
+    ).toBe(true);
+    expect(props('BookingPaymentResponse').situacao?.enum).toEqual([
+      'aguardando-sinal',
+      'comprovante-enviado',
+      'sinal-confirmado',
+      'expirado',
+      'dispensado',
+      'pagamento-recebido',
+    ]);
+    expect(props('BookingPaymentResponse').devolucao?.enum).toEqual([
+      'pendente',
+      'feita',
+      'retido',
+    ]);
+
+    // Cancelamento com o destino do sinal, e as notificações de cada passo.
+    expect(
+      refersTo(props('CancelBookingResponse').sinal, 'CancelDepositResponse'),
+    ).toBe(true);
+    expect(props('BookingNotificationResponse')).toHaveProperty('pagamento');
+    expect(props('BookingNotificationResponse')).toHaveProperty('devolucao');
+
+    // Experiência: sinal e formas aceitas no dia, sempre presentes na resposta.
+    expect(schemas.ExperienceResponse.required).toEqual(
+      expect.arrayContaining(['exigeSinal', 'formasPagamentoNoDia']),
+    );
+    const form = JSON.stringify(
+      (
+        doc.paths['/api/v1/experiences'] as Record<
+          string,
+          { requestBody?: unknown }
+        >
+      ).post.requestBody,
+    );
+    expect(form).toContain('"exigeSinal"');
+    expect(form).toContain('"formasPagamentoNoDia"');
+  });
+
+  it('vídeo do YouTube: link opcional na entrada e id na saída', () => {
+    const schemas = doc.components?.schemas as Record<
+      string,
+      {
+        required?: string[];
+        properties?: Record<string, { type?: string; nullable?: boolean }>;
+      }
+    >;
+    // Cadastros de oferta são multipart: o corpo é descrito na própria rota.
+    for (const path of ['/api/v1/products', '/api/v1/experiences']) {
+      const body = JSON.stringify(
+        (doc.paths[path] as Record<string, { requestBody?: unknown }>).post
+          .requestBody,
+      );
+      const form = (
+        JSON.parse(body) as {
+          content: Record<
+            string,
+            { schema: { required?: string[]; properties: object } }
+          >;
+        }
+      ).content['multipart/form-data'].schema;
+      expect(form.properties, path).toHaveProperty('videoUrl');
+      expect(form.required ?? [], path).not.toContain('videoUrl');
+    }
+    expect(schemas.SaveTrajectoryDto.properties).toHaveProperty('videoUrl');
+    expect(schemas.SaveTrajectoryDto.required ?? []).not.toContain('videoUrl');
+    expect(schemas.SaveTrajectoryDto.properties?.videoUrl).toMatchObject({
+      type: 'string',
+      nullable: true,
+    });
+    for (const output of ['ProductResponse', 'ExperienceResponse']) {
+      expect(schemas[output].properties?.videoId, output).toMatchObject({
+        type: 'string',
+        nullable: true,
+      });
+    }
+    for (const output of [
+      'OwnTrajectoryResponse',
+      'PublicTrajectoryResponse',
+    ]) {
+      expect(schemas[output].properties, output).toHaveProperty('videoId');
+      expect(schemas[output].required ?? [], output).not.toContain('videoId');
     }
   });
 
@@ -230,6 +413,8 @@ describe('contrato OpenAPI', () => {
       UserListResponse,
       UserSummaryResponse,
       UserDetailResponse,
+      ReceivedBookingResponse,
+      RespondBookingDto,
     ]) {
       expect(names).toContain(dto.name);
     }
