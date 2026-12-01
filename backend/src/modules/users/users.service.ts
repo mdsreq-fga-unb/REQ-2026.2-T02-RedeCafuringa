@@ -47,7 +47,7 @@ const ADMIN_DISPLAY_NAME = 'Administrador';
  * banimento para quem tenta (não expõe dados de terceiros), só orienta.
  */
 const BANNED =
-  'Não foi possível concluir o cadastro. Procure a administração da Rede Cafuringa.';
+  'Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.';
 
 @Injectable()
 export class UsersService {

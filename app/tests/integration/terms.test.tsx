@@ -63,7 +63,7 @@ function mockSession(accepted: boolean) {
         );
 }
 
-describe("Termos gerais da Rede Cafuringa", () => {
+describe("Termos gerais da Cafuringa Network", () => {
     it("permite consultar os termos pelo cabeçalho sem autenticação ou aceite", async () => {
         window.location.hash = "#/explorar";
         render(<App />);
@@ -77,10 +77,10 @@ describe("Termos gerais da Rede Cafuringa", () => {
         expect(
             await screen.findByRole("heading", {
                 level: 1,
-                name: /Termos de uso da Rede Cafuringa/,
+                name: /Termos de uso da Cafuringa Network/,
             }),
         ).toBeTruthy();
-        expect(screen.getByText("Versão 1.0")).toBeTruthy();
+        expect(screen.getByText("Versão 1.1")).toBeTruthy();
         expect(screen.queryByRole("checkbox")).toBeNull();
     });
 
@@ -91,7 +91,7 @@ describe("Termos gerais da Rede Cafuringa", () => {
 
         expect(
             await screen.findByRole("dialog", {
-                name: "Termos de uso da Rede Cafuringa",
+                name: "Termos de uso da Cafuringa Network",
             }),
         ).toBeTruthy();
         expect(window.location.hash).toBe("#/explorar");

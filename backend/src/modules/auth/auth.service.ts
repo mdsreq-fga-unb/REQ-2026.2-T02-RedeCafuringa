@@ -42,7 +42,7 @@ export class AuthService {
 
     if (!user.ativo) {
       throw new ForbiddenException(
-        'Conta desativada. Procure a administração da Rede Cafuringa.',
+        'Conta desativada. Procure a administração da Cafuringa Network.',
       );
     }
 

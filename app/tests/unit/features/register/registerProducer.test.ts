@@ -230,7 +230,7 @@ describe("registerProducer (modo mock)", () => {
 describe("cadastro de pessoa banida", () => {
     it("403 vira o motivo blocked com a orientação do servidor, sem culpar a conexão", async () => {
         const message =
-            "Não foi possível concluir o cadastro. Procure a administração da Rede Cafuringa.";
+            "Não foi possível concluir o cadastro. Procure a administração da Cafuringa Network.";
         vi.stubGlobal(
             "fetch",
             vi

@@ -49,7 +49,7 @@ test.describe("RNF14 · PWA instalável", () => {
     }) => {
         const { json } = await lerManifesto(page);
 
-        expect(json.name).toBe("Rede Cafuringa");
+        expect(json.name).toBe("Cafuringa Network");
         expect(json.short_name).toBeTruthy();
         expect(json.start_url).toBe("/");
         expect(json.scope).toBe("/");

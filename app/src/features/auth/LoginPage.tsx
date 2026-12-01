@@ -28,7 +28,7 @@ function loginErrorMessage(error: unknown): string {
         return "E-mail ou senha inválidos";
     }
     if (error instanceof AccountDisabledError) {
-        return "Conta desativada. Procure a administração da Rede Cafuringa";
+        return "Conta desativada. Procure a administração da Cafuringa Network";
     }
     if (error instanceof TooManyAttemptsError) {
         return `Muitas tentativas de login. Aguarde ${waitText(error.retryAfterSeconds)} e tente novamente`;

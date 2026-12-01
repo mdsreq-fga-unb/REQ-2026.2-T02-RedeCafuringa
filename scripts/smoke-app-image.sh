@@ -73,11 +73,11 @@ echo "ok  /conta/perfil  fallback de SPA"
 # PWA: manifesto da marca e ícones realmente servidos como PNG
 index="$(curl -fsS "${BASE}/")"
 grep -q '<html lang="pt-BR"' <<<"$index" || fail 'index.html sem lang="pt-BR"'
-grep -q '<title>Rede Cafuringa</title>' <<<"$index" || fail "index.html sem o título Rede Cafuringa"
+grep -q '<title>Cafuringa Network</title>' <<<"$index" || fail "index.html sem o título Cafuringa Network"
 echo "ok  index.html  lang e título"
 
 manifest="$(curl -fsS "${BASE}/manifest.webmanifest")"
-grep -q '"name":"Rede Cafuringa"' <<<"$manifest" || fail "manifest sem o nome Rede Cafuringa"
+grep -q '"name":"Cafuringa Network"' <<<"$manifest" || fail "manifest sem o nome Cafuringa Network"
 grep -q '"purpose":"maskable"' <<<"$manifest" || fail "manifest sem ícone maskable"
 icons="$(grep -oE '"src":"[^"]+"' <<<"$manifest" | cut -d'"' -f4)"
 [ -n "$icons" ] || fail "manifest sem ícones"

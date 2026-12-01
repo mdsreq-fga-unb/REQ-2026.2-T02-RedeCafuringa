@@ -66,7 +66,7 @@ export default defineConfig(({ mode }) => {
                 registerType: "autoUpdate",
                 manifest: {
                     id: "/",
-                    name: "Rede Cafuringa",
+                    name: "Cafuringa Network",
                     short_name: "Cafuringa",
                     description:
                         "Tecnologia, agricultura familiar e preservação ambiental na APA de Cafuringa.",

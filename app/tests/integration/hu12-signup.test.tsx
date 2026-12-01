@@ -82,7 +82,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         expect(callsTo(api, "/api/v1/users/producers", "POST")).toHaveLength(1);
@@ -160,7 +160,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         expect(callsTo(api, "/api/v1/users/producers", "POST")).toHaveLength(1);
@@ -177,7 +177,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         expect(callsTo(api, "/api/v1/users/producers", "POST")).toHaveLength(1);
@@ -189,7 +189,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         expect(window.location.hash).toBe(signupRoute);
         expect(
             screen.queryByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeNull();
         expect(callsTo(api, "/api/v1/users/producers", "POST")).toHaveLength(0);
@@ -254,7 +254,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         expect(JSON.parse(String(init?.body))).not.toHaveProperty("senha");
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
     });
@@ -300,7 +300,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         const [, init] = callsTo(api, photoPath, "PUT")[0];
@@ -338,7 +338,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         await user.click(screen.getByRole("button", { name: "Criar conta" }));
         expect(
             await screen.findByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeTruthy();
         expect(callsTo(api, "/api/v1/users/producers", "POST")).toHaveLength(1);
@@ -371,7 +371,7 @@ describe("HU12 — etapa de trajetória após os dados do produtor", () => {
         );
         expect(
             screen.queryByRole("heading", {
-                name: "Bem-vinda à Rede Cafuringa!",
+                name: "Bem-vinda à Cafuringa Network!",
             }),
         ).toBeNull();
         await user.click(
