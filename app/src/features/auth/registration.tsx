@@ -5,6 +5,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { PasswordChecklist } from "@/features/register/PasswordChecklist";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { BackButton } from "../../components/navigation/BackButton";
 import { formatCpf, isValidCpf } from "./cpf";
@@ -357,6 +358,11 @@ export function ConsumerSignupPage({
                     type="password"
                     autoComplete="new-password"
                     onChange={(value) => updateField("confirmarSenha", value)}
+                />
+                <PasswordChecklist
+                    id="signup-password-rules"
+                    password={values.senha}
+                    confirmation={values.confirmarSenha}
                 />
                 <TermsConsentField
                     checked={termsAccepted}

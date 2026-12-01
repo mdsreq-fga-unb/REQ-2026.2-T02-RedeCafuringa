@@ -1074,6 +1074,37 @@ h2 {
     border-radius: 8px;
 }
 
+.password-checklist {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted, #6b6258);
+    font-size: 14px;
+}
+
+.password-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.password-checklist li.is-met {
+    color: #2f6b3f;
+    font-weight: 700;
+}
+
+.password-checklist .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .form-alert-link {
     padding: 0;
     border: 0;

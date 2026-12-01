@@ -21,6 +21,7 @@ import type {
     RegisterFormValues,
 } from "./registerForm";
 import { formatCnpj, formatPhone } from "./validators";
+import { PasswordChecklist } from "./PasswordChecklist";
 
 type RegisterPageProps = {
     onNavigate: (path: string) => void;
@@ -618,6 +619,11 @@ export function RegisterPage({
                     value={values.confirmPassword}
                     error={errors.confirmPassword}
                     onChange={(value) => setField("confirmPassword", value)}
+                />
+                <PasswordChecklist
+                    id="register-password-rules"
+                    password={values.password}
+                    confirmation={values.confirmPassword}
                 />
 
                 <TermsConsentField
