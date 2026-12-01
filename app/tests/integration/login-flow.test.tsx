@@ -185,13 +185,16 @@ describe("HU09 — fluxo de autenticação no app", () => {
         expect(
             screen.getByText(/autorize a divulgação em Minha trajetória/),
         ).toBeTruthy();
-        await user.click(
-            screen.getByRole("button", {
+        expect(
+            screen.queryByRole("button", {
                 name: "Configurar contato público",
             }),
+        ).toBeNull();
+        await user.click(
+            screen.getByRole("button", { name: "Minha trajetória" }),
         );
         await waitFor(() =>
-            expect(window.location.hash).toBe("#/minha-trajetoria?contato=1"),
+            expect(window.location.hash).toBe("#/minha-trajetoria"),
         );
         expect(
             screen.getByRole("heading", { name: "Conte sua história" }),

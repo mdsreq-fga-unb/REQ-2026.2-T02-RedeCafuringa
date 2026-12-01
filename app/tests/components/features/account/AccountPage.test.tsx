@@ -37,10 +37,16 @@ describe("configurações de contato da conta", () => {
         expect(
             screen.getByText(/autorize a divulgação em Minha trajetória/),
         ).toBeTruthy();
+        // Um só caminho para a trajetória: "Minha trajetória" (sem atalho duplicado).
+        expect(
+            screen.queryByRole("button", {
+                name: "Configurar contato público",
+            }),
+        ).toBeNull();
         fireEvent.click(
-            screen.getByRole("button", { name: "Configurar contato público" }),
+            screen.getByRole("button", { name: "Minha trajetória" }),
         );
-        expect(onNavigate).toHaveBeenCalledWith("/minha-trajetoria?contato=1");
+        expect(onNavigate).toHaveBeenCalledWith("/minha-trajetoria");
     });
 
     it("permite alterar consentimento e salvar o contato", () => {

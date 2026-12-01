@@ -58,25 +58,19 @@ afterEach(() => {
 });
 
 describe("HU12 — acesso, formulário e contrato HTTP", () => {
-    it("CA01: a conta do produtor abre a trajetória no campo de contato", async () => {
+    it("CA01: a conta do produtor abre a trajetória, onde o contato é configurado", async () => {
         seedSession();
         mockTrajectoryApi();
         window.location.hash = "#/conta";
         render(<App />);
-        await userEvent.setup().click(
-            screen.getByRole("button", {
-                name: "Configurar contato público",
-            }),
-        );
+        await userEvent
+            .setup()
+            .click(screen.getByRole("button", { name: "Minha trajetória" }));
         expect(
             await screen.findByRole("heading", { name: "Conte sua história" }),
         ).toBeTruthy();
-        expect(window.location.hash).toBe(`${editorRoute}?contato=1`);
-        await waitFor(() =>
-            expect(document.activeElement).toBe(
-                screen.getByLabelText("Número de Contato"),
-            ),
-        );
+        expect(window.location.hash).toBe(editorRoute);
+        expect(screen.getByLabelText("Número de Contato")).toBeTruthy();
     });
 
     it("CA01/CA02: consulta os dados do titular com Bearer e preenche os campos", async () => {

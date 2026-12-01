@@ -221,14 +221,18 @@ export function AccountPage(props: AccountPageProps) {
                 label="Voltar"
                 onClick={() => onNavigate("/explorar")}
             />
-            {role === "producer" && userId != null && (
-                <ProducerAvatar key={userId} name={displayName} />
-            )}
             <div
                 className={
-                    role === "consumer" ? "consumer-account-header" : undefined
+                    role === "consumer"
+                        ? "consumer-account-header"
+                        : role === "producer"
+                          ? "producer-account-header"
+                          : undefined
                 }
             >
+                {role === "producer" && userId != null && (
+                    <ProducerAvatar key={userId} name={displayName} />
+                )}
                 {role === "consumer" && (
                     <span className="account-avatar" aria-hidden="true">
                         {displayName.charAt(0).toLocaleUpperCase("pt-BR")}
@@ -248,12 +252,14 @@ export function AccountPage(props: AccountPageProps) {
             {role === "producer" && (
                 <>
                     {/* HU12: história, atividades, foto e vídeo do perfil público. */}
-                    <ActionButton
-                        variant="orange"
-                        onClick={() => onNavigate("/minha-trajetoria")}
-                    >
-                        Minha trajetória
-                    </ActionButton>
+                    <div className="producer-account-actions">
+                        <ActionButton
+                            variant="orange"
+                            onClick={() => onNavigate("/minha-trajetoria")}
+                        >
+                            Minha trajetória
+                        </ActionButton>
+                    </div>
                     {userId != null && (
                         <ProducerAccountForm key={userId} userId={userId} />
                     )}
@@ -276,17 +282,6 @@ export function AccountPage(props: AccountPageProps) {
                                     Cadastre o número e autorize a divulgação em
                                     Minha trajetória
                                 </p>
-                                <ActionButton
-                                    variant="outline"
-                                    onClick={() =>
-                                        onNavigate(
-                                            "/minha-trajetoria?contato=1",
-                                        )
-                                    }
-                                >
-                                    Configurar contato público{" "}
-                                    <span aria-hidden="true">→</span>
-                                </ActionButton>
                             </div>
                         )}
                         {demoContact && (

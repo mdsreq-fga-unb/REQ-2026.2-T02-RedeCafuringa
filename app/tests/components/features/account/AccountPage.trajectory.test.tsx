@@ -50,14 +50,15 @@ describe("conta da produtora — acesso à trajetória (HU12)", () => {
         },
     );
 
-    it("o atalho de contato público continua levando direto ao campo de contato", () => {
-        const { onNavigate } = renderAccount("producer");
+    it("não repete o caminho: só Minha trajetória leva ao formulário", () => {
+        renderAccount("producer");
 
-        fireEvent.click(
-            screen.getByRole("button", { name: "Configurar contato público" }),
-        );
-
-        expect(onNavigate).toHaveBeenCalledWith("/minha-trajetoria?contato=1");
+        expect(
+            screen.queryByRole("button", {
+                name: "Configurar contato público",
+            }),
+        ).toBeNull();
+        expect(trajectoryButton()).not.toBeNull();
     });
 
     it.each(["consumer", "admin"] as const)(
