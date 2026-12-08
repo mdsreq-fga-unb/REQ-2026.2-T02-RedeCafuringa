@@ -40,6 +40,10 @@ A plataforma busca aproximar **produtores e comunidade**, valorizando a produç�
 | **Documentação** | [Acessar documentação](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-RedeCafuringa/) |
 | **Repositório**  | [GitHub](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-RedeCafuringa)               |
 
+Para acessar como admistrador para testes use:
+Email: admin_req@gmail.com
+Senha: Admin@123
+
 ---
 
 ## Backend e Infraestrutura
